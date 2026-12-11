@@ -12,6 +12,8 @@ import {
   type SilenceAnalysisResult,
 } from "../../../bridges/silence-cut-bridge";
 import { toast } from "../../../stores/notification-store";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 interface AutoCutSilenceSectionProps {
   clipId: string;
@@ -44,6 +46,7 @@ const SilenceSlider: React.FC<{
 export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
   clipId,
 }) => {
+  const { t } = useTranslation();
   const { getClip, getMediaItem } = useProjectStore();
   const [settings, setSettings] = useState<SilenceSettings>(
     DEFAULT_SILENCE_SETTINGS,
@@ -82,14 +85,14 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
 
       if (result.silentRegions.length === 0) {
         toast.info(
-          "No Silence Detected",
-          "No silent sections found with current settings. Try lowering the threshold.",
+          i18nT("No Silence Detected"),
+          i18nT("No silent sections found with current settings. Try lowering the threshold."),
         );
       }
     } catch (error) {
       console.error("Silence analysis failed:", error);
       toast.error(
-        "Analysis Failed",
+        i18nT("Analysis Failed"),
         error instanceof Error ? error.message : "Unknown error",
       );
     } finally {
@@ -117,17 +120,19 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
 
       if (result.success) {
         toast.success(
-          "Silence Removed",
-          `Removed ${analysisResult.silentRegions.length} silent section${analysisResult.silentRegions.length > 1 ? "s" : ""}`,
+          i18nT("Silence Removed"),
+          i18nT(analysisResult.silentRegions.length === 1 ? "Removed {{count}} silent section" : "Removed {{count}} silent sections", {
+            count: analysisResult.silentRegions.length,
+          }),
         );
         setAnalysisResult(null);
       } else {
-        toast.error("Cut Failed", result.error ?? "Unknown error");
+        toast.error(i18nT("Cut Failed"), result.error ?? "Unknown error");
       }
     } catch (error) {
       console.error("Cut silence failed:", error);
       toast.error(
-        "Cut Failed",
+        i18nT("Cut Failed"),
         error instanceof Error ? error.message : "Unknown error",
       );
     } finally {
@@ -143,18 +148,18 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
     <div className="space-y-3">
       <div className="space-y-3">
         <SilenceSlider
-          label="Silence Threshold"
+          label={t("Silence Threshold")}
           min={-80}
           max={-20}
           step={1}
           value={settings.threshold}
           onChange={(threshold) => updateSettings({ threshold })}
           unit=" dB"
-          description="Lower values detect more silence"
+          description={t("Lower values detect more silence")}
         />
 
         <SilenceSlider
-          label="Min Duration"
+          label={t("Min Duration")}
           min={0.1}
           max={2.0}
           step={0.1}
@@ -163,12 +168,12 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
             updateSettings({ minSilenceDuration })
           }
           unit="s"
-          description="Minimum silence length to detect"
+          description={t("Minimum silence length to detect")}
         />
 
         <div className="grid grid-cols-2 gap-2">
           <SilenceSlider
-            label="Pad Before"
+            label={t("Pad Before")}
             min={0}
             max={2}
             step={0.05}
@@ -177,7 +182,7 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
             unit="s"
           />
           <SilenceSlider
-            label="Pad After"
+            label={t("Pad After")}
             min={0}
             max={2}
             step={0.05}
@@ -191,20 +196,17 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
           <Card variant="muted" padding={3}>
             <div className="flex items-center justify-between mb-1">
               <Text type="supporting" color="secondary">
-                Silent Sections Found
-              </Text>
+                {t("Silent Sections Found")}</Text>
               <Text type="body" color="primary" weight="bold">
                 {analysisResult.silentRegions.length}
               </Text>
             </div>
             <div className="flex items-center justify-between">
               <Text type="supporting" color="secondary">
-                Total Silence
-              </Text>
+                {t("Total Silence")}</Text>
               <Text type="supporting" color="primary">
-                {analysisResult.totalSilenceDuration.toFixed(1)}s of{" "}
-                {analysisResult.clipDuration.toFixed(1)}s (
-                {Math.round(
+                {analysisResult.totalSilenceDuration.toFixed(1)}{t("s of")}{" "}
+                {analysisResult.clipDuration.toFixed(1)}{t("s ( ")}{Math.round(
                   (analysisResult.totalSilenceDuration /
                     analysisResult.clipDuration) *
                     100,
@@ -236,7 +238,7 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
 
         <div className="flex gap-2">
           <Button
-            label={isAnalyzing ? "Analyzing..." : analysisResult ? "Re-analyze" : "Analyze"}
+            label={isAnalyzing ? t("Analyzing...") : analysisResult ? t("Re-analyze") : t("Analyze")}
             size="sm"
             variant={analysisResult ? "secondary" : "primary"}
             icon={
@@ -259,8 +261,8 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
             <Button
               label={
                 isCutting
-                  ? "Cutting..."
-                  : `Cut ${analysisResult.silentRegions.length}`
+                  ? t("Cutting...")
+                  : t("Cut {{count}}", { count: analysisResult.silentRegions.length })
               }
               size="sm"
               variant="primary"
@@ -279,8 +281,7 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
         </div>
 
         <Text type="supporting" color="secondary" className="text-center text-[9px]">
-          Tip: Use Ctrl+Z to undo all cuts at once
-        </Text>
+          {t("Tip: Use Ctrl+Z to undo all cuts at once")}</Text>
       </div>
     </div>
   );

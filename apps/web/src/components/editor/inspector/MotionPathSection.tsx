@@ -14,6 +14,8 @@ import {
   generateDefaultControlPoints,
   type GSAPMotionPathPoint,
 } from "@openreel/core";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 interface MotionPathSectionProps {
   clipId: string;
@@ -22,6 +24,7 @@ interface MotionPathSectionProps {
 export const MotionPathSection: React.FC<MotionPathSectionProps> = ({
   clipId,
 }) => {
+  const { t } = useTranslation();
   const { getClip, project } = useProjectStore();
   const { motionPathMode, motionPathClipId, setMotionPathMode } = useUIStore();
   const getGraphicsEngine = useEngineStore((state) => state.getGraphicsEngine);
@@ -153,8 +156,7 @@ export const MotionPathSection: React.FC<MotionPathSectionProps> = ({
   if (!clip) {
     return (
       <Text type="supporting" color="secondary" className="py-8 text-center text-xs">
-        No clip selected
-      </Text>
+        {t("No clip selected")}</Text>
     );
   }
 
@@ -170,11 +172,10 @@ export const MotionPathSection: React.FC<MotionPathSectionProps> = ({
         <div className="flex items-center gap-2">
           <Route size={14} className="text-primary" />
           <Text type="supporting" color="primary" className="text-xs font-medium">
-            Motion Path
-          </Text>
+            {t("Motion Path")}</Text>
         </div>
         <MockToggle
-          ariaLabel="Enable motion path"
+          ariaLabel={t("Enable motion path")}
           checked={isEnabled}
           onChange={handleEnableToggle}
         />
@@ -185,11 +186,10 @@ export const MotionPathSection: React.FC<MotionPathSectionProps> = ({
           <Card variant="muted" padding={3} className="space-y-3">
             <div className="flex items-center justify-between">
               <Text type="supporting" color="secondary" className="text-[10px]">
-                Show Path
-              </Text>
+                {t("Show Path")}</Text>
               <div className="flex items-center gap-2">
                 <IconButton
-                  label={showPath ? "Hide path" : "Show path"}
+                  label={showPath ? t("Hide path") : t("Show path")}
                   icon={showPath ? <Eye size={12} /> : <EyeOff size={12} />}
                   variant={showPath ? "primary" : "secondary"}
                   size="sm"
@@ -205,10 +205,9 @@ export const MotionPathSection: React.FC<MotionPathSectionProps> = ({
 
             <div className="flex items-center justify-between">
               <Text type="supporting" color="secondary" className="text-[10px]">
-                Auto Orient
-              </Text>
+                {t("Auto Orient")}</Text>
               <MockToggle
-                ariaLabel="Auto Orient"
+                ariaLabel={t("Auto Orient")}
                 checked={autoOrient}
                 onChange={handleAutoOrientToggle}
               />
@@ -216,13 +215,12 @@ export const MotionPathSection: React.FC<MotionPathSectionProps> = ({
 
             <div className="space-y-1">
               <Text type="supporting" color="secondary" className="text-[10px]">
-                Path Type
-              </Text>
+                {t("Path Type")}</Text>
               <div className="grid grid-cols-3 gap-1">
                 {(["linear", "bezier", "catmull-rom"] as const).map((type) => (
                   <ClickableCard
                     key={type}
-                    label={`Set path type to ${type}`}
+                    label={i18nT("Set path type to {{value1}}", { value1: type })}
                     onClick={() => handlePathTypeChange(type)}
                     className={`py-1.5 rounded text-[9px] capitalize transition-colors ${
                       pathType === type
@@ -240,15 +238,13 @@ export const MotionPathSection: React.FC<MotionPathSectionProps> = ({
           <Card variant="muted" padding={3} className="flex items-center justify-between">
             <div className="flex flex-col gap-0.5">
               <Text type="supporting" color="secondary" className="text-[10px]">
-                Path Points
-              </Text>
+                {t("Path Points")}</Text>
               <Text type="body" color="primary" className="text-sm font-medium">
-                {pointCount} points
-              </Text>
+                {pointCount} {t(" points")}</Text>
             </div>
             <div className="flex items-center gap-1">
               <IconButton
-                label="Add point"
+                label={t("Add point")}
                 icon={<Plus size={12} />}
                 variant="primary"
                 size="sm"
@@ -256,7 +252,7 @@ export const MotionPathSection: React.FC<MotionPathSectionProps> = ({
                 className="p-1.5 rounded bg-primary/20 text-primary hover:bg-primary/30 transition-colors"
               />
               <IconButton
-                label="Clear path"
+                label={t("Clear path")}
                 icon={<Trash2 size={12} />}
                 variant="secondary"
                 size="sm"
@@ -267,7 +263,7 @@ export const MotionPathSection: React.FC<MotionPathSectionProps> = ({
           </Card>
 
           <Button
-            label={isEditing ? "Exit Edit Mode" : "Edit Path on Canvas"}
+            label={isEditing ? t("Exit Edit Mode") : t("Edit Path on Canvas")}
             icon={<Route size={14} />}
             variant={isEditing ? "primary" : "secondary"}
             size="sm"
@@ -283,23 +279,16 @@ export const MotionPathSection: React.FC<MotionPathSectionProps> = ({
             <Card variant="muted" padding={2} className="border border-primary/30 bg-primary/10">
               <Text type="supporting" className="text-[9px] text-primary">
                 <Text as="span" type="supporting" className="font-medium text-primary">
-                  Editing:
-                </Text>{" "}
-                Click on the path
-                to add points. Drag points to move them. Right-click to remove.
-                Drag handles to adjust curves.
-              </Text>
+                  {t("Editing:")}</Text>{" "}
+                {t("Click on the path to add points. Drag points to move them. Right-click to remove. Drag handles to adjust curves.")}</Text>
             </Card>
           )}
 
           <Card variant="muted" padding={2} className="border border-border bg-bg-2/50">
             <Text type="supporting" color="secondary" className="text-[9px]">
               <Text as="span" type="supporting" className="font-medium text-fg-2">
-                Tip:
-              </Text>{" "}
-              Motion paths animate the clip's position along a curved path over
-              time. Use bezier handles for smooth curves.
-            </Text>
+                {t("Tip:")}</Text>{" "}
+              {t("Motion paths animate the clip's position along a curved path over time. Use bezier handles for smooth curves.")}</Text>
           </Card>
         </>
       )}

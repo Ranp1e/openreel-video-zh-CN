@@ -106,6 +106,7 @@ import {
   type CreationCameraEditPatch,
 } from "../motion/creation-camera-editing";
 import { planRecoverMotionScene3DLayer } from "../motion/creation-recovery";
+import { t as ti } from "../i18n";
 
 /**
  * ProjectState - Complete state interface for project management
@@ -2966,7 +2967,7 @@ export const useProjectStore = create<ProjectState>()(
               if (failureNotificationId) return;
               failureNotificationId = useNotificationStore.getState().addNotification({
                 type: "warning",
-                title: "Automatic saving is unavailable",
+                title: ti("Automatic saving is unavailable"),
                 message: "Your edits are still in this tab. Save a project copy and keep the original media files before closing it.",
                 duration: 0,
               });

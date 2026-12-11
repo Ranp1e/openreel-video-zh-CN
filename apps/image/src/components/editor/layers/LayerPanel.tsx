@@ -12,6 +12,7 @@ import {
   ContextMenuCheckboxItem,
   Slider,
 } from '@openreel/ui';
+import { useTranslation } from "react-i18next";
 
 type FilterType = 'all' | LayerType;
 
@@ -24,6 +25,7 @@ const LAYER_TYPE_ICONS: Record<LayerType, React.ReactNode> = {
 };
 
 export function LayerPanel() {
+  const { t } = useTranslation();
   const {
     project,
     selectedLayerIds,
@@ -137,7 +139,7 @@ export function LayerPanel() {
   return (
     <div className="h-full flex flex-col">
       <div className="flex items-center justify-between px-3 py-2 border-b border-border">
-        <h3 className="text-xs font-medium text-foreground">Layers</h3>
+        <h3 className="text-xs font-medium text-foreground">{t("Layers")}</h3>
         <span className="text-[10px] text-muted-foreground">
           {layers.length}/{allLayers.length}
         </span>
@@ -148,7 +150,7 @@ export function LayerPanel() {
           <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search layers..."
+            placeholder={t("Search layers...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-7 pr-7 py-1.5 text-[11px] bg-background border border-input rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
@@ -170,32 +172,55 @@ export function LayerPanel() {
               filterType === 'all' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-accent'
             }`}
           >
-            All
-          </button>
-          {(['image', 'text', 'shape', 'group', 'smart-object'] as LayerType[]).map((type) => (
-            <button
-              key={type}
-              onClick={() => setFilterType(filterType === type ? 'all' : type)}
-              onDoubleClick={() => handleSelectAllByType(type)}
-              aria-label={`Filter ${type} layers`}
-              className={`p-1.5 rounded transition-colors ${
-                filterType === type ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-accent'
-              }`}
-              title={`Filter ${type}s (double-click to select all)`}
-            >
-              {LAYER_TYPE_ICONS[type]}
-            </button>
-          ))}
+            {t("All")}</button>
+          {(['image', 'text', 'shape', 'group', 'smart-object'] as LayerType[]).map((type) => {
+            const filterLabels: Record<LayerType, { ariaLabel: string; title: string }> = {
+              image: {
+                ariaLabel: t('Filter image layers'),
+                title: t('Filter images (double-click to select all)'),
+              },
+              text: {
+                ariaLabel: t('Filter text layers'),
+                title: t('Filter text layers (double-click to select all)'),
+              },
+              shape: {
+                ariaLabel: t('Filter shape layers'),
+                title: t('Filter shapes (double-click to select all)'),
+              },
+              group: {
+                ariaLabel: t('Filter group layers'),
+                title: t('Filter groups (double-click to select all)'),
+              },
+              'smart-object': {
+                ariaLabel: t('Filter smart-object layers'),
+                title: t('Filter smart objects (double-click to select all)'),
+              },
+            };
+            const labels = filterLabels[type];
+            return (
+              <button
+                key={type}
+                onClick={() => setFilterType(filterType === type ? 'all' : type)}
+                onDoubleClick={() => handleSelectAllByType(type)}
+                aria-label={labels.ariaLabel}
+                className={`p-1.5 rounded transition-colors ${
+                  filterType === type ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-accent'
+                }`}
+                title={labels.title}
+              >
+                {LAYER_TYPE_ICONS[type]}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto">
         {layers.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center p-4">
-            <p className="text-xs text-muted-foreground">No layers yet</p>
+            <p className="text-xs text-muted-foreground">{t("No layers yet")}</p>
             <p className="text-[10px] text-muted-foreground mt-1">
-              Add text, shapes, or images
-            </p>
+              {t("Add text, shapes, or images")}</p>
           </div>
         ) : (
           <div className="py-1">
@@ -241,7 +266,7 @@ export function LayerPanel() {
                           className={`flex-1 text-xs truncate ${
                             layer.visible ? 'text-foreground' : 'text-muted-foreground'
                           } ${layer.locked ? 'italic' : ''}`}
-                          title="Double-click to rename"
+                          title={t("Double-click to rename")}
                         >
                           {layer.name}
                         </span>
@@ -251,7 +276,7 @@ export function LayerPanel() {
                         <button
                           onClick={(e) => handleToggleVisibility(layer, e)}
                           className="p-1 rounded hover:bg-background text-muted-foreground hover:text-foreground"
-                          title={layer.visible ? 'Hide' : 'Show'}
+                          title={layer.visible ? t("Hide") : t("Show")}
                         >
                           {layer.visible ? <Eye size={12} /> : <EyeOff size={12} />}
                         </button>
@@ -259,7 +284,7 @@ export function LayerPanel() {
                         <button
                           onClick={(e) => handleToggleLock(layer, e)}
                           className="p-1 rounded hover:bg-background text-muted-foreground hover:text-foreground"
-                          title={layer.locked ? 'Unlock' : 'Lock'}
+                          title={layer.locked ? t("Unlock") : t("Lock")}
                         >
                           {layer.locked ? <Lock size={12} /> : <Unlock size={12} />}
                         </button>
@@ -267,7 +292,7 @@ export function LayerPanel() {
                         <button
                           onClick={(e) => handleDuplicate(layer.id, e)}
                           className="p-1 rounded hover:bg-background text-muted-foreground hover:text-foreground"
-                          title="Duplicate"
+                          title={t("Duplicate")}
                         >
                           <Copy size={12} />
                         </button>
@@ -275,7 +300,7 @@ export function LayerPanel() {
                         <button
                           onClick={(e) => handleDelete(layer.id, e)}
                           className="p-1 rounded hover:bg-destructive/20 text-muted-foreground hover:text-destructive"
-                          title="Delete"
+                          title={t("Delete")}
                         >
                           <Trash2 size={12} />
                         </button>
@@ -285,68 +310,56 @@ export function LayerPanel() {
                   <ContextMenuContent className="w-48">
                     <ContextMenuItem onClick={() => { selectLayer(layer.id); copyLayers(); }}>
                       <ClipboardCopy size={14} className="mr-2" />
-                      Copy
-                      <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+                      {t("Copy ")}<ContextMenuShortcut>⌘C</ContextMenuShortcut>
                     </ContextMenuItem>
                     <ContextMenuItem onClick={() => { selectLayer(layer.id); cutLayers(); }}>
                       <Scissors size={14} className="mr-2" />
-                      Cut
-                      <ContextMenuShortcut>⌘X</ContextMenuShortcut>
+                      {t("Cut ")}<ContextMenuShortcut>⌘X</ContextMenuShortcut>
                     </ContextMenuItem>
                     <ContextMenuItem onClick={pasteLayers}>
                       <Clipboard size={14} className="mr-2" />
-                      Paste
-                      <ContextMenuShortcut>⌘V</ContextMenuShortcut>
+                      {t("Paste ")}<ContextMenuShortcut>⌘V</ContextMenuShortcut>
                     </ContextMenuItem>
                     <ContextMenuItem onClick={() => duplicateLayer(layer.id)}>
                       <Copy size={14} className="mr-2" />
-                      Duplicate
-                      <ContextMenuShortcut>⌘D</ContextMenuShortcut>
+                      {t("Duplicate ")}<ContextMenuShortcut>⌘D</ContextMenuShortcut>
                     </ContextMenuItem>
                     <ContextMenuSeparator />
                     {selectedLayerIds.length > 1 && (
                       <ContextMenuItem onClick={() => groupLayers(selectedLayerIds)}>
                         <FolderPlus size={14} className="mr-2" />
-                        Group Selection
-                        <ContextMenuShortcut>⌘G</ContextMenuShortcut>
+                        {t("Group Selection ")}<ContextMenuShortcut>⌘G</ContextMenuShortcut>
                       </ContextMenuItem>
                     )}
                     {layer.type === 'group' && (
                       <ContextMenuItem onClick={() => ungroupLayers(layer.id)}>
                         <FolderOpen size={14} className="mr-2" />
-                        Ungroup
-                        <ContextMenuShortcut>⌘⇧G</ContextMenuShortcut>
+                        {t("Ungroup ")}<ContextMenuShortcut>{t("⌘⇧G")}</ContextMenuShortcut>
                       </ContextMenuItem>
                     )}
                     {(selectedLayerIds.length > 1 || layer.type === 'group') && <ContextMenuSeparator />}
                     <ContextMenuItem onClick={() => { selectLayer(layer.id); copyLayerStyle(); }}>
                       <Paintbrush size={14} className="mr-2" />
-                      Copy Style
-                    </ContextMenuItem>
+                      {t("Copy Style")}</ContextMenuItem>
                     <ContextMenuItem onClick={pasteLayerStyle} disabled={!copiedStyle}>
                       <Paintbrush size={14} className="mr-2" />
-                      Paste Style
-                    </ContextMenuItem>
+                      {t("Paste Style")}</ContextMenuItem>
                     <ContextMenuSeparator />
                     <ContextMenuItem onClick={() => moveLayerToTop(layer.id)}>
                       <ArrowUpToLine size={14} className="mr-2" />
-                      Bring to Front
-                      <ContextMenuShortcut>⌘⇧]</ContextMenuShortcut>
+                      {t("Bring to Front ")}<ContextMenuShortcut>⌘⇧]</ContextMenuShortcut>
                     </ContextMenuItem>
                     <ContextMenuItem onClick={() => moveLayerUp(layer.id)}>
                       <ArrowUp size={14} className="mr-2" />
-                      Bring Forward
-                      <ContextMenuShortcut>⌘]</ContextMenuShortcut>
+                      {t("Bring Forward ")}<ContextMenuShortcut>⌘]</ContextMenuShortcut>
                     </ContextMenuItem>
                     <ContextMenuItem onClick={() => moveLayerDown(layer.id)}>
                       <ArrowDown size={14} className="mr-2" />
-                      Send Backward
-                      <ContextMenuShortcut>⌘[</ContextMenuShortcut>
+                      {t("Send Backward ")}<ContextMenuShortcut>⌘[</ContextMenuShortcut>
                     </ContextMenuItem>
                     <ContextMenuItem onClick={() => moveLayerToBottom(layer.id)}>
                       <ArrowDownToLine size={14} className="mr-2" />
-                      Send to Back
-                      <ContextMenuShortcut>⌘⇧[</ContextMenuShortcut>
+                      {t("Send to Back ")}<ContextMenuShortcut>⌘⇧[</ContextMenuShortcut>
                     </ContextMenuItem>
                     <ContextMenuSeparator />
                     <ContextMenuCheckboxItem
@@ -354,23 +367,20 @@ export function LayerPanel() {
                       onCheckedChange={() => updateLayer(layer.id, { visible: !layer.visible })}
                     >
                       {layer.visible ? <Eye size={14} className="mr-2" /> : <EyeOff size={14} className="mr-2" />}
-                      Visible
-                    </ContextMenuCheckboxItem>
+                      {t("Visible")}</ContextMenuCheckboxItem>
                     <ContextMenuCheckboxItem
                       checked={layer.locked}
                       onCheckedChange={() => updateLayer(layer.id, { locked: !layer.locked })}
                     >
                       {layer.locked ? <Lock size={14} className="mr-2" /> : <Unlock size={14} className="mr-2" />}
-                      Locked
-                    </ContextMenuCheckboxItem>
+                      {t("Locked")}</ContextMenuCheckboxItem>
                     <ContextMenuSeparator />
                     <ContextMenuItem
                       onClick={() => removeLayer(layer.id)}
                       className="text-destructive focus:text-destructive"
                     >
                       <Trash2 size={14} className="mr-2" />
-                      Delete
-                      <ContextMenuShortcut>⌫</ContextMenuShortcut>
+                      {t("Delete ")}<ContextMenuShortcut>⌫</ContextMenuShortcut>
                     </ContextMenuItem>
                   </ContextMenuContent>
                 </ContextMenu>
@@ -387,8 +397,7 @@ export function LayerPanel() {
             className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
           >
             <FolderPlus size={14} />
-            Group {selectedLayerIds.length} Layers
-          </button>
+            {t("Group ")}{selectedLayerIds.length} {t(" Layers")}</button>
         </div>
       )}
 
@@ -400,11 +409,10 @@ export function LayerPanel() {
               className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary text-secondary-foreground text-xs font-medium hover:bg-secondary/80 transition-colors mb-2"
             >
               <FolderOpen size={14} />
-              Ungroup
-            </button>
+              {t("Ungroup")}</button>
           )}
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-muted-foreground w-12">Opacity</span>
+            <span className="text-[10px] text-muted-foreground w-12">{t("Opacity")}</span>
             <Slider
               value={[project?.layers[selectedLayerIds[0]]?.transform.opacity ?? 1]}
               onValueChange={([opacity]) => updateLayerTransform(selectedLayerIds[0], { opacity })}
@@ -421,14 +429,14 @@ export function LayerPanel() {
             <button
               onClick={() => moveLayerUp(selectedLayerIds[0])}
               className="p-1.5 rounded hover:bg-accent text-muted-foreground hover:text-foreground"
-              title="Move up (Cmd+])"
+              title={t("Move up (Cmd+])")}
             >
               <ChevronUp size={14} />
             </button>
             <button
               onClick={() => moveLayerDown(selectedLayerIds[0])}
               className="p-1.5 rounded hover:bg-accent text-muted-foreground hover:text-foreground"
-              title="Move down (Cmd+[)"
+              title={t("Move down (Cmd+[)")}
             >
               <ChevronDown size={14} />
             </button>

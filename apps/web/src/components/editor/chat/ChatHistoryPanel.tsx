@@ -4,6 +4,8 @@ import { ToolcraftIconButton as IconButton } from "@openreel/ui";
 import { MessageSquareText, Plus, Trash2 } from "@/icons/lucide-compat";
 import { useChatHistoryStore } from "../../../stores/chat-history-store";
 import { useChatStore } from "../../../stores/chat-store";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 function formatUpdatedAt(timestamp: number): string {
   const date = new Date(timestamp);
@@ -23,6 +25,7 @@ export function ChatHistoryPanel({
   readonly projectId: string | null;
   readonly onClose: () => void;
 }): JSX.Element {
+  const { t } = useTranslation();
   const conversations = useChatHistoryStore((state) => state.conversations);
   const activeConversationId = useChatStore(
     (state) => state.currentConversationId,
@@ -46,13 +49,12 @@ export function ChatHistoryPanel({
     <div className="absolute inset-x-2 top-11 z-30 overflow-hidden rounded-xl border border-border bg-bg-1 shadow-xl">
       <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
         <div>
-          <div className="text-[12px] font-semibold text-fg">Conversations</div>
+          <div className="text-[12px] font-semibold text-fg">{t("Conversations")}</div>
           <div className="mt-0.5 text-[10px] text-fg-muted">
-            Saved on this device for this project
-          </div>
+            {t("Saved on this device for this project")}</div>
         </div>
         <Button
-          label="New chat"
+          label={t("New chat")}
           size="sm"
           variant="secondary"
           onClick={() => {
@@ -71,11 +73,9 @@ export function ChatHistoryPanel({
               <MessageSquareText size={15} aria-hidden />
             </div>
             <div className="mt-2 text-[11px] font-medium text-fg-2">
-              No saved conversations yet
-            </div>
+              {t("No saved conversations yet")}</div>
             <div className="mt-1 max-w-48 text-[10px] leading-relaxed text-fg-muted">
-              Completed chats will appear here automatically.
-            </div>
+              {t("Completed chats will appear here automatically.")}</div>
           </div>
         ) : (
           <div className="space-y-1">
@@ -108,12 +108,12 @@ export function ChatHistoryPanel({
                         {conversation.title}
                       </span>
                       <span className="mt-0.5 block text-[9px] text-fg-muted">
-                        {conversation.messages.filter((message) => message.role === "user").length} requests · {formatUpdatedAt(conversation.updatedAt)}
+                        {conversation.messages.filter((message) => message.role === "user").length} {t(" requests · ")}{formatUpdatedAt(conversation.updatedAt)}
                       </span>
                     </span>
                   </button>
                   <IconButton
-                    label={`Delete ${conversation.title}`}
+                    label={i18nT("Delete {{value1}}", { value1: conversation.title })}
                     icon={<Trash2 size={12} aria-hidden />}
                     size="sm"
                     variant="ghost"

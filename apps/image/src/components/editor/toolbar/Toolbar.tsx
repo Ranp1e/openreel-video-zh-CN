@@ -40,6 +40,7 @@ import {
 import { useUIStore, Tool } from '../../../stores/ui-store';
 import { useProjectStore } from '../../../stores/project-store';
 import { ZoomControl } from './ZoomControl';
+import { useTranslation } from "react-i18next";
 
 interface ToolItem {
   id: Tool;
@@ -142,6 +143,7 @@ function ToolGroupButton({
   activeTool: Tool;
   onSelectTool: (tool: Tool) => void;
 }) {
+  const { t: tr } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -178,7 +180,7 @@ function ToolGroupButton({
             ? 'bg-primary text-primary-foreground shadow-sm'
             : 'text-muted-foreground hover:text-foreground hover:bg-accent'
         }`}
-        title={`${currentTool.label}${currentTool.shortcut ? ` (${currentTool.shortcut})` : ''}`}
+        title={`${tr(currentTool.label)}${currentTool.shortcut ? ` (${currentTool.shortcut})` : ''}`}
       >
         <Icon size={18} />
       </button>
@@ -198,7 +200,9 @@ function ToolGroupButton({
             ? 'bg-primary text-primary-foreground shadow-sm'
             : 'text-muted-foreground hover:text-foreground hover:bg-accent'
         }`}
-        title={`${currentTool.label}${currentTool.shortcut ? ` (${currentTool.shortcut})` : ''} - Right-click for more`}
+        title={tr('{{tool}} - Right-click for more', {
+          tool: `${tr(currentTool.label)}${currentTool.shortcut ? ` (${currentTool.shortcut})` : ''}`,
+        })}
       >
         <Icon size={18} />
         <span
@@ -223,7 +227,7 @@ function ToolGroupButton({
                 }`}
               >
                 <ToolIcon size={16} />
-                <span className="flex-1 text-left">{tool.label}</span>
+                <span className="flex-1 text-left">{tr(tool.label)}</span>
                 {tool.shortcut && (
                   <span className="text-xs text-muted-foreground/60">{tool.shortcut}</span>
                 )}
@@ -237,6 +241,7 @@ function ToolGroupButton({
 }
 
 export function Toolbar() {
+  const { t: tr } = useTranslation();
   const {
     activeTool,
     setActiveTool,
@@ -272,7 +277,7 @@ export function Toolbar() {
       <button
         onClick={() => setCurrentView('welcome')}
         className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-        title="Home"
+        title={tr("Home")}
       >
         <Home size={18} />
       </button>
@@ -282,7 +287,7 @@ export function Toolbar() {
       <button
         onClick={togglePanelCollapsed}
         className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-        title="Toggle left panel"
+        title={tr("Toggle left panel")}
       >
         <PanelLeftClose size={18} />
       </button>
@@ -292,7 +297,7 @@ export function Toolbar() {
       <div className="flex items-center">
         <input
           type="text"
-          value={project?.name ?? 'Untitled'}
+          value={project?.name ?? tr('Untitled')}
           onChange={(e) => setProjectName(e.target.value)}
           className="w-48 px-3 py-1.5 text-sm font-medium bg-transparent border border-transparent hover:border-border focus:border-primary focus:outline-none rounded-lg text-foreground"
         />
@@ -319,7 +324,7 @@ export function Toolbar() {
           onClick={handleUndo}
           disabled={!canUndo()}
           className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          title="Undo (Ctrl+Z)"
+          title={tr("Undo (Ctrl+Z)")}
         >
           <Undo2 size={18} />
         </button>
@@ -327,7 +332,7 @@ export function Toolbar() {
           onClick={handleRedo}
           disabled={!canRedo()}
           className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          title="Redo (Ctrl+Shift+Z)"
+          title={tr("Redo (Ctrl+Shift+Z)")}
         >
           <Redo2 size={18} />
         </button>
@@ -342,7 +347,7 @@ export function Toolbar() {
       <button
         onClick={handleSaveProject}
         className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-        title="Save Project (Ctrl+S)"
+        title={tr("Save Project (Ctrl+S)")}
       >
         <Save size={18} />
       </button>
@@ -352,13 +357,12 @@ export function Toolbar() {
         className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 active:scale-[0.98] transition-all"
       >
         <Download size={16} />
-        Export
-      </button>
+        {tr("Export")}</button>
 
       <button
         onClick={toggleInspectorCollapsed}
         className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-        title="Toggle right panel"
+        title={tr("Toggle right panel")}
       >
         <PanelRightClose size={18} />
       </button>

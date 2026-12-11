@@ -1,7 +1,10 @@
 import { Menu, type MenuItemConstructorOptions, type BrowserWindow } from "electron";
+import { translateNode } from "@openreel/i18n/src/node";
+import type { LanguageCode } from "@openreel/i18n";
 
 export interface MenuNode {
   label: string;
+  displayLabel?: string;
   accelerator?: string;
   role?: string;
   // When set, the item dispatches this id to the renderer (via onAction) instead
@@ -10,7 +13,21 @@ export interface MenuNode {
   submenu?: MenuNode[];
 }
 
-export function buildMenuTemplate(platform: string): MenuNode[] {
+let currentLanguage: LanguageCode = "en";
+
+export function getApplicationLanguage(): LanguageCode {
+  return currentLanguage;
+}
+
+function localizeNodes(nodes: MenuNode[], language: LanguageCode): MenuNode[] {
+  return nodes.map((node) => ({
+    ...node,
+    displayLabel: translateNode(node.label, language),
+    submenu: node.submenu ? localizeNodes(node.submenu, language) : undefined,
+  }));
+}
+
+export function buildMenuTemplate(platform: string, language: LanguageCode = "en"): MenuNode[] {
   const isMac = platform === "darwin";
   const template: MenuNode[] = [];
   if (isMac) {
@@ -71,12 +88,17 @@ export function buildMenuTemplate(platform: string): MenuNode[] {
       { label: "Open Source Licenses", actionId: "openLicenses" },
     ],
   });
-  return template;
+  return localizeNodes(template, language);
 }
 
-export function installApplicationMenu(platform: string, onAction: (id: string) => void): void {
+export function installApplicationMenu(
+  platform: string,
+  onAction: (id: string) => void,
+  language: LanguageCode = "en",
+): void {
+  currentLanguage = language;
   const toElectron = (node: MenuNode): MenuItemConstructorOptions => ({
-    label: node.label,
+    label: node.displayLabel ?? node.label,
     accelerator: node.accelerator,
     role: node.actionId
       ? undefined
@@ -88,7 +110,7 @@ export function installApplicationMenu(platform: string, onAction: (id: string) 
         ? undefined
         : () => onAction(node.label),
   });
-  const template = buildMenuTemplate(platform).map(toElectron);
+  const template = buildMenuTemplate(platform, language).map(toElectron);
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 

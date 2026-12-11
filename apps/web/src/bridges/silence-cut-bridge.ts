@@ -1,5 +1,6 @@
 import { getAudioEngine } from "@openreel/core";
 import { useProjectStore } from "../stores/project-store";
+import { t as i18nT } from "../i18n";
 
 export interface SilenceSettings {
   threshold: number;
@@ -51,12 +52,12 @@ export class SilenceCutBridge {
     const clip = store.getClip(clipId);
 
     if (!clip) {
-      throw new Error("Clip not found");
+      throw new Error(i18nT("Clip not found"));
     }
 
     const mediaItem = store.getMediaItem(clip.mediaId);
     if (!mediaItem?.blob) {
-      throw new Error("Media blob not found");
+      throw new Error(i18nT("Media blob not found"));
     }
 
     onProgress?.(10, "Loading audio...");

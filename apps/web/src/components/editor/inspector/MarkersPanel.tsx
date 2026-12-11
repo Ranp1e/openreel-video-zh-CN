@@ -9,8 +9,11 @@ import { ToolcraftTextInputControl } from "@openreel/ui";
 import { useProjectStore } from "../../../stores/project-store";
 import { getPlaybackBridge } from "../../../bridges/playback-bridge";
 import type { Marker } from "@openreel/core";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 export const MarkersPanel: React.FC = () => {
+  const { t } = useTranslation();
   const { project, addMarker, removeMarker, updateMarker } = useProjectStore();
   const markers = project.timeline.markers;
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -71,14 +74,13 @@ export const MarkersPanel: React.FC = () => {
         <div className="flex items-center gap-2">
           <Flag size={14} className="text-fg-2" aria-hidden />
           <Text type="body" color="primary" weight="bold" className="text-xs">
-            Markers
-          </Text>
+            {t("Markers")}</Text>
           <Text type="supporting" color="secondary" className="text-xs">
             ({markers.length})
           </Text>
         </div>
         <Button
-          label="Add"
+          label={t("Add")}
           icon={<Plus size={12} aria-hidden />}
           variant="primary"
           size="sm"
@@ -90,11 +92,9 @@ export const MarkersPanel: React.FC = () => {
         <div className="py-8 text-center text-fg-3 text-xs">
           <Flag size={32} className="mx-auto mb-2 opacity-30" aria-hidden />
           <Text type="supporting" color="secondary" className="block">
-            No markers yet
-          </Text>
+            {t("No markers yet")}</Text>
           <Text type="supporting" color="secondary" className="text-[10px] mt-1 block">
-            Press M at playhead to add markers
-          </Text>
+            {t("Press M at playhead to add markers")}</Text>
         </div>
       ) : (
         <div className="max-h-96 overflow-y-auto pr-1">
@@ -119,19 +119,19 @@ export const MarkersPanel: React.FC = () => {
                 {editingId === marker.id ? (
                   <div className="flex-1 space-y-2">
                     <ToolcraftTextInputControl
-                      label="Marker label"
+                      label={t("Marker label")}
                       isLabelHidden
                       size="sm"
                       width="100%"
                       value={editLabel}
                       onChange={setEditLabel}
-                      placeholder="Marker label"
+                      placeholder={t("Marker label")}
                     />
                     <div className="flex gap-1">
                       {PRESET_COLORS.map((color) => (
                         <ClickableCard
                           key={color}
-                          label={`Use marker color ${color}`}
+                          label={i18nT("Use marker color {{value1}}", { value1: color })}
                           onClick={() => setEditColor(color)}
                           padding={0}
                           width={20}
@@ -145,7 +145,7 @@ export const MarkersPanel: React.FC = () => {
                     </div>
                     <div className="flex gap-1">
                       <Button
-                        label="Save"
+                        label={t("Save")}
                         icon={<Check size={12} aria-hidden />}
                         variant="primary"
                         size="sm"
@@ -153,7 +153,7 @@ export const MarkersPanel: React.FC = () => {
                         className="flex-1"
                       />
                       <Button
-                        label="Cancel"
+                        label={t("Cancel")}
                         icon={<X size={12} aria-hidden />}
                         variant="secondary"
                         size="sm"
@@ -165,7 +165,7 @@ export const MarkersPanel: React.FC = () => {
                 ) : (
                   <>
                     <ClickableCard
-                      label={`Jump to ${marker.label}`}
+                      label={i18nT("Jump to {{value1}}", { value1: marker.label })}
                       onClick={() => handleJumpTo(marker)}
                       padding={0}
                       variant="transparent"
@@ -186,7 +186,7 @@ export const MarkersPanel: React.FC = () => {
                     </ClickableCard>
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <IconButton
-                        label={`Edit ${marker.label}`}
+                        label={i18nT("Edit {{value1}}", { value1: marker.label })}
                         icon={<Edit2 size={12} aria-hidden />}
                         variant="ghost"
                         size="sm"
@@ -194,7 +194,7 @@ export const MarkersPanel: React.FC = () => {
                         className="text-fg-3 hover:text-primary"
                       />
                       <IconButton
-                        label={`Remove ${marker.label}`}
+                        label={i18nT("Remove {{value1}}", { value1: marker.label })}
                         icon={<Trash2 size={12} aria-hidden />}
                         variant="ghost"
                         size="sm"

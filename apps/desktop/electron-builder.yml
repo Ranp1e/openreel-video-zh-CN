@@ -69,6 +69,16 @@ win:
   target:
     - target: nsis
       arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  language: "2052"
+  installerLanguages:
+    - zh_CN
+  displayLanguageSelector: false
+  include: build/installer.nsh
 linux:
   icon: build/icon.png
   target:

@@ -2,6 +2,7 @@ import type { Effect } from "@openreel/core";
 import { AudioEffectsEngine, getAudioEffectsEngine } from "@openreel/core";
 import type { EQBand } from "@openreel/core";
 import { useProjectStore } from "../stores/project-store";
+import { t as i18nT } from "../i18n";
 
 /**
  * EQ band configuration for UI
@@ -773,7 +774,7 @@ export class AudioBridgeEffects {
     profileId?: string,
   ): Promise<NoiseProfileData> {
     if (!this.audioEffectsEngine) {
-      throw new Error("AudioBridgeEffects not initialized");
+      throw new Error(i18nT("AudioBridgeEffects not initialized"));
     }
 
     const id =
@@ -889,7 +890,7 @@ export class AudioBridgeEffects {
     effects: Effect[],
   ): Promise<AudioBuffer> {
     if (!this.audioEffectsEngine) {
-      throw new Error("AudioBridgeEffects not initialized");
+      throw new Error(i18nT("AudioBridgeEffects not initialized"));
     }
 
     const result = await this.audioEffectsEngine.applyEffectChain(

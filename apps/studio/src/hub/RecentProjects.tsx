@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Icon } from "../icons";
 import { listDrafts, type DraftRecord } from "./drafts";
+import { useTranslation } from "react-i18next";
 
 export function RecentProjects({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: () => void }) {
+  const { t } = useTranslation();
   const [drafts, setDrafts] = useState<DraftRecord[]>([]);
 
   useEffect(() => {
@@ -27,8 +29,8 @@ export function RecentProjects({ onOpen, onNew }: { onOpen: (id: string) => void
               </div>
             )}
           </div>
-          <div className="text-xs text-zinc-200">{d.name}</div>
-          <div className="mt-0.5 text-[10px] text-zinc-500">{d.kind}</div>
+          <div className="text-xs text-zinc-200">{t(d.name)}</div>
+          <div className="mt-0.5 text-[10px] text-zinc-500">{t(d.kind)}</div>
         </button>
       ))}
       <button
@@ -37,7 +39,7 @@ export function RecentProjects({ onOpen, onNew }: { onOpen: (id: string) => void
         className="flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-800 p-2 text-zinc-500 hover:border-zinc-600 hover:text-zinc-300"
       >
         <Icon name="plus" size={18} />
-        <span className="mt-2 text-xs">New</span>
+        <span className="mt-2 text-xs">{t("New")}</span>
       </button>
     </div>
   );

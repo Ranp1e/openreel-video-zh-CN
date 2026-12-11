@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { Settings, Key, Plug } from "@/icons/lucide-compat";
+import { Settings, Key, Plug, FolderOpen } from "@/icons/lucide-compat";
 import { Tabs, TabsList, TabsTrigger } from "@openreel/ui";
 import { ToolcraftDialog as Dialog, ToolcraftDialogHeader as DialogHeader } from "@openreel/ui";
 import { ToolcraftLayout as Layout, ToolcraftLayoutContent as LayoutContent } from "@openreel/ui";
@@ -7,20 +7,26 @@ import { useSettingsStore, type SettingsTab } from "../../../stores/settings-sto
 import { GeneralPanel } from "./GeneralPanel";
 import { ApiKeysPanel } from "./ApiKeysPanel";
 import { McpPanel } from "./McpPanel";
-
-const isDesktop =
-  typeof window !== "undefined" && window.openreel?.platform === "desktop";
-
-const TABS: readonly { id: SettingsTab; label: string; icon: typeof Settings }[] = [
-  { id: "general", label: "General", icon: Settings },
-  { id: "api-keys", label: "API Keys", icon: Key },
-  ...(isDesktop
-    ? [{ id: "mcp" as const, label: "MCP", icon: Plug }]
-    : []),
-];
+import { PathsSection } from "./PathsSection";
+import { useTranslation } from "react-i18next";
 
 export const SettingsDialog: React.FC = () => {
+  const { t } = useTranslation();
   const { settingsOpen, settingsTab, closeSettings, openSettings } = useSettingsStore();
+
+  const isDesktop =
+    typeof window !== "undefined" && window.openreel?.platform === "desktop";
+
+  const tabs: readonly { id: SettingsTab; label: string; icon: typeof Settings }[] = [
+    { id: "general", label: "General", icon: Settings },
+    { id: "api-keys", label: "API Keys", icon: Key },
+    ...(isDesktop
+      ? [
+          { id: "paths" as const, label: "Paths & Storage", icon: FolderOpen },
+          { id: "mcp" as const, label: "MCP", icon: Plug },
+        ]
+      : []),
+  ];
 
   const setTab = useCallback((tab: SettingsTab) => {
     openSettings(tab);
@@ -36,8 +42,8 @@ export const SettingsDialog: React.FC = () => {
       <Layout
         header={
           <DialogHeader
-            title="Settings"
-            subtitle="Configure preferences and manage API keys for external services."
+            title={t("Settings")}
+            subtitle={t("Configure preferences and manage API keys for external services.")}
             onOpenChange={(open) => !open && closeSettings()}
             startContent={<Settings size={18} className="text-primary" aria-hidden />}
           />
@@ -50,14 +56,14 @@ export const SettingsDialog: React.FC = () => {
               className="w-full"
             >
               <TabsList
-                aria-label="Settings"
+                aria-label={t("Settings")}
                 className="grid h-auto w-full gap-0.5 rounded-[7px] border border-border bg-bg-1 p-0.5"
                 layoutId="settings-tabs"
                 style={{
-                  gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))`,
+                  gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`,
                 }}
               >
-                {TABS.map((tab) => {
+                {tabs.map((tab) => {
                   const Icon = tab.icon;
 
                   return (
@@ -70,7 +76,7 @@ export const SettingsDialog: React.FC = () => {
                       id={`settings-tab-${tab.id}`}
                     >
                       <Icon size={14} aria-hidden />
-                      <span className="truncate">{tab.label}</span>
+                      <span className="truncate">{t(tab.label)}</span>
                     </TabsTrigger>
                   );
                 })}
@@ -85,6 +91,7 @@ export const SettingsDialog: React.FC = () => {
             >
               {settingsTab === "general" && <GeneralPanel />}
               {settingsTab === "api-keys" && <ApiKeysPanel />}
+              {settingsTab === "paths" && <PathsSection />}
               {settingsTab === "mcp" && <McpPanel />}
             </div>
           </LayoutContent>

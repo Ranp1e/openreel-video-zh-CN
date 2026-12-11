@@ -8,6 +8,7 @@ import { useProjectStore } from "../stores/project-store";
 import type { ProjectState } from "../stores/project-store";
 import { useUIStore } from "../stores/ui-store";
 import { useSettingsStore } from "../stores/settings-store";
+import { useThemeStore } from "../stores/theme-store";
 
 vi.mock("../stores/project-store", () => ({
   useProjectStore: vi.fn(),
@@ -60,10 +61,15 @@ afterEach(() => {
 });
 
 describe("DesktopApp", () => {
-  it("applies the desktop theme class to its root", () => {
+  it("applies the desktop theme class to its root and documentElement for portals", () => {
     mockHasProject(false);
-    const { container } = render(<DesktopApp />);
+    const { container, unmount } = render(<DesktopApp />);
     expect(container.querySelector(".openreel-desktop")).not.toBeNull();
+    expect(document.documentElement.classList.contains("openreel-desktop")).toBe(true);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    unmount();
+    expect(document.documentElement.classList.contains("openreel-desktop")).toBe(false);
   });
 
   it("shows the start screen and hides the workspace when no project is open", () => {
@@ -115,5 +121,26 @@ describe("DesktopApp", () => {
 
     expect(useSettingsStore.getState().settingsOpen).toBe(true);
     expect(view.getByTestId("desktop-settings-dialog")).toBeTruthy();
+  });
+
+  it("forces dark theme mode and ignores stale light persistence on desktop", async () => {
+    localStorage.setItem(
+      "openreel-theme",
+      JSON.stringify({ state: { mode: "light", isDark: false }, version: 0 }),
+    );
+    useThemeStore.getState().setMode("light");
+    expect(useThemeStore.getState().mode).toBe("dark");
+    expect(useThemeStore.getState().isDark).toBe(true);
+
+    await useThemeStore.persist.rehydrate();
+    expect(useThemeStore.getState().mode).toBe("dark");
+    expect(useThemeStore.getState().isDark).toBe(true);
+    expect(document.documentElement.classList.contains("openreel-desktop")).toBe(true);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+
+    localStorage.removeItem("openreel-theme");
+    document.documentElement.classList.remove("openreel-desktop", "dark");
+    delete document.documentElement.dataset.theme;
   });
 });

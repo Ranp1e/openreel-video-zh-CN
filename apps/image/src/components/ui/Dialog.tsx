@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface DialogProps {
   open: boolean;
@@ -18,6 +19,7 @@ const MAX_WIDTH_CLASSES = {
 };
 
 export function Dialog({ open, onClose, children, title, description, maxWidth = 'md' }: DialogProps) {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -81,6 +83,7 @@ export function Dialog({ open, onClose, children, title, description, maxWidth =
             </div>
             <button
               onClick={onClose}
+              aria-label={t('Close')}
               className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
             >
               <X size={18} />

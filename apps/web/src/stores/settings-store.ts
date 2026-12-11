@@ -1,6 +1,13 @@
 import { create } from "zustand";
 import { subscribeWithSelector, persist } from "zustand/middleware";
 import { onSessionLock } from "../services/secure-storage";
+import {
+  detectInitialLanguage,
+  ensureLocaleLoaded,
+  i18n,
+  normalizeLanguage,
+  type LanguageCode,
+} from "../i18n";
 
 export interface ServiceConfig {
   readonly id: string;
@@ -50,7 +57,7 @@ export const SERVICE_REGISTRY: readonly ServiceConfig[] = [
 export type TtsProvider = "elevenlabs";
 export type LlmProvider = "openai-compatible" | "anthropic-compatible";
 export type AggregatorProvider = "kie-ai" | "freepik";
-export type SettingsTab = "general" | "api-keys" | "mcp";
+export type SettingsTab = "general" | "api-keys" | "mcp" | "paths";
 
 function isLlmProvider(value: unknown): value is LlmProvider {
   return value === "openai-compatible" || value === "anthropic-compatible";
@@ -60,7 +67,7 @@ export interface SettingsState {
   // General preferences
   autoSave: boolean;
   autoSaveInterval: number;
-  language: string;
+  language: LanguageCode;
 
   // AI/Service preferences
   defaultTtsProvider: TtsProvider;
@@ -122,7 +129,7 @@ export const useSettingsStore = create<SettingsState>()(
       (set, get) => ({
         autoSave: true,
         autoSaveInterval: 5,
-        language: "en",
+        language: detectInitialLanguage(),
 
         defaultTtsProvider: "elevenlabs" as TtsProvider,
         defaultLlmProvider: null,
@@ -149,7 +156,21 @@ export const useSettingsStore = create<SettingsState>()(
         setAutoSaveInterval: (minutes: number) =>
           set({ autoSaveInterval: Math.max(1, Math.min(30, minutes)) }),
 
-        setLanguage: (lang: string) => set({ language: lang }),
+        setLanguage: (lang: string) => {
+          const next = normalizeLanguage(lang);
+          set({ language: next });
+          window.openreel?.setLanguage?.(next);
+          void ensureLocaleLoaded(next)
+            .then(async () => {
+              if (get().language !== next) return;
+              await i18n.changeLanguage(next);
+            })
+            .catch(() => {
+              if (get().language !== next) return;
+              set({ language: "en" });
+              void i18n.changeLanguage("en");
+            });
+        },
 
         setDefaultTtsProvider: (provider: TtsProvider) =>
           set({ defaultTtsProvider: provider }),
@@ -263,6 +284,19 @@ export const useSettingsStore = create<SettingsState>()(
                   : "";
           }
           return next as unknown as SettingsState;
+        },
+        merge: (persisted, current) => {
+          const stored = (persisted ?? {}) as Partial<SettingsState>;
+          const hasStoredLanguage =
+            typeof stored.language === "string" &&
+            stored.language.trim().length > 0;
+          return {
+            ...current,
+            ...stored,
+            language: hasStoredLanguage
+              ? normalizeLanguage(stored.language)
+              : detectInitialLanguage(),
+          };
         },
         partialize: (state) => ({
           autoSave: state.autoSave,

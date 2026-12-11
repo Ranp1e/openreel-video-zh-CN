@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { X, Settings, Grid3X3, MousePointer, Save, Palette, Monitor } from 'lucide-react';
 import { useUIStore } from '../../stores/ui-store';
 import { Slider } from '@openreel/ui';
+import { useTranslation } from "react-i18next";
+import { LanguageSelector } from '@openreel/i18n/react';
 
 interface Props {
   isOpen: boolean;
@@ -11,6 +13,7 @@ interface Props {
 type SettingsTab = 'canvas' | 'snapping' | 'appearance';
 
 export function SettingsDialog({ isOpen, onClose }: Props) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<SettingsTab>('canvas');
 
   const {
@@ -33,9 +36,9 @@ export function SettingsDialog({ isOpen, onClose }: Props) {
   if (!isOpen) return null;
 
   const tabs: { id: SettingsTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'canvas', label: 'Canvas', icon: <Grid3X3 size={16} /> },
-    { id: 'snapping', label: 'Snapping', icon: <MousePointer size={16} /> },
-    { id: 'appearance', label: 'Appearance', icon: <Palette size={16} /> },
+    { id: 'canvas', label: t("Canvas"), icon: <Grid3X3 size={16} /> },
+    { id: 'snapping', label: t("Snapping"), icon: <MousePointer size={16} /> },
+    { id: 'appearance', label: t("Appearance"), icon: <Palette size={16} /> },
   ];
 
   return (
@@ -45,10 +48,11 @@ export function SettingsDialog({ isOpen, onClose }: Props) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-3">
             <Settings size={20} className="text-primary" />
-            <h2 className="text-lg font-semibold">Settings</h2>
+            <h2 className="text-lg font-semibold">{t("Settings")}</h2>
           </div>
           <button
             onClick={onClose}
+            aria-label={t('Close')}
             className="p-2 rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
           >
             <X size={18} />
@@ -76,33 +80,33 @@ export function SettingsDialog({ isOpen, onClose }: Props) {
           <div className="flex-1 p-6 min-h-[300px]">
             {activeTab === 'canvas' && (
               <div className="space-y-6">
-                <h3 className="text-sm font-medium text-foreground mb-4">Canvas Options</h3>
+                <h3 className="text-sm font-medium text-foreground mb-4">{t("Canvas Options")}</h3>
 
                 <div className="space-y-4">
                   <ToggleOption
-                    label="Show Grid"
-                    description="Display grid overlay on canvas"
+                    label={t("Show Grid")}
+                    description={t("Display grid overlay on canvas")}
                     checked={showGrid}
                     onChange={toggleGrid}
                   />
 
                   <ToggleOption
-                    label="Show Guides"
-                    description="Display alignment guides"
+                    label={t("Show Guides")}
+                    description={t("Display alignment guides")}
                     checked={showGuides}
                     onChange={toggleGuides}
                   />
 
                   <ToggleOption
-                    label="Show Rulers"
-                    description="Display rulers on edges"
+                    label={t("Show Rulers")}
+                    description={t("Display rulers on edges")}
                     checked={showRulers}
                     onChange={toggleRulers}
                   />
 
                   <div className="pt-2">
                     <div className="flex items-center justify-between mb-2">
-                      <label className="text-sm text-foreground">Grid Size</label>
+                      <label className="text-sm text-foreground">{t("Grid Size")}</label>
                       <span className="text-sm text-muted-foreground">{gridSize}px</span>
                     </div>
                     <Slider
@@ -119,26 +123,26 @@ export function SettingsDialog({ isOpen, onClose }: Props) {
 
             {activeTab === 'snapping' && (
               <div className="space-y-6">
-                <h3 className="text-sm font-medium text-foreground mb-4">Snap Options</h3>
+                <h3 className="text-sm font-medium text-foreground mb-4">{t("Snap Options")}</h3>
 
                 <div className="space-y-4">
                   <ToggleOption
-                    label="Snap to Grid"
-                    description="Snap objects to grid intersections"
+                    label={t("Snap to Grid")}
+                    description={t("Snap objects to grid intersections")}
                     checked={snapToGrid}
                     onChange={toggleSnapToGrid}
                   />
 
                   <ToggleOption
-                    label="Snap to Guides"
-                    description="Snap objects to guide lines"
+                    label={t("Snap to Guides")}
+                    description={t("Snap objects to guide lines")}
                     checked={snapToGuides}
                     onChange={toggleSnapToGuides}
                   />
 
                   <ToggleOption
-                    label="Snap to Objects"
-                    description="Snap objects to other objects"
+                    label={t("Snap to Objects")}
+                    description={t("Snap objects to other objects")}
                     checked={snapToObjects}
                     onChange={toggleSnapToObjects}
                   />
@@ -148,33 +152,36 @@ export function SettingsDialog({ isOpen, onClose }: Props) {
 
             {activeTab === 'appearance' && (
               <div className="space-y-6">
-                <h3 className="text-sm font-medium text-foreground mb-4">Appearance</h3>
+                <h3 className="text-sm font-medium text-foreground mb-4">{t("Appearance")}</h3>
 
                 <div className="space-y-4">
+                  <div className="flex items-center justify-between p-3 bg-secondary/50 rounded-lg">
+                    <p className="text-sm font-medium">{t("Language")}</p>
+                    <LanguageSelector className="rounded-md border border-border bg-background px-2 py-1 text-xs" />
+                  </div>
+
                   <div className="flex items-center justify-between p-3 bg-secondary/50 rounded-lg">
                     <div className="flex items-center gap-3">
                       <Monitor size={18} className="text-muted-foreground" />
                       <div>
-                        <p className="text-sm font-medium">Theme</p>
-                        <p className="text-xs text-muted-foreground">Interface appearance</p>
+                        <p className="text-sm font-medium">{t("Theme")}</p>
+                        <p className="text-xs text-muted-foreground">{t("Interface appearance")}</p>
                       </div>
                     </div>
                     <div className="px-3 py-1.5 text-xs bg-primary/20 text-primary rounded-md">
-                      Dark (System)
-                    </div>
+                      {t("Dark (System)")}</div>
                   </div>
 
                   <div className="p-3 bg-secondary/50 rounded-lg">
                     <div className="flex items-center gap-3 mb-3">
                       <Save size={18} className="text-muted-foreground" />
                       <div>
-                        <p className="text-sm font-medium">Auto Save</p>
-                        <p className="text-xs text-muted-foreground">Automatically save projects</p>
+                        <p className="text-sm font-medium">{t("Auto Save")}</p>
+                        <p className="text-xs text-muted-foreground">{t("Automatically save projects")}</p>
                       </div>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Projects are automatically saved to browser storage every 30 seconds.
-                    </p>
+                      {t("Projects are automatically saved to browser storage every 30 seconds.")}</p>
                   </div>
                 </div>
               </div>

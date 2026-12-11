@@ -23,6 +23,8 @@ import {
   type EasingName,
 } from "@openreel/core";
 import type { Keyframe, EasingType } from "@openreel/core";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 const keyframeEngine = new KeyframeEngine();
 
@@ -157,6 +159,7 @@ const PropertySelector: React.FC<{
   onSelect: (propertyId: string) => void;
   existingProperties: string[];
 }> = ({ selectedProperty, onSelect, existingProperties }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
   const categories = [...new Set(ANIMATABLE_PROPERTIES.map((p) => p.category))];
@@ -173,7 +176,7 @@ const PropertySelector: React.FC<{
       placement="below"
       alignment="start"
       width="min(260px, 100vw - 32px)"
-      label="Animate property"
+      label={t("Animate property")}
       content={
         <div className="max-h-64 overflow-y-auto p-1.5">
           {categories.map((category) => (
@@ -190,7 +193,7 @@ const PropertySelector: React.FC<{
                 return (
                   <ClickableCard
                     key={prop.id}
-                    label={`Select ${prop.label}`}
+                    label={i18nT("Select {{value1}}", { value1: prop.label })}
                     onClick={() => {
                       onSelect(prop.id);
                       setIsOpen(false);
@@ -201,7 +204,7 @@ const PropertySelector: React.FC<{
                   >
                     <div className="flex items-center justify-between gap-2">
                       <Text type="supporting" color="primary">
-                        {prop.label}
+                        {t(prop.label)}
                       </Text>
                       {hasKeyframes && (
                         <Diamond
@@ -293,20 +296,20 @@ const EasingSelector: React.FC<{
       placement="below"
       alignment="end"
       width={208}
-      label={`Easing: ${currentLabel}`}
+      label={i18nT("Easing: {{value1}}", { value1: currentLabel })}
       content={
         <div className="max-h-64 overflow-y-auto p-1.5">
           {EASING_CATEGORIES.map((category) => (
             <div key={category.name} className="space-y-1">
               <div className="sticky top-0 px-2 py-1 bg-bg-2">
                 <Text type="supporting" color="secondary" weight="bold">
-                  {category.name}
+                  {i18nT(category.name)}
                 </Text>
               </div>
               {category.easings.map((easing) => (
                 <ClickableCard
                   key={easing}
-                  label={`Use ${formatEasingLabel(easing)} easing`}
+                  label={i18nT("Use {{value1}} easing", { value1: formatEasingLabel(easing) })}
                   onClick={() => {
                     onChange(easing);
                     setIsOpen(false);
@@ -345,6 +348,7 @@ const KeyframeItem: React.FC<{
   onEasingChange: (easing: EasingName) => void;
   property: AnimatableProperty | undefined;
 }> = ({ keyframe, onUpdate, onDelete, onEasingChange, property }) => {
+  const { t } = useTranslation();
   const _formatValue = (value: unknown): string => {
     if (typeof value === "number") {
       return value.toFixed(property?.step && property.step < 1 ? 2 : 0);
@@ -373,7 +377,7 @@ const KeyframeItem: React.FC<{
             •
           </Text>
           <ToolcraftNumberInputControl
-            label="Keyframe value"
+            label={t("Keyframe value")}
             isLabelHidden
             value={typeof keyframe.value === "number" ? keyframe.value : 0}
             onChange={(value) => onUpdate({ value: value ?? 0 })}
@@ -387,7 +391,7 @@ const KeyframeItem: React.FC<{
       </div>
       <EasingSelector value={keyframe.easing} onChange={onEasingChange} />
       <IconButton
-        label="Delete keyframe"
+        label={t("Delete keyframe")}
         icon={<Trash2 size={12} aria-hidden />}
         variant="ghost"
         size="sm"
@@ -410,6 +414,7 @@ interface KeyframesSectionProps {
 export const KeyframesSection: React.FC<KeyframesSectionProps> = ({
   clipId,
 }) => {
+  const { t } = useTranslation();
   const { getClip, updateClipKeyframes, project } = useProjectStore();
   const playheadPosition = useTimelineStore((state) => state.playheadPosition);
   const getGraphicsEngine = useEngineStore((state) => state.getGraphicsEngine);
@@ -533,8 +538,7 @@ export const KeyframesSection: React.FC<KeyframesSectionProps> = ({
   if (!clip) {
     return (
       <Text type="supporting" color="secondary" className="block text-center py-4">
-        No clip selected
-      </Text>
+        {t("No clip selected")}</Text>
     );
   }
 
@@ -542,8 +546,7 @@ export const KeyframesSection: React.FC<KeyframesSectionProps> = ({
     <div className="space-y-4">
       <div className="space-y-2">
         <Text type="supporting" color="secondary" weight="bold" className="block">
-          Animate Property
-        </Text>
+          {t("Animate Property")}</Text>
         <PropertySelector
           selectedProperty={selectedProperty}
           onSelect={setSelectedProperty}
@@ -558,7 +561,7 @@ export const KeyframesSection: React.FC<KeyframesSectionProps> = ({
           className="flex items-center justify-between gap-3 border border-border"
         >
           <Text type="supporting" color="secondary">
-            Value at {playheadPosition.toFixed(2)}s
+            {t("Value at ")}{playheadPosition.toFixed(2)}s
           </Text>
           <Text type="supporting" color="primary" className="font-mono">
             {typeof currentValue === "number"
@@ -572,8 +575,8 @@ export const KeyframesSection: React.FC<KeyframesSectionProps> = ({
         <Button
           label={
             hasKeyframeAtPlayhead
-              ? `Keyframe exists at ${playheadPosition.toFixed(2)}s`
-              : `Add Keyframe at ${playheadPosition.toFixed(2)}s`
+              ? t("Keyframe exists at {{time}}s", { time: playheadPosition.toFixed(2) })
+              : t("Add Keyframe at {{time}}s", { time: playheadPosition.toFixed(2) })
           }
           icon={
             hasKeyframeAtPlayhead ? (
@@ -594,7 +597,7 @@ export const KeyframesSection: React.FC<KeyframesSectionProps> = ({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Text type="supporting" color="secondary" weight="bold">
-              Keyframes ({propertyKeyframes.length})
+              {t("Keyframes (")}{propertyKeyframes.length})
             </Text>
           </div>
           <div className="space-y-1.5 max-h-48 overflow-y-auto">
@@ -616,15 +619,13 @@ export const KeyframesSection: React.FC<KeyframesSectionProps> = ({
         <div className="text-center py-4">
           <Key size={24} className="mx-auto text-fg-3 mb-2" aria-hidden />
           <Text type="supporting" color="secondary">
-            Select a property to animate
-          </Text>
+            {t("Select a property to animate")}</Text>
         </div>
       )}
 
       {selectedProperty && propertyKeyframes.length === 0 && (
         <Text type="supporting" color="secondary" className="block text-center py-2">
-          No keyframes for this property. Add one to start animating.
-        </Text>
+          {t("No keyframes for this property. Add one to start animating.")}</Text>
       )}
     </div>
   );

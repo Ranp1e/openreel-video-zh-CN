@@ -1,5 +1,6 @@
 import { useUIStore } from '../../../stores/ui-store';
 import { Eraser, Square, Pencil, Circle } from 'lucide-react';
+import { useTranslation } from "react-i18next";
 
 interface SliderProps {
   label: string;
@@ -46,6 +47,7 @@ function Slider({ label, value, min, max, step = 1, unit = '', onChange }: Slide
 }
 
 export function EraserToolPanel() {
+  const { t } = useTranslation();
   const { activeTool, eraserSettings, setEraserSettings } = useUIStore();
 
   if (activeTool !== 'eraser') {
@@ -53,21 +55,21 @@ export function EraserToolPanel() {
   }
 
   const eraserModes = [
-    { id: 'brush' as const, icon: Circle, label: 'Brush' },
-    { id: 'pencil' as const, icon: Pencil, label: 'Pencil' },
-    { id: 'block' as const, icon: Square, label: 'Block' },
+    { id: 'brush' as const, icon: Circle, label: t("Brush") },
+    { id: 'pencil' as const, icon: Pencil, label: t("Pencil") },
+    { id: 'block' as const, icon: Square, label: t("Block") },
   ];
 
   return (
     <div className="border-b border-border">
       <div className="px-3 py-2 flex items-center gap-2">
         <Eraser size={14} className="text-muted-foreground" />
-        <span className="text-xs font-medium">Eraser Tool</span>
+        <span className="text-xs font-medium">{t("Eraser Tool")}</span>
       </div>
 
       <div className="px-3 pb-3 space-y-3">
         <div className="space-y-1.5">
-          <span className="text-[10px] text-muted-foreground font-medium">Mode</span>
+          <span className="text-[10px] text-muted-foreground font-medium">{t("Mode")}</span>
           <div className="flex gap-1">
             {eraserModes.map((mode) => (
               <button
@@ -80,14 +82,14 @@ export function EraserToolPanel() {
                 }`}
               >
                 <mode.icon size={12} />
-                {mode.label}
+                {t(mode.label)}
               </button>
             ))}
           </div>
         </div>
 
         <Slider
-          label="Size"
+          label={t("Size")}
           value={eraserSettings.size}
           min={1}
           max={500}
@@ -96,7 +98,7 @@ export function EraserToolPanel() {
         />
 
         <Slider
-          label="Hardness"
+          label={t("Hardness")}
           value={eraserSettings.hardness}
           min={0}
           max={100}
@@ -105,7 +107,7 @@ export function EraserToolPanel() {
         />
 
         <Slider
-          label="Opacity"
+          label={t("Opacity")}
           value={Math.round(eraserSettings.opacity * 100)}
           min={1}
           max={100}
@@ -114,7 +116,7 @@ export function EraserToolPanel() {
         />
 
         <Slider
-          label="Flow"
+          label={t("Flow")}
           value={Math.round(eraserSettings.flow * 100)}
           min={1}
           max={100}
@@ -135,16 +137,15 @@ export function EraserToolPanel() {
             />
           </div>
           <p className="text-[9px] text-muted-foreground text-center mt-1.5">
-            Brush preview
-          </p>
+            {t("Brush preview")}</p>
         </div>
 
         <div className="space-y-1.5">
-          <span className="text-[10px] text-muted-foreground font-medium">Tips</span>
+          <span className="text-[10px] text-muted-foreground font-medium">{t("Tips")}</span>
           <ul className="text-[9px] text-muted-foreground space-y-0.5">
-            <li>• Hold Shift for straight lines</li>
-            <li>• [ and ] to adjust size</li>
-            <li>• Shift+[ and ] for hardness</li>
+            <li>{t("• Hold Shift for straight lines")}</li>
+            <li>{t("• [ and ] to adjust size")}</li>
+            <li>{t("• Shift+[ and ] for hardness")}</li>
           </ul>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { promises as fs } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import os from "node:os";
+import { resolveConfiguredPaths, ensureConfiguredTempDirAsync } from "../../shared/paths-config";
 
 export class FileWriterRegistry {
   private handles = new Map<string, FileHandle>();
@@ -43,26 +43,87 @@ export class FileWriterRegistry {
 
 export const fileWriters = new FileWriterRegistry();
 
+const PROJECT_EXTENSIONS = new Set([".oreel", ".openreel", ".json"]);
+
+function hasProjectFilter(
+  filters: { name: string; extensions: string[] }[],
+): boolean {
+  return filters.some((filter) =>
+    filter.extensions.some((ext) => {
+      const normalized = ext.replace(/^\./, "").toLowerCase();
+      return normalized === "oreel" || normalized === "openreel";
+    }),
+  );
+}
+
+function isProjectTarget(
+  defaultPath: string,
+  filters: { name: string; extensions: string[] }[],
+): boolean {
+  const ext = path.extname(defaultPath).toLowerCase();
+  if (PROJECT_EXTENSIONS.has(ext)) return true;
+  return hasProjectFilter(filters);
+}
+
 export async function showSaveDialog(args: {
   defaultPath: string;
   filters: { name: string; extensions: string[] }[];
 }): Promise<string | null> {
-  const win = BrowserWindow.getFocusedWindow() ?? undefined;
-  const res = await dialog.showSaveDialog(win!, {
-    defaultPath: args.defaultPath,
+  const win = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
+  const rawDefault = args.defaultPath?.trim() || "untitled";
+  let resolvedDefaultPath = rawDefault;
+
+  if (!path.isAbsolute(rawDefault)) {
+    const paths = resolveConfiguredPaths();
+    const targetDir = isProjectTarget(rawDefault, args.filters)
+      ? paths.projectDir
+      : paths.exportDir;
+    await fs.mkdir(targetDir, { recursive: true });
+    resolvedDefaultPath = path.join(targetDir, path.basename(rawDefault));
+  }
+
+  const opts: Electron.SaveDialogOptions = {
+    defaultPath: resolvedDefaultPath,
     filters: args.filters,
-  });
+  };
+  const res = win
+    ? await dialog.showSaveDialog(win, opts)
+    : await dialog.showSaveDialog(opts);
   return res.canceled || !res.filePath ? null : res.filePath;
 }
 
 export async function showOpenDialog(args: {
+  defaultPath?: string;
   filters: { name: string; extensions: string[] }[];
 }): Promise<string | null> {
-  const win = BrowserWindow.getFocusedWindow() ?? undefined;
-  const res = await dialog.showOpenDialog(win!, {
+  const win = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
+  let resolvedDefaultPath: string | undefined;
+  const trimmedDefault = args.defaultPath?.trim();
+  if (trimmedDefault) {
+    if (path.isAbsolute(trimmedDefault)) {
+      resolvedDefaultPath = trimmedDefault;
+    } else {
+      const paths = resolveConfiguredPaths();
+      const targetDir = hasProjectFilter(args.filters)
+        ? paths.projectDir
+        : paths.exportDir;
+      await fs.mkdir(targetDir, { recursive: true });
+      resolvedDefaultPath = path.join(targetDir, path.basename(trimmedDefault));
+    }
+  } else if (hasProjectFilter(args.filters)) {
+    const paths = resolveConfiguredPaths();
+    await fs.mkdir(paths.projectDir, { recursive: true });
+    resolvedDefaultPath = paths.projectDir;
+  }
+
+  const opts: Electron.OpenDialogOptions = {
     filters: args.filters,
     properties: ["openFile"],
-  });
+    ...(resolvedDefaultPath ? { defaultPath: resolvedDefaultPath } : {}),
+  };
+  const res = win
+    ? await dialog.showOpenDialog(win, opts)
+    : await dialog.showOpenDialog(opts);
   return res.canceled || res.filePaths.length === 0 ? null : res.filePaths[0];
 }
 
@@ -85,5 +146,6 @@ export async function revealInFolder(args: { path: string }): Promise<void> {
 
 export async function tempFilePath(args: { ext: string }): Promise<string> {
   const safeExt = args.ext.replace(/[^a-zA-Z0-9]/g, "") || "bin";
-  return path.join(os.tmpdir(), `openreel-mat-${randomUUID()}.${safeExt}`);
+  const tempDir = await ensureConfiguredTempDirAsync();
+  return path.join(tempDir, `openreel-mat-${randomUUID()}.${safeExt}`);
 }

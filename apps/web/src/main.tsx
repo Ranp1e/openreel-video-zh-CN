@@ -10,6 +10,8 @@ import { registerServiceWorker } from "./services/service-worker";
 import { initCustomFonts } from "./components/editor/inspector/font-options";
 import { setEncoderBackendFactory } from "@openreel/core";
 import { NativeFFmpegBackend } from "./services/native-ffmpeg-backend";
+import { ensureLocaleLoaded, i18n, normalizeLanguage } from "./i18n";
+import { useSettingsStore } from "./stores/settings-store";
 
 const DesktopApp = React.lazy(() =>
   import("./desktop/DesktopApp").then((module) => ({
@@ -41,6 +43,21 @@ void initCustomFonts();
 const root = document.getElementById("root")!;
 
 async function renderApplication(): Promise<void> {
+  const syncDocumentTitle = (): void => {
+    document.title = i18n.t("OpenReel Video - Professional Video Editor");
+  };
+  i18n.on("languageChanged", syncDocumentTitle);
+
+  const initialLanguage = normalizeLanguage(i18n.language);
+  try {
+    await ensureLocaleLoaded(initialLanguage);
+  } catch {
+    useSettingsStore.getState().setLanguage("en");
+    await i18n.changeLanguage("en");
+  }
+  syncDocumentTitle();
+  window.openreel?.setLanguage?.(normalizeLanguage(i18n.language));
+
   const application: React.ReactNode = isDesktop ? (
         <React.Suspense fallback={<div className="h-screen w-screen bg-bg" />}>
           <DesktopApp />

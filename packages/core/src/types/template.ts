@@ -19,10 +19,6 @@ export interface Template {
 }
 
 export type TemplateCategory =
-  | "social-media"
-  | "youtube"
-  | "tiktok"
-  | "instagram"
   | "business"
   | "personal"
   | "slideshow"
@@ -97,10 +93,6 @@ export const TEMPLATE_CATEGORIES: Array<{
   name: string;
   icon: string;
 }> = [
-  { id: "social-media", name: "Social Media", icon: "share" },
-  { id: "youtube", name: "YouTube", icon: "youtube" },
-  { id: "tiktok", name: "TikTok", icon: "smartphone" },
-  { id: "instagram", name: "Instagram", icon: "instagram" },
   { id: "business", name: "Business", icon: "briefcase" },
   { id: "personal", name: "Personal", icon: "user" },
   { id: "slideshow", name: "Slideshow", icon: "images" },

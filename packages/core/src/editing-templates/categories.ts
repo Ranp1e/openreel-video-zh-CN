@@ -20,12 +20,6 @@ export const EDITING_TEMPLATE_CATEGORIES: readonly EditingTemplateCategoryDefini
     icon: "tv",
   },
   {
-    id: "social",
-    name: "Social",
-    description: "Recording overlays, countdowns, and creator framing.",
-    icon: "smartphone",
-  },
-  {
     id: "branding",
     name: "Branding",
     description: "Watermarks, lower thirds, and copyright overlays.",
@@ -78,12 +72,6 @@ export const EDITING_TEMPLATE_CATEGORIES: readonly EditingTemplateCategoryDefini
     name: "Product Shots",
     description: "Media placeholders, feature callouts, and polished showcases.",
     icon: "box",
-  },
-  {
-    id: "social-hooks",
-    name: "Social Hooks",
-    description: "Fast opening beats for short-form social videos.",
-    icon: "sparkles",
   },
   {
     id: "kinetic-typography",

@@ -4,6 +4,7 @@ import type { Layer } from '../../../types/project';
 import type { GradientMapStop } from '../../../types/adjustments';
 import { DEFAULT_GRADIENT_MAP } from '../../../types/adjustments';
 import { Paintbrush, RotateCcw, Plus, X } from 'lucide-react';
+import { useTranslation } from "react-i18next";
 
 interface Props {
   layer: Layer;
@@ -18,6 +19,7 @@ const GRADIENT_PRESETS = [
 ];
 
 export function GradientMapSection({ layer }: Props) {
+  const { t } = useTranslation();
   const { updateLayer } = useProjectStore();
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -89,7 +91,7 @@ export function GradientMapSection({ layer }: Props) {
       >
         <div className="flex items-center gap-2">
           <Paintbrush size={14} className="text-muted-foreground" />
-          <span className="text-xs font-medium">Gradient Map</span>
+          <span className="text-xs font-medium">{t("Gradient Map")}</span>
           {gradientMap.enabled && (
             <span className="w-1.5 h-1.5 rounded-full bg-primary" />
           )}
@@ -115,14 +117,14 @@ export function GradientMapSection({ layer }: Props) {
                   onClick={() => applyPreset(preset)}
                   className="px-2 py-1 text-[9px] bg-secondary/50 hover:bg-secondary rounded text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  {preset.name}
+                  {t(preset.name)}
                 </button>
               ))}
             </div>
             <button
               onClick={resetGradientMap}
               className="p-1 text-muted-foreground hover:text-foreground rounded hover:bg-secondary transition-colors"
-              title="Reset"
+              title={t("Reset")}
             >
               <RotateCcw size={12} />
             </button>
@@ -172,8 +174,7 @@ export function GradientMapSection({ layer }: Props) {
             onClick={addStop}
             className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
           >
-            <Plus size={10} /> Add Stop
-          </button>
+            <Plus size={10} /> {t(" Add Stop")}</button>
 
           <div className="flex gap-4 pt-1 border-t border-border/50">
             <label className="flex items-center gap-2 text-[10px] text-muted-foreground">
@@ -183,8 +184,7 @@ export function GradientMapSection({ layer }: Props) {
                 onChange={(e) => handleReverseChange(e.target.checked)}
                 className="w-3 h-3 rounded border-border"
               />
-              Reverse
-            </label>
+              {t("Reverse")}</label>
             <label className="flex items-center gap-2 text-[10px] text-muted-foreground">
               <input
                 type="checkbox"
@@ -192,8 +192,7 @@ export function GradientMapSection({ layer }: Props) {
                 onChange={(e) => handleDitherChange(e.target.checked)}
                 className="w-3 h-3 rounded border-border"
               />
-              Dither
-            </label>
+              {t("Dither")}</label>
           </div>
         </div>
       )}

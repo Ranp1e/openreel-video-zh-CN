@@ -11,6 +11,11 @@ import {
   auroraSequenceSessionStartArgsSchema,
   auroraSequenceSessionStartResultSchema,
   hardwareInfoSchema,
+  openDialogArgsSchema,
+  pathsBrowseArgsSchema,
+  pathsGetResultSchema,
+  pathsOpenArgsSchema,
+  pathsUpdateArgsSchema,
   riggingBackendProbeSchema,
   rigHumanoidModelArgsSchema,
   rigHumanoidModelResultSchema,
@@ -218,6 +223,52 @@ describe("ipc-contract", () => {
       },
     });
     expect(event.success).toBe(true);
+  });
+
+  it("exposes path configuration and app relaunch channels and validates payloads", () => {
+    expect(CHANNELS.pathsGet).toBe("openreel:paths:get");
+    expect(CHANNELS.pathsUpdate).toBe("openreel:paths:update");
+    expect(CHANNELS.pathsBrowse).toBe("openreel:paths:browse");
+    expect(CHANNELS.pathsOpen).toBe("openreel:paths:open");
+    expect(CHANNELS.pathsReset).toBe("openreel:paths:reset");
+    expect(CHANNELS.appRelaunch).toBe("openreel:app:relaunch");
+
+    expect(
+      openDialogArgsSchema.safeParse({
+        filters: [{ name: "OpenReel", extensions: ["oreel"] }],
+      }).success,
+    ).toBe(true);
+    expect(
+      openDialogArgsSchema.safeParse({
+        defaultPath: "D:\\Projects",
+        filters: [{ name: "OpenReel", extensions: ["oreel"] }],
+      }).success,
+    ).toBe(true);
+
+    expect(
+      pathsUpdateArgsSchema.safeParse({ projectDir: "D:\\Projects" }).success,
+    ).toBe(true);
+    expect(pathsUpdateArgsSchema.safeParse({ projectDir: "   " }).success).toBe(false);
+    expect(pathsBrowseArgsSchema.safeParse({ defaultPath: "D:\\Projects" }).success).toBe(true);
+    expect(pathsOpenArgsSchema.safeParse({ path: "D:\\Exports" }).success).toBe(true);
+    expect(pathsOpenArgsSchema.safeParse({ path: "" }).success).toBe(false);
+
+    const cfg = {
+      installDir: "C:\\Program Files\\OpenReel",
+      projectDir: "D:\\OpenReel\\Projects",
+      exportDir: "D:\\OpenReel\\Exports",
+      mcpDir: "D:\\OpenReel\\MCP",
+      tempDir: "D:\\OpenReel\\Temp",
+    };
+    expect(
+      pathsGetResultSchema.safeParse({
+        config: cfg,
+        defaults: cfg,
+        configFile: "C:\\Users\\test\\AppData\\Roaming\\OpenReel\\paths.json",
+        activeUserDataDir: "D:\\OpenReel\\Projects\\.openreel-appdata",
+        restartRequired: false,
+      }).success,
+    ).toBe(true);
   });
 });
 

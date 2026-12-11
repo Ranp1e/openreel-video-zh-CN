@@ -9,6 +9,7 @@ import {
 } from '@openreel/ui';
 import { useUIStore } from '../../../stores/ui-store';
 import { useProjectStore } from '../../../stores/project-store';
+import { useTranslation } from "react-i18next";
 
 const ZOOM_PRESETS = [
   { label: '25%', value: 0.25 },
@@ -21,6 +22,7 @@ const ZOOM_PRESETS = [
 ];
 
 export function ZoomControl() {
+  const { t } = useTranslation();
   const { zoom, setZoom, zoomIn, zoomOut, resetView } = useUIStore();
   const { project } = useProjectStore();
 
@@ -86,7 +88,7 @@ export function ZoomControl() {
       <button
         onClick={zoomOut}
         className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-        title="Zoom out (-)"
+        title={t("Zoom out (-)")}
       >
         <Minus size={14} />
       </button>
@@ -105,7 +107,7 @@ export function ZoomControl() {
       <button
         onClick={zoomIn}
         className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-        title="Zoom in (+)"
+        title={t("Zoom in (+)")}
       >
         <Plus size={14} />
       </button>
@@ -124,22 +126,19 @@ export function ZoomControl() {
               onClick={() => setZoom(preset.value)}
               className={zoom === preset.value ? 'bg-accent' : ''}
             >
-              {preset.label}
+              {t(preset.label)}
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleZoomToFit}>
             <Maximize2 size={14} className="mr-2" />
-            Fit to Canvas
-          </DropdownMenuItem>
+            {t("Fit to Canvas")}</DropdownMenuItem>
           <DropdownMenuItem onClick={handleZoomToFill}>
             <Maximize2 size={14} className="mr-2" />
-            Fill View
-          </DropdownMenuItem>
+            {t("Fill View")}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={resetView}>
-            Reset (100%)
-          </DropdownMenuItem>
+            {t("Reset (100%)")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

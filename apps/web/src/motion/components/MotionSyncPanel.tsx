@@ -40,6 +40,8 @@ import {
   SwitchInput,
   TextInput,
 } from "./primitives";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 interface MotionSyncPanelProps {
   composition: MotionComposition;
@@ -54,6 +56,7 @@ export function MotionSyncPanel({
   composition,
   embedded = false,
 }: MotionSyncPanelProps): JSX.Element {
+  const { t } = useTranslation();
   const [bpm, setBpm] = useState(composition.beatAnalysis?.bpm ?? 120);
   const [beatsPerBar, setBeatsPerBar] = useState(4);
   const [startTime, setStartTime] = useState(0);
@@ -197,12 +200,12 @@ export function MotionSyncPanel({
     <div className={embedded ? "" : "flex h-full min-h-0 flex-col"}>
       {embedded ? null : (
         <PanelHeader
-          title="Sync"
+          title={t("Sync")}
           icon={Music2}
           actions={
             <IconButton
               icon={Flag}
-              label="Add marker at playhead"
+              label={t("Add marker at playhead")}
               size="sm"
               onClick={addMarker}
             />
@@ -211,14 +214,12 @@ export function MotionSyncPanel({
       )}
       <div className={embedded ? "" : "min-h-0 flex-1 overflow-auto"}>
         <Section
-          title={`Audio Clips (${(composition.audioClips ?? []).length})`}
+          title={i18nT("Audio Clips ({{value1}})", { value1: (composition.audioClips ?? []).length })}
           icon={Music2}
         >
           {(composition.audioClips ?? []).length === 0 ? (
             <ToolcraftText type="supporting" color="secondary" className="block rounded-md border border-dashed border-border bg-bg-2 px-3 py-3 text-[12px] leading-relaxed text-fg-muted">
-              Add audio from the Assets panel to score this scene. Audio is muxed
-              into the exported video.
-            </ToolcraftText>
+              {t("Add audio from the Assets panel to score this scene. Audio is muxed into the exported video.")}</ToolcraftText>
           ) : (
             <div className="space-y-2">
               {(composition.audioClips ?? []).map((audioClip) => (
@@ -233,7 +234,7 @@ export function MotionSyncPanel({
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <button
                       type="button"
-                      aria-label={`Select audio clip ${audioClip.name ?? "Audio"}`}
+                      aria-label={i18nT("Select audio clip {{value1}}", { value1: audioClip.name ?? "Audio" })}
                       aria-pressed={selectedAudioClipId === audioClip.id}
                       onClick={() => selectAudioClip(audioClip.id)}
                       className="min-w-0 flex-1 truncate text-left text-[12.5px] font-semibold text-fg-2 hover:text-accent"
@@ -242,7 +243,7 @@ export function MotionSyncPanel({
                     </button>
                     <IconButton
                       icon={Trash2}
-                      label="Remove audio clip"
+                      label={t("Remove audio clip")}
                       size="sm"
                       variant="danger"
                       onClick={() => {
@@ -260,7 +261,7 @@ export function MotionSyncPanel({
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
-                    <Field label="Gain">
+                    <Field label={t("Gain")}>
                       <NumberInput
                         value={audioClip.gain ?? 1}
                         min={0}
@@ -269,7 +270,7 @@ export function MotionSyncPanel({
                         onChange={(gain) => patchAudioClip(audioClip.id, { gain })}
                       />
                     </Field>
-                    <Field label="Start" hint="s">
+                    <Field label={t("Start")} hint="s">
                       <NumberInput
                         value={audioClip.startTime}
                         min={0}
@@ -283,7 +284,7 @@ export function MotionSyncPanel({
                         }
                       />
                     </Field>
-                    <Field label="Duration" hint="s">
+                    <Field label={t("Duration")} hint="s">
                       <NumberInput
                         value={audioClip.duration}
                         min={1 / Math.max(1, composition.frameRate)}
@@ -301,7 +302,7 @@ export function MotionSyncPanel({
                         }
                       />
                     </Field>
-                    <Field label="Source trim" hint="s">
+                    <Field label={t("Source trim")} hint="s">
                       <NumberInput
                         value={audioClip.trimStart ?? 0}
                         min={0}
@@ -311,7 +312,7 @@ export function MotionSyncPanel({
                         }
                       />
                     </Field>
-                    <Field label="Fade in" hint="s">
+                    <Field label={t("Fade in")} hint="s">
                       <NumberInput
                         value={audioClip.fadeIn ?? 0}
                         min={0}
@@ -322,7 +323,7 @@ export function MotionSyncPanel({
                         }
                       />
                     </Field>
-                    <Field label="Fade out" hint="s">
+                    <Field label={t("Fade out")} hint="s">
                       <NumberInput
                         value={audioClip.fadeOut ?? 0}
                         min={0}
@@ -336,7 +337,7 @@ export function MotionSyncPanel({
                   </div>
                   <div className="mt-2">
                     <SwitchInput
-                      label="Mute clip"
+                      label={t("Mute clip")}
                       checked={audioClip.muted ?? false}
                       onChange={(muted) =>
                         patchAudioClip(audioClip.id, { muted })
@@ -349,12 +350,12 @@ export function MotionSyncPanel({
           )}
         </Section>
 
-        <Section title="Beat Grid" icon={RadioTower}>
+        <Section title={t("Beat Grid")} icon={RadioTower}>
           <div className="grid grid-cols-3 gap-2.5">
-            <Field label="BPM">
+            <Field label={t("BPM")}>
               <NumberInput value={bpm} min={1} max={999} onChange={setBpm} />
             </Field>
-            <Field label="Bar">
+            <Field label={t("Bar")}>
               <NumberInput
                 value={beatsPerBar}
                 min={1}
@@ -362,7 +363,7 @@ export function MotionSyncPanel({
                 onChange={setBeatsPerBar}
               />
             </Field>
-            <Field label="Start" hint="s">
+            <Field label={t("Start")} hint="s">
               <NumberInput
                 value={startTime}
                 min={0}
@@ -373,7 +374,7 @@ export function MotionSyncPanel({
             </Field>
           </div>
           <Button
-            label="Generate Beat Grid"
+            label={t("Generate Beat Grid")}
             icon={RadioTower}
             variant="solid"
             size="md"
@@ -382,16 +383,16 @@ export function MotionSyncPanel({
           />
         </Section>
 
-        <Section title="Waveform Detection" icon={Music2}>
+        <Section title={t("Waveform Detection")} icon={Music2}>
           {mediaSources.length === 0 ? (
             <EmptyState
               icon={Music2}
-              title="No waveform media"
-              description="Import audio or video with waveform data to detect beat markers."
+              title={t("No waveform media")}
+              description={t("Import audio or video with waveform data to detect beat markers.")}
             />
           ) : (
             <>
-              <Field label="Source">
+              <Field label={t("Source")}>
                 <SelectInput
                   value={selectedSource?.id ?? ""}
                   options={mediaSources.map((item) => ({
@@ -401,7 +402,7 @@ export function MotionSyncPanel({
                   onChange={setSourceMediaId}
                 />
               </Field>
-              <Field label="Sensitivity">
+              <Field label={t("Sensitivity")}>
                 <NumberInput
                   value={sensitivity}
                   min={0}
@@ -411,7 +412,7 @@ export function MotionSyncPanel({
                 />
               </Field>
               <Button
-                label="Detect From Waveform"
+                label={t("Detect From Waveform")}
                 icon={Music2}
                 variant="outline"
                 size="md"
@@ -422,29 +423,29 @@ export function MotionSyncPanel({
           )}
         </Section>
 
-        <Section title={`Beat Markers (${beatMarkers.length})`} icon={Zap}>
+        <Section title={i18nT("Beat Markers ({{value1}})", { value1: beatMarkers.length })} icon={Zap}>
           {beatMarkers.length === 0 ? (
             <EmptyState
               icon={Zap}
-              title="No beat markers"
-              description="Generate a beat grid or detect beats from waveform media."
+              title={t("No beat markers")}
+              description={t("Generate a beat grid or detect beats from waveform media.")}
             />
           ) : (
             <>
               <div className="grid grid-cols-2 gap-2.5">
-                <Field label="Preset">
+                <Field label={t("Preset")}>
                   <SelectInput
                     value={presetId}
                     options={BEAT_PRESET_OPTIONS.map((preset) => ({
                       value: preset.id,
-                      label: preset.name,
+                      label: t(preset.name),
                     }))}
                     onChange={(nextPresetId) =>
                       setPresetId(nextPresetId as MotionAnimationPresetId)
                     }
                   />
                 </Field>
-                <Field label="Duration" hint="s">
+                <Field label={t("Duration")} hint="s">
                   <NumberInput
                     value={animationDuration}
                     min={0.05}
@@ -455,12 +456,12 @@ export function MotionSyncPanel({
                 </Field>
               </div>
               <SwitchInput
-                label="Downbeats only"
+                label={t("Downbeats only")}
                 checked={onlyDownbeats}
                 onChange={setOnlyDownbeats}
               />
               <Button
-                label="Apply To Selected Layer"
+                label={t("Apply To Selected Layer")}
                 icon={Zap}
                 variant="solid"
                 size="md"
@@ -469,7 +470,7 @@ export function MotionSyncPanel({
                 className="w-full"
               />
               <Button
-                label="Clear Beat Markers"
+                label={t("Clear Beat Markers")}
                 icon={Trash2}
                 variant="danger"
                 size="md"
@@ -480,12 +481,12 @@ export function MotionSyncPanel({
           )}
         </Section>
 
-        <Section title={`Markers (${composition.markers.length})`} icon={Flag}>
+        <Section title={i18nT("Markers ({{value1}})", { value1: composition.markers.length })} icon={Flag}>
           {composition.markers.length === 0 ? (
             <EmptyState
               icon={Flag}
-              title="No composition markers"
-              description="Add timing markers at the playhead for cuts, reveals, voiceover notes, and sections."
+              title={t("No composition markers")}
+              description={t("Add timing markers at the playhead for cuts, reveals, voiceover notes, and sections.")}
             />
           ) : (
             <div className="space-y-2">
@@ -500,7 +501,7 @@ export function MotionSyncPanel({
                       style={{ backgroundColor: marker.color }}
                     />
                     <Button
-                      label={`Go to ${marker.label}`}
+                      label={i18nT("Go to {{value1}}", { value1: marker.label })}
                       variant="ghost"
                       size="sm"
                       onClick={() => setPlayhead(marker.time)}
@@ -515,26 +516,26 @@ export function MotionSyncPanel({
                     </Button>
                     <IconButton
                       icon={LocateFixed}
-                      label="Go to marker"
+                      label={t("Go to marker")}
                       size="sm"
                       onClick={() => setPlayhead(marker.time)}
                     />
                     <IconButton
                       icon={Trash2}
-                      label="Remove marker"
+                      label={t("Remove marker")}
                       size="sm"
                       variant="danger"
                       onClick={() => removeMarker(marker.id)}
                     />
                   </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_84px] gap-2">
-                    <Field label="Label">
+                    <Field label={t("Label")}>
                       <TextInput
                         value={marker.label}
                         onChange={(label) => updateMarker(marker.id, { label })}
                       />
                     </Field>
-                    <Field label="Time" hint="s">
+                    <Field label={t("Time")} hint="s">
                       <NumberInput
                         value={marker.time}
                         min={0}
@@ -544,7 +545,7 @@ export function MotionSyncPanel({
                       />
                     </Field>
                   </div>
-                  <Field label="Color">
+                  <Field label={t("Color")}>
                     <ColorInput
                       value={marker.color}
                       onChange={(color) => updateMarker(marker.id, { color })}
@@ -555,7 +556,7 @@ export function MotionSyncPanel({
             </div>
           )}
           <Button
-            label="Add Marker At Playhead"
+            label={t("Add Marker At Playhead")}
             icon={Plus}
             variant="outline"
             size="md"

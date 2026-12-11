@@ -1,5 +1,6 @@
 import { createStore } from "zustand/vanilla";
 import type { MediaItem, Project } from "@openreel/core";
+import { t as i18nT } from "../i18n";
 
 export type PreviewProxyPreset = "low" | "medium" | "high";
 export interface PreviewProxyEntry {
@@ -127,7 +128,7 @@ export class PreviewProxyCache {
           const dimensions = await this.dependencies.inspect?.(blob);
           if (!isCurrent()) continue;
           const maxBytes = this.dependencies.maxBytes ?? 256 * 1024 * 1024;
-          if (blob.size > maxBytes) throw new Error("Proxy exceeds this tab's 256 MB preview cache. Choose a smaller quality.");
+          if (blob.size > maxBytes) throw new Error(i18nT("Proxy exceeds this tab's 256 MB preview cache. Choose a smaller quality."));
           let bytes = Object.values(this.store.getState().entries).reduce((total, cached) => total + (cached.blob?.size ?? 0), 0);
           const oldest = Object.entries(this.store.getState().entries).filter(([key, cached]) => key !== id && cached.blob).sort((a, b) => a[1].createdAt - b[1].createdAt);
           for (const [key, cached] of oldest) {

@@ -6,6 +6,8 @@ import {
   type ExportResult,
   type Project,
 } from "@openreel/core";
+import { t } from "../i18n";
+import { t as i18nT } from "../i18n";
 
 export interface ExportRunnerState {
   isExporting: boolean;
@@ -101,7 +103,7 @@ export async function runAudioExportToWritable(
       if (done) {
         if (!value.success || !value.blob) {
           if (value.error?.code === "CANCELLED") throw new DOMException("Export cancelled", "AbortError");
-          throw new Error(value.error?.message || "Audio export failed");
+          throw new Error(value.error?.message || i18nT("Audio export failed"));
         }
         await writeBlobToWritable(value.blob, writable);
         options.assertNotCancelled();
@@ -118,7 +120,9 @@ export async function runAudioExportToWritable(
 }
 
 export function progressPhaseLabel(phase: string): string {
-  return phase === "complete" ? "Complete!" : `${phase}...`;
+  return phase === "complete"
+    ? i18nT("Complete!")
+    : i18nT("{{phase}}...", { phase: i18nT(phase) });
 }
 
 function triggerAnchorDownload(data: Blob, filename: string, onRelease?: () => void): void {
@@ -229,7 +233,7 @@ async function createOpfsDownloadWritable(
       const file = await fileHandle.getFile();
       if (file.size === 0) {
         await root.removeEntry(tmpName).catch(() => undefined);
-        throw new Error("Export produced an empty file");
+        throw new Error(i18nT("Export produced an empty file"));
       }
       triggerAnchorDownload(file, filename, () => {
         root.removeEntry(tmpName).catch(() => undefined);
@@ -254,12 +258,12 @@ function createBufferedDownloadWritable(
   let length = 0;
   let cursor = 0;
   let finished = false;
-  const checkOpen = () => { if (finished) throw new Error("Export destination is closed"); };
+  const checkOpen = () => { if (finished) throw new Error(i18nT("Export destination is closed")); };
   const validPosition = (value: number) => {
-    if (!Number.isSafeInteger(value) || value < 0) throw new Error("Invalid export file position");
+    if (!Number.isSafeInteger(value) || value < 0) throw new Error(i18nT("Invalid export file position"));
   };
   const grow = (needed: number) => {
-    if (needed > 128 * 1024 * 1024) throw new Error("This export is too large for an in-memory download. Choose a file location or enable browser storage and try again.");
+    if (needed > 128 * 1024 * 1024) throw new Error(i18nT("This export is too large for an in-memory download. Choose a file location or enable browser storage and try again."));
     if (needed <= buffer.length) return;
     const next = new Uint8Array(Math.max(needed, buffer.length * 2));
     next.set(buffer.subarray(0, length));
@@ -273,12 +277,12 @@ function createBufferedDownloadWritable(
         const command = data as { type: string; data?: unknown; position?: number; size?: number };
         if (command.type === "seek") return sink.seek(command.position!);
         if (command.type === "truncate") return sink.truncate(command.size!);
-        if (command.type !== "write") throw new Error("Unsupported export write command");
+        if (command.type !== "write") throw new Error(i18nT("Unsupported export write command"));
         if (command.position !== undefined) await sink.seek(command.position);
         data = command.data;
       }
       const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : data instanceof ArrayBuffer ? new Uint8Array(data) : ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : null;
-      if (!bytes) throw new Error("Unsupported export write data");
+      if (!bytes) throw new Error(i18nT("Unsupported export write data"));
       const end = cursor + bytes.byteLength;
       validPosition(end);
       grow(end);
@@ -288,7 +292,7 @@ function createBufferedDownloadWritable(
     },
     async close() {
       checkOpen();
-      if (!length) throw new Error("Export produced an empty file");
+      if (!length) throw new Error(i18nT("Export produced an empty file"));
       triggerAnchorDownload(new Blob([buffer.slice(0, length)], { type: mime }), filename);
       finished = true;
       buffer = new Uint8Array(0);
@@ -373,7 +377,7 @@ export async function createDownloadWritable(
         suggestedName: filename,
         types: [
           {
-            description: "Media file",
+            description: t("Media file"),
             accept: { [mime]: [`.${ext}`] },
           },
         ],
@@ -446,7 +450,7 @@ export function useExportRunner(options: ExportRunnerOptions): UseExportRunner {
   const beginExport = useCallback((writable?: FileSystemWritableFileStream) => {
     if (running.current) {
       void writable?.abort().catch(() => undefined);
-      throw new Error("The previous export is still finishing. Please retry in a moment.");
+      throw new Error(i18nT("The previous export is still finishing. Please retry in a moment."));
     }
     if (resetTimer.current) clearTimeout(resetTimer.current);
     epoch.current += 1;
@@ -455,7 +459,7 @@ export function useExportRunner(options: ExportRunnerOptions): UseExportRunner {
     setState({
       isExporting: true,
       progress: 0,
-      phase: "Initializing...",
+      phase: i18nT("Initializing..."),
       error: null,
       complete: false,
     });
@@ -477,7 +481,7 @@ export function useExportRunner(options: ExportRunnerOptions): UseExportRunner {
   const markComplete = useCallback(() => {
     assertNotCancelled();
     activeWritable.current = null;
-    setState((prev) => ({ ...prev, isExporting: false, progress: 100, complete: true, phase: "Saved!" }));
+    setState((prev) => ({ ...prev, isExporting: false, progress: 100, complete: true, phase: i18nT("Saved!") }));
   }, [assertNotCancelled]);
 
   const finishExportSoon = useCallback(() => {
@@ -497,7 +501,7 @@ export function useExportRunner(options: ExportRunnerOptions): UseExportRunner {
     setState((prev) => ({
       ...prev,
       isExporting: false,
-      error: error instanceof Error ? error.message : "Export failed",
+      error: error instanceof Error ? i18nT(error.message) : i18nT("Export failed"),
     }));
   }, []);
 
@@ -513,7 +517,7 @@ export function useExportRunner(options: ExportRunnerOptions): UseExportRunner {
     ): Promise<void> => {
       if (running.current) {
         await writableStream.abort().catch(() => undefined);
-        throw new Error("An export is already running");
+        throw new Error(i18nT("An export is already running"));
       }
       const runEpoch = epoch.current;
       running.current = true;
@@ -545,11 +549,11 @@ export function useExportRunner(options: ExportRunnerOptions): UseExportRunner {
 
         if (finalResult?.success) {
           activeWritable.current = null;
-          setState((prev) => ({ ...prev, isExporting: false, progress: 100, complete: true, phase: "Saved!" }));
+          setState((prev) => ({ ...prev, isExporting: false, progress: 100, complete: true, phase: i18nT("Saved!") }));
           onExported?.(videoSettings);
         } else {
           if (finalResult?.error?.code === "CANCELLED") throw new DOMException("Export cancelled", "AbortError");
-          throw new Error(finalResult?.error?.message || "Export failed");
+          throw new Error(finalResult?.error?.message || i18nT("Export failed"));
         }
       } catch (error) {
         await writableStream.abort().catch(() => undefined);
@@ -570,7 +574,7 @@ export function useExportRunner(options: ExportRunnerOptions): UseExportRunner {
   ) => {
     if (running.current) {
       await writable.abort().catch(() => undefined);
-      throw new Error("An export is already running");
+      throw new Error(i18nT("An export is already running"));
     }
     const startedEpoch = epoch.current;
     running.current = true;

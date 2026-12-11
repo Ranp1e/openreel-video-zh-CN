@@ -4,8 +4,8 @@ import {
 } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
+import { ensureConfiguredTempDirAsync } from "../shared/paths-config";
 import type {
   Mesh,
   RayTraceOptions,
@@ -434,7 +434,8 @@ async function renderMeshWithNativeAuroraRendererViaFiles(
   mesh: Mesh,
   options: RayTraceOptions,
 ): Promise<AuroraRenderedFrame | null> {
-  const tempDir = await mkdtemp(path.join(os.tmpdir(), "openreel-aurora-native-"));
+  const tempRoot = await ensureConfiguredTempDirAsync();
+  const tempDir = await mkdtemp(path.join(tempRoot, "openreel-aurora-native-"));
   const requestPath = path.join(tempDir, "request.bin");
   const responsePath = path.join(tempDir, "response.bin");
 

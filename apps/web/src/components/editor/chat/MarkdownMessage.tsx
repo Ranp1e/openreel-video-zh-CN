@@ -3,6 +3,7 @@ import { isValidElement, useState } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Check, Copy } from "@/icons/lucide-compat";
+import { useTranslation } from "react-i18next";
 
 function nodeText(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -12,6 +13,7 @@ function nodeText(node: ReactNode): string {
 }
 
 function CodeBlock({ children }: ComponentPropsWithoutRef<"pre">): JSX.Element {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const code = nodeText(children).replace(/\n$/, "");
 
@@ -35,7 +37,7 @@ function CodeBlock({ children }: ComponentPropsWithoutRef<"pre">): JSX.Element {
       <button
         type="button"
         onClick={() => void copy()}
-        aria-label={copied ? "Copied code" : "Copy code"}
+        aria-label={copied ? t("Copied code") : t("Copy code")}
         className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-md border border-border bg-bg-1/90 text-fg-muted opacity-0 shadow-sm transition hover:text-fg focus:opacity-100 group-hover/code:opacity-100"
       >
         {copied ? <Check size={11} /> : <Copy size={11} />}

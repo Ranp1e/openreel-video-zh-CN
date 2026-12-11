@@ -123,6 +123,29 @@ export interface OpenReelMcpStatus {
   endpointFile: string;
 }
 
+export interface OpenReelPathsConfig {
+  installDir: string;
+  projectDir: string;
+  exportDir: string;
+  mcpDir: string;
+  tempDir: string;
+}
+
+export interface OpenReelPathsPatch {
+  projectDir?: string;
+  exportDir?: string;
+  mcpDir?: string;
+  tempDir?: string;
+}
+
+export interface OpenReelPathsGetResult {
+  config: OpenReelPathsConfig;
+  defaults: OpenReelPathsConfig;
+  configFile: string;
+  activeUserDataDir: string;
+  restartRequired: boolean;
+}
+
 export interface OpenReelRiggingBackendProbe {
   available: boolean;
   provider: "blender";
@@ -177,6 +200,7 @@ declare global {
       publicOrigin: string;
       probeHardware(): Promise<OpenReelHardwareInfo>;
       onMenuAction(cb: (id: string) => void): () => void;
+      setLanguage?(language: "en" | "zh-CN"): void;
       fs: {
         showSaveDialog(opts: {
           defaultPath: string;
@@ -300,6 +324,16 @@ declare global {
         rigHumanoidModel(
           args: OpenReelRigHumanoidModelArgs,
         ): Promise<OpenReelRigHumanoidModelResult>;
+      };
+      paths?: {
+        get(): Promise<OpenReelPathsGetResult>;
+        update(patch: OpenReelPathsPatch): Promise<OpenReelPathsGetResult>;
+        browse(opts?: { defaultPath?: string; title?: string }): Promise<string | null>;
+        open(targetPath: string): Promise<void>;
+        reset(): Promise<OpenReelPathsGetResult>;
+      };
+      app?: {
+        relaunch(): Promise<void>;
       };
     };
   }

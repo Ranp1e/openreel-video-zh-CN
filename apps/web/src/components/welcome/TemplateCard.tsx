@@ -3,7 +3,6 @@ import {
   Play,
   Clock,
   Layers,
-  Smartphone,
   Monitor,
   Square,
   Star,
@@ -13,6 +12,7 @@ import type { ScriptableTemplate, SocialMediaCategory } from "@openreel/core";
 import { SOCIAL_MEDIA_PRESETS } from "@openreel/core";
 import { ToolcraftClickableCard as ClickableCard } from "@openreel/ui";
 import { ToolcraftText as Text } from "@openreel/ui";
+import { useTranslation } from "react-i18next";
 
 interface TemplateCardProps {
   template: ScriptableTemplate;
@@ -20,16 +20,6 @@ interface TemplateCardProps {
 }
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
-  tiktok: Smartphone,
-  "instagram-reels": Smartphone,
-  "instagram-stories": Smartphone,
-  "instagram-post": Square,
-  "youtube-shorts": Smartphone,
-  "youtube-video": Monitor,
-  facebook: Square,
-  twitter: Monitor,
-  linkedin: Monitor,
-  pinterest: Smartphone,
   intro: Play,
   outro: Play,
   promo: Star,
@@ -39,16 +29,6 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
 };
 
 const CATEGORY_GRADIENTS: Record<string, string> = {
-  tiktok: "from-emerald-500 to-cyan-500",
-  "instagram-reels": "from-emerald-500 to-teal-500",
-  "instagram-stories": "from-amber-500 to-emerald-500",
-  "instagram-post": "from-emerald-500 to-teal-500",
-  "youtube-shorts": "from-red-500 to-orange-500",
-  "youtube-video": "from-red-600 to-red-400",
-  facebook: "from-blue-600 to-blue-400",
-  twitter: "from-sky-500 to-blue-500",
-  linkedin: "from-blue-700 to-blue-500",
-  pinterest: "from-red-500 to-rose-400",
   intro: "from-emerald-500 to-green-500",
   outro: "from-green-500 to-emerald-500",
   promo: "from-amber-500 to-orange-500",
@@ -61,6 +41,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
   template,
   onClick,
 }) => {
+  const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
 
   const category: SocialMediaCategory = template.socialCategory || "custom";
@@ -79,7 +60,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
 
   return (
     <ClickableCard
-      label={template.name}
+      label={t(template.name)}
       onClick={onClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -95,7 +76,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
         {template.thumbnailUrl ? (
           <img
             src={template.thumbnailUrl}
-            alt={template.name}
+            alt={t(template.name)}
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
@@ -128,8 +109,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
         {template.featured && (
           <div className="absolute top-2 left-2 px-2 py-0.5 bg-amber-500 text-black text-[10px] font-semibold rounded-full flex items-center gap-1">
             <Star size={10} fill="currentColor" />
-            Featured
-          </div>
+            {t("Featured")}</div>
         )}
 
         {template.premium && (
@@ -141,7 +121,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
 
       <div className="p-3 text-left">
         <Text type="supporting" color="primary" weight="medium" className="text-sm text-text-primary truncate group-hover:text-primary transition-colors">
-          {template.name}
+          {t(template.name)}
         </Text>
 
         <div className="flex items-center gap-3 mt-1.5">
@@ -151,7 +131,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-text-muted">
             <Layers size={11} />
-            <span>{template.placeholders.length} editable</span>
+            <span>{template.placeholders.length} {t(" editable")}</span>
           </div>
         </div>
 

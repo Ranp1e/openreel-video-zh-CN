@@ -10,6 +10,8 @@ import { ToolcraftClickableCard as ClickableCard } from "@openreel/ui";
 import { ToolcraftText as Text } from "@openreel/ui";
 import { RotateCcw } from "@/icons/lucide-compat";
 import type { CurvesValues, CurvePoint } from "@openreel/core";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 export const DEFAULT_CURVES: CurvesValues = {
   rgb: [
@@ -59,7 +61,7 @@ const ChannelTab: React.FC<{
   onClick: () => void;
 }> = ({ channel, label, isActive, onClick }) => (
   <ClickableCard
-    label={`Select ${label} curve channel`}
+    label={i18nT("Select {{value1}} curve channel", { value1: label })}
     onClick={onClick}
     className={`px-3 py-1 text-[10px] font-medium rounded transition-colors ${
       isActive
@@ -153,6 +155,7 @@ export const CurvesEditor: React.FC<CurvesEditorProps> = ({
   onChange,
   onReset: _onReset,
 }) => {
+  const { t: tr } = useTranslation();
   void _onReset;
   const [activeChannel, setActiveChannel] = useState<keyof CurvesValues>("rgb");
   const [selectedPointIndex, setSelectedPointIndex] = useState<number | null>(
@@ -319,7 +322,7 @@ export const CurvesEditor: React.FC<CurvesEditorProps> = ({
       <div className="flex gap-1 justify-center">
         <ChannelTab
           channel="rgb"
-          label="RGB"
+          label={tr("RGB")}
           isActive={activeChannel === "rgb"}
           onClick={() => setActiveChannel("rgb")}
         />
@@ -430,10 +433,9 @@ export const CurvesEditor: React.FC<CurvesEditorProps> = ({
       {/* Controls */}
       <div className="flex justify-between items-center">
         <Text type="supporting" color="secondary" className="text-[9px]">
-          Click to add point • Double-click to remove
-        </Text>
+          {tr("Click to add point • Double-click to remove")}</Text>
         <Button
-          label="Reset"
+          label={tr("Reset")}
           icon={<RotateCcw size={10} />}
           variant="ghost"
           size="sm"
@@ -444,8 +446,7 @@ export const CurvesEditor: React.FC<CurvesEditorProps> = ({
 
       {/* Point count indicator */}
       <Text type="supporting" color="secondary" className="block text-center text-[9px]">
-        {currentPoints.length} points
-      </Text>
+        {currentPoints.length} {tr(" points")}</Text>
     </div>
   );
 };

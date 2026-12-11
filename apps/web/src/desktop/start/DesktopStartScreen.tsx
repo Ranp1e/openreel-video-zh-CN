@@ -18,6 +18,8 @@ import {
   type RecentEntry,
 } from "./desktop-project-actions";
 import { useUIStore } from "../../stores/ui-store";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 const FORMAT_ICONS: Record<string, React.ElementType> = {
   vertical: Smartphone,
@@ -32,13 +34,14 @@ function formatDimensions(format: NewProjectFormat): string {
 function formatSavedAt(savedAt: number): string {
   const date = new Date(savedAt);
   const diffDays = Math.floor((Date.now() - savedAt) / (1000 * 60 * 60 * 24));
-  if (diffDays <= 0) return "Today";
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return `${diffDays} days ago`;
+  if (diffDays <= 0) return i18nT("Today");
+  if (diffDays === 1) return i18nT("Yesterday");
+  if (diffDays < 7) return i18nT("{{count}} days ago", { count: diffDays });
   return date.toLocaleDateString();
 }
 
 export function DesktopStartScreen(): JSX.Element {
+  const { t } = useTranslation();
   const [recents, setRecents] = useState<RecentEntry[]>([]);
   const [loadingRecents, setLoadingRecents] = useState<boolean>(true);
   const [openingId, setOpeningId] = useState<string | null>(null);
@@ -76,7 +79,7 @@ export function DesktopStartScreen(): JSX.Element {
     startNewProject(format);
   }, [setDesktopPage]);
 
-  const formatModeLabel = "Video Editor";
+  const formatModeLabel = t("Video Editor");
 
   return (
     <div className="h-full overflow-y-auto bg-bg text-fg">
@@ -84,18 +87,17 @@ export function DesktopStartScreen(): JSX.Element {
         <section>
           <div className="flex items-center gap-3">
             <OpenReelMark size={28} className="text-accent" />
-            <Heading level={1}>New Project</Heading>
+            <Heading level={1}>{t("New Project")}</Heading>
           </div>
           <Text type="supporting" display="block" className="mt-1">
-            Choose a format. You can change this later.
-          </Text>
+            {t("Choose a format. You can change this later.")}</Text>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {DESKTOP_FORMATS.map((format) => {
               const FormatIcon = FORMAT_ICONS[format.id] ?? Film;
               return (
                 <ClickableCard
                   key={format.id}
-                  label={`${format.label} ${formatModeLabel}`}
+                  label={i18nT("{{value1}} {{value2}}", { value1: i18nT(format.label), value2: formatModeLabel })}
                   onClick={() => handleStartProject(format)}
                   padding={5}
                 >
@@ -110,7 +112,7 @@ export function DesktopStartScreen(): JSX.Element {
                       <FormatIcon size={22} aria-hidden />
                     </span>
                     <Text type="large" weight="bold" display="block">
-                      {format.label}
+                      {t(format.label)}
                     </Text>
                     <Text type="code" color="secondary" display="block">
                       {formatDimensions(format)}
@@ -124,22 +126,20 @@ export function DesktopStartScreen(): JSX.Element {
         </section>
 
         <section>
-          <Heading level={2} color="secondary">Recent</Heading>
+          <Heading level={2} color="secondary">{t("Recent")}</Heading>
           <Card className="mt-3" padding={0}>
             {loadingRecents ? (
               <Text type="supporting" display="block" className="px-4 py-6">
-                Loading recent projects...
-              </Text>
+                {t("Loading recent projects...")}</Text>
             ) : recents.length === 0 ? (
               <Text type="supporting" display="block" className="px-4 py-6">
-                No recent projects yet. Start a new project above.
-              </Text>
+                {t("No recent projects yet. Start a new project above.")}</Text>
             ) : (
               <ul className="divide-y divide-border">
                 {recents.map((entry) => (
                   <li key={entry.id} className="p-1.5">
                     <ClickableCard
-                      label={`Open ${entry.name}`}
+                      label={i18nT("Open {{value1}}", { value1: entry.name })}
                       isDisabled={openingId === entry.id}
                       onClick={() => handleOpenRecent(entry.id)}
                       padding={2}

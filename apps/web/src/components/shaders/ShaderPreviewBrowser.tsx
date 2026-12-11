@@ -4,6 +4,8 @@ import {
   type MotionShaderDef,
 } from "@openreel/core";
 import { MotionShaderRenderer } from "@openreel/core/motion/motion-shader-renderer";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 type ShaderPreviewSample = "text" | "shape" | "effect";
 
@@ -146,6 +148,7 @@ export function ShaderPreviewBrowser({
   sample?: ShaderPreviewSample;
   label?: string;
 }): JSX.Element {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [collection, setCollection] = useState("All");
   const collections = useMemo(
@@ -179,9 +182,9 @@ export function ShaderPreviewBrowser({
   }, [defs]);
 
   return (
-    <div className="space-y-2" aria-label={label}>
+    <div className="space-y-2" aria-label={t(label)}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold text-fg-2">{label}</span>
+        <span className="text-[11px] font-semibold text-fg-2">{t(label)}</span>
         <span className="text-[10px] tabular-nums text-fg-4">
           {visibleDefs.length}/{defs.length}
         </span>
@@ -190,15 +193,15 @@ export function ShaderPreviewBrowser({
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder={sample === "effect" ? "Search effects" : "Search materials"}
-        aria-label={`Search ${label.toLowerCase()}`}
+        placeholder={sample === "effect" ? t("Search effects") : t("Search materials")}
+        aria-label={i18nT("Search {{value1}}", { value1: t(label).toLowerCase() })}
         className="h-8 w-full rounded-[7px] border border-border bg-bg-2 px-2.5 text-xs text-fg outline-none transition-colors placeholder:text-fg-4 focus:border-accent"
       />
       {collections.length > 2 ? (
         <div
           className="flex gap-1 overflow-x-auto pb-0.5"
           role="group"
-          aria-label={`${label} collections`}
+          aria-label={i18nT("{{value1}} collections", { value1: t(label) })}
         >
           {collections.map((entry) => {
             const count = entry === "All"
@@ -243,7 +246,7 @@ export function ShaderPreviewBrowser({
                 {def.name}
               </span>
               <span className="block truncate text-[9px] text-fg-4">
-                {def.collection ?? "Built-in"} · {def.category}
+                {def.collection ? t(def.collection) : t("Built-in")} · {t(def.category)}
               </span>
             </button>
           );
@@ -251,7 +254,12 @@ export function ShaderPreviewBrowser({
       </div>
       {visibleDefs.length === 0 ? (
         <div className="rounded-[8px] border border-dashed border-border px-3 py-5 text-center text-[11px] text-fg-4">
-          No {sample === "effect" ? "effects" : "materials"} match “{query}”.
+          {t(
+            sample === "effect"
+              ? "No effects match “{{query}}”."
+              : "No materials match “{{query}}”.",
+            { query },
+          )}
         </div>
       ) : null}
     </div>

@@ -11,6 +11,7 @@ import type { ShapeClip, SVGClip, StickerClip, TextClip } from "@openreel/core";
 import { useProjectStore } from "../../../stores/project-store";
 import { useUIStore } from "../../../stores/ui-store";
 import { getTimelineTrackSelection } from "../../../utils/timeline-item-actions";
+import { t } from "../../../i18n";
 
 type GraphicsClipType = ShapeClip | SVGClip | StickerClip | TextClip;
 
@@ -85,17 +86,17 @@ export function useGraphicsClipContextMenuItems({
   const getClipTypeLabel = () => {
     switch (clipType) {
       case "shape":
-        return "Shape";
+        return t("Shape Clip");
       case "svg":
-        return "SVG";
+        return t("SVG Clip");
       case "sticker":
-        return "Sticker";
+        return t("Sticker Clip");
       case "emoji":
-        return "Emoji";
+        return t("Emoji Clip");
       case "text":
-        return "Text";
+        return t("Text Clip");
       default:
-        return "Graphics";
+        return t("Graphics Clip");
     }
   };
 
@@ -111,10 +112,10 @@ export function useGraphicsClipContextMenuItems({
   const items: ContextMenuOption[] = [
     {
       type: "section",
-      title: `${getClipTypeLabel()} Clip`,
+      title: getClipTypeLabel(),
       items: [
         {
-          label: `${getClipTypeLabel()} Clip`,
+          label: getClipTypeLabel(),
           icon: getClipTypeIcon(),
           isDisabled: true,
         },
@@ -126,7 +127,7 @@ export function useGraphicsClipContextMenuItems({
   if (onDuplicate) {
     items.push(
       {
-        label: "Duplicate",
+        label: t("Duplicate"),
         icon: <Layers size={14} aria-hidden />,
         onClick: handleDuplicate,
       },
@@ -136,7 +137,7 @@ export function useGraphicsClipContextMenuItems({
 
   items.push(
     {
-      label: isCaption ? "Select All Captions" : "Select All Clips on Track",
+      label: isCaption ? t("Select All Captions") : t("Select All Clips on Track"),
       icon: <ListChecks size={14} aria-hidden />,
       onClick: handleSelectTrackClips,
     },
@@ -144,7 +145,7 @@ export function useGraphicsClipContextMenuItems({
   );
 
   items.push({
-    label: "Delete",
+    label: t("Delete"),
     icon: <Trash2 size={14} aria-hidden />,
     onClick: handleDelete,
   });

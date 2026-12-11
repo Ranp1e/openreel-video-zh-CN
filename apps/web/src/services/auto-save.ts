@@ -1,4 +1,5 @@
 import type { Project } from "@openreel/core";
+import { t as i18nT } from "../i18n";
 
 export interface AutoSaveConfig {
   interval: number;
@@ -109,7 +110,7 @@ export class AutoSaveManager {
       })
       .catch((error) => {
         console.error("[AutoSave] Failed to initialize:", error);
-        this.emit("error", { error, message: "Failed to initialize auto-save" });
+        this.emit("error", { error, message: i18nT("Failed to initialize auto-save") });
       })
       .finally(() => {
         this.initializationPromise = null;
@@ -258,7 +259,7 @@ export class AutoSaveManager {
       }
     } catch (error) {
       console.error("[AutoSave] Save failed:", error);
-      this.emit("error", { error, message: "Auto-save failed" });
+      this.emit("error", { error, message: i18nT("Auto-save failed") });
       throw error;
     }
   }
@@ -266,7 +267,7 @@ export class AutoSaveManager {
   private async save(project: Project, data: string): Promise<void> {
     if (!this.db) await this.initialize();
     if (!this.db) {
-      throw new Error("Auto-save database not initialized");
+      throw new Error(i18nT("Auto-save database not initialized"));
     }
 
     const record: AutoSaveRecord = {
@@ -412,7 +413,7 @@ export class AutoSaveManager {
       return project;
     } catch (error) {
       console.error("[AutoSave] Recovery failed:", error);
-      this.emit("error", { error, message: "Failed to recover project" });
+      this.emit("error", { error, message: i18nT("Failed to recover project") });
       return null;
     }
   }

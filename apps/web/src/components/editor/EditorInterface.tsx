@@ -18,6 +18,7 @@ import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
 import { useEditorInitialization } from "../../hooks/useEditorInitialization";
 import { useCompactEditor } from "../../hooks/useCompactEditor";
 import "./editor-responsive.css";
+import { useTranslation } from "react-i18next";
 
 const ChatPanel = React.lazy(() =>
   import("./chat/ChatPanel").then((module) => ({ default: module.ChatPanel })),
@@ -83,6 +84,7 @@ const useAutoSave = () => {
  * properties on the root grid so panels can pick them up.
  */
 export const EditorInterface: React.FC = () => {
+  const { t: tr } = useTranslation();
   const compact = useCompactEditor();
   const [compactPanel, setCompactPanel] = useState<"timeline" | "media" | "inspector" | "chat">("timeline");
   const [hasOpenedChat, setHasOpenedChat] = useState(false);
@@ -317,15 +319,15 @@ export const EditorInterface: React.FC = () => {
         <div className="text-center">
           {initError ? (
             <div role="alert" className="max-w-md space-y-4 px-6">
-              <Text type="body" weight="bold">The editor couldn't start</Text>
-              <Text type="supporting" className="text-status-error text-xs">{initError}</Text>
-              <Button label="Try again" onClick={retry} variant="primary" />
+              <Text type="body" weight="bold">{tr("The editor couldn't start")}</Text>
+              <Text type="supporting" className="text-status-error text-xs">{tr(initError)}</Text>
+              <Button label={tr("Try again")} onClick={retry} variant="primary" />
             </div>
           ) : (
             <div role="status">
               <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-              <Text type="supporting" color="primary" className="text-fg-2 text-sm">Initializing editor…</Text>
-              <Text type="supporting" color="secondary" className="text-fg-muted text-xs mt-2">{initStatus}</Text>
+              <Text type="supporting" color="primary" className="text-fg-2 text-sm">{tr("Initializing editor…")}</Text>
+              <Text type="supporting" color="secondary" className="text-fg-muted text-xs mt-2">{tr(initStatus)}</Text>
             </div>
           )}
         </div>
@@ -439,8 +441,7 @@ export const EditorInterface: React.FC = () => {
                 <React.Suspense
                   fallback={
                     <div className="grid h-full place-items-center text-xs text-fg-muted">
-                      Loading AI Editor…
-                    </div>
+                      {tr("Loading AI Editor…")}</div>
                   }
                 >
                   <ChatPanel
@@ -480,8 +481,7 @@ export const EditorInterface: React.FC = () => {
 
           {compact && selectedItems.length > 0 && (
             <button type="button" onClick={() => openCompactPanel("inspector")} className="shrink-0 text-xs text-accent bg-accent/10">
-              Edit selected clip · trim, captions, audio & effects
-            </button>
+              {tr("Edit selected clip · trim, captions, audio & effects")}</button>
           )}
           <div className="flex-1 min-h-0 flex">
             <div className="flex-1 min-w-0 min-h-0">
@@ -513,13 +513,13 @@ export const EditorInterface: React.FC = () => {
       </div>
 
       {compact && (
-        <nav aria-label="Editor workspace" className="editor-workspace-tabs">
+        <nav aria-label={tr("Editor workspace")} className="editor-workspace-tabs">
           {([
             ["timeline", "Timeline"], ["media", "Media"], ["inspector", "Edit"], ["chat", "AI"],
           ] as const).map(([panel, label]) => (
             <button key={panel} type="button" aria-controls={`editor-panel-${panel}`} aria-pressed={compactPanel === panel}
               onClick={() => openCompactPanel(panel)} className={compactPanel === panel ? "text-accent bg-accent/10" : "text-fg-muted"}>
-              {label}
+              {tr(label)}
             </button>
           ))}
         </nav>

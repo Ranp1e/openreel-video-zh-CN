@@ -29,6 +29,7 @@ export const saveDialogArgsSchema = z.object({
   filters: z.array(z.object({ name: z.string(), extensions: z.array(z.string()) })),
 });
 export const openDialogArgsSchema = z.object({
+  defaultPath: z.string().optional(),
   filters: z.array(z.object({ name: z.string(), extensions: z.array(z.string()) })),
 });
 export const writeFileArgsSchema = z.object({ path: z.string(), data: z.string() });
@@ -283,3 +284,37 @@ export const audioStreamInfoSchema = z.object({
   language: z.string().optional(),
 });
 export type AudioStreamInfo = z.infer<typeof audioStreamInfoSchema>;
+
+export const pathsConfigSchema = z.object({
+  installDir: z.string().min(1),
+  projectDir: z.string().min(1),
+  exportDir: z.string().min(1),
+  mcpDir: z.string().min(1),
+  tempDir: z.string().min(1),
+});
+
+export const pathsGetResultSchema = z.object({
+  config: pathsConfigSchema,
+  defaults: pathsConfigSchema,
+  configFile: z.string().min(1),
+  activeUserDataDir: z.string().min(1),
+  restartRequired: z.boolean(),
+});
+export type PathsGetResult = z.infer<typeof pathsGetResultSchema>;
+
+export const pathsUpdateArgsSchema = z.object({
+  projectDir: z.string().trim().min(1).optional(),
+  exportDir: z.string().trim().min(1).optional(),
+  mcpDir: z.string().trim().min(1).optional(),
+  tempDir: z.string().trim().min(1).optional(),
+});
+export type PathsUpdateArgs = z.infer<typeof pathsUpdateArgsSchema>;
+
+export const pathsBrowseArgsSchema = z.object({
+  defaultPath: z.string().optional(),
+  title: z.string().optional(),
+});
+
+export const pathsOpenArgsSchema = z.object({
+  path: z.string().trim().min(1),
+});

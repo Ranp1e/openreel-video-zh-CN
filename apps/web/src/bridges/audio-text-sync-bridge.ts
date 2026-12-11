@@ -9,6 +9,7 @@ import {
 } from "@openreel/core";
 import { loadAudioBuffer } from "../utils/load-audio-buffer";
 import { useProjectStore } from "../stores/project-store";
+import { t as i18nT } from "../i18n";
 
 export interface BeatSyncState {
   isProcessing: boolean;
@@ -147,15 +148,15 @@ export class BeatSyncBridge {
           const clip = store.getClip(timing.clipId)!;
           const track = store.project.timeline.tracks.find((candidate) => candidate.id === clip.trackId)!;
           if ((clip.speed ?? 1) !== 1 || clip.reversed || clip.speedKeyframes?.length || clip.freezeFrames?.length) {
-            throw new Error("Reset video speed and freeze frames before cutting to beats.");
+            throw new Error(i18nT("Reset video speed and freeze frames before cutting to beats."));
           }
           if (track.groupId || track.transitions.length) {
-            throw new Error("Ungroup tracks and remove transitions before cutting to beats.");
+            throw new Error(i18nT("Ungroup tracks and remove transitions before cutting to beats."));
           }
           if (track.clips.some((other) => !timings.some((item) => item.clipId === other.id) &&
             other.startTime < timing.newStartTime + timing.newDuration &&
             other.startTime + other.duration > timing.newStartTime)) {
-            throw new Error("Other clips occupy the planned sequence. Move them to another track first.");
+            throw new Error(i18nT("Other clips occupy the planned sequence. Move them to another track first."));
           }
         }
       }
@@ -225,8 +226,8 @@ export class BeatSyncBridge {
       );
 
       if (version !== this.analysisVersion) return;
-      if (sourceSnapshot !== this.sourceSnapshot()) throw new Error("The music clip changed. Detect beats again.");
-      if (beatAnalysis.beats.length < 2) throw new Error("No usable beats detected. Try a music clip with a clearer rhythm.");
+      if (sourceSnapshot !== this.sourceSnapshot()) throw new Error(i18nT("The music clip changed. Detect beats again."));
+      if (beatAnalysis.beats.length < 2) throw new Error(i18nT("No usable beats detected. Try a music clip with a clearer rhythm."));
       this.analyzedSource = sourceSnapshot;
       this.setState({
         beatAnalysis,
@@ -334,15 +335,15 @@ export class BeatSyncBridge {
     }
 
     const audioBuffer = await loadAudioBuffer(this.audioContext, blob, { audioTrackIndex });
-    if (!audioBuffer) throw new Error("Could not decode the music clip.");
+    if (!audioBuffer) throw new Error(i18nT("Could not decode the music clip."));
 
     const duration = Math.min(outPoint - inPoint, audioBuffer.duration - inPoint);
-    if (duration <= 0) throw new Error("The music clip has no audio in its trimmed range.");
+    if (duration <= 0) throw new Error(i18nT("The music clip has no audio in its trimmed range."));
     const sampleRate = audioBuffer.sampleRate;
     const startSample = Math.floor(inPoint * sampleRate);
     const numSamples = Math.floor(duration * sampleRate);
 
-    if (numSamples < 1) throw new Error("The music clip is too short to analyze.");
+    if (numSamples < 1) throw new Error(i18nT("The music clip is too short to analyze."));
     // Choose the strongest channel within the trim. This supports right-only
     // recordings and avoids cancelling phase-inverted stereo when downmixing.
     let sourceData = audioBuffer.getChannelData(0);
@@ -359,7 +360,7 @@ export class BeatSyncBridge {
       }
     }
     if (strongestEnergy / numSamples < 1e-10) {
-      throw new Error("The selected music range is silent. Choose a range with audible music.");
+      throw new Error(i18nT("The selected music range is silent. Choose a range with audible music."));
     }
     const trimmedBuffer = this.audioContext.createBuffer(1, numSamples, sampleRate);
     trimmedBuffer.getChannelData(0).set(sourceData.subarray(startSample, startSample + numSamples));

@@ -12,7 +12,9 @@ export function AstryxProvider({
   children: JSX.Element;
 }): JSX.Element {
   const mode = useThemeStore((state) => state.mode);
-  const astryxMode = mode === "auto" ? "system" : mode;
+  const isDesktop =
+    typeof window !== "undefined" && window.openreel?.platform === "desktop";
+  const astryxMode = isDesktop ? "dark" : mode === "auto" ? "system" : mode;
 
   return (
     <Theme theme={neutralTheme} mode={astryxMode}>

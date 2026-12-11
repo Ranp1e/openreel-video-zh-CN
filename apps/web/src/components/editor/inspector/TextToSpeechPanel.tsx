@@ -20,8 +20,10 @@ import { VoiceBrowser } from "./VoiceBrowser";
 import { ModelSelector } from "./ModelSelector";
 import { EnhancedTextPreview } from "./EnhancedTextPreview";
 import { AudioResult } from "./AudioResult";
+import { useTranslation } from "react-i18next";
 
 export const TextToSpeechPanel: React.FC = () => {
+  const { t } = useTranslation();
   const {
     defaultLlmProvider,
     llmBaseUrl,
@@ -111,15 +113,13 @@ export const TextToSpeechPanel: React.FC = () => {
           <Mic size={16} className="text-primary" aria-hidden />
           <div className="flex flex-col gap-0.5 min-w-0">
             <Text type="body" color="primary" weight="bold" display="block" className="text-[11px]">
-              Text to Speech
-            </Text>
+              {t("Text to Speech")}</Text>
             <Text type="supporting" color="secondary" display="block" className="text-[9px]">
-              User-keyed ElevenLabs voice generation
-            </Text>
+              {t("User-keyed ElevenLabs voice generation")}</Text>
           </div>
         </div>
         <IconButton
-          label="API Key Settings"
+          label={t("API Key Settings")}
           icon={<Settings size={14} aria-hidden />}
           variant="ghost"
           size="sm"
@@ -131,8 +131,7 @@ export const TextToSpeechPanel: React.FC = () => {
       {!hasElevenLabsKey && (
         <Card variant="yellow" padding={2} className="border border-amber-500/30">
           <Text type="supporting" className="text-[10px] text-amber-400">
-            Add your ElevenLabs API key to enable speech generation. OpenReel no longer hosts a speech server.
-          </Text>
+            {t("Add your ElevenLabs API key to enable speech generation. OpenReel no longer hosts a speech server.")}</Text>
         </Card>
       )}
 
@@ -142,13 +141,13 @@ export const TextToSpeechPanel: React.FC = () => {
 
       <div className="space-y-2">
         <ToolcraftTextAreaControl
-          label="Text"
+          label={t("Text")}
           value={text}
           onChange={(value) => {
             setText(value);
             setEnhancedPreview(null);
           }}
-          placeholder="Enter the text you want to convert to speech..."
+          placeholder={t("Enter the text you want to convert to speech...")}
           maxLength={maxChars}
           rows={4}
           width="100%"
@@ -156,7 +155,7 @@ export const TextToSpeechPanel: React.FC = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <MockToggle
-              ariaLabel="Enhance for TTS"
+              ariaLabel={t("Enhance for TTS")}
               checked={enhanceText}
               onChange={setEnhanceText}
             />
@@ -167,8 +166,7 @@ export const TextToSpeechPanel: React.FC = () => {
               onClick={() => setEnhanceText(!enhanceText)}
             >
               <Sparkles size={10} className={enhanceText ? "text-amber-400" : ""} aria-hidden />
-              Enhance for TTS
-            </Text>
+              {t("Enhance for TTS")}</Text>
           </div>
           <Text
             type="supporting"
@@ -205,7 +203,7 @@ export const TextToSpeechPanel: React.FC = () => {
           </Text>
           {(error.includes("API key") || error.includes("Session locked") || error.includes("Unlock")) && (
             <Button
-              label="Open Settings"
+              label={t("Open Settings")}
               variant="secondary"
               size="sm"
               onClick={() => openSettings("api-keys")}
@@ -225,7 +223,7 @@ export const TextToSpeechPanel: React.FC = () => {
 
       {enhanceText && !enhancedPreview && (
         <Button
-          label={isEnhancing ? "Enhancing..." : "Enhance Text"}
+          label={isEnhancing ? t("Enhancing...") : t("Enhance Text")}
           icon={
             isEnhancing ? (
               <Loader2 size={14} className="animate-spin" aria-hidden />
@@ -243,7 +241,7 @@ export const TextToSpeechPanel: React.FC = () => {
       )}
 
       <Button
-        label={isGenerating ? "Generating..." : "Generate Speech"}
+        label={isGenerating ? t("Generating...") : t("Generate Speech")}
         icon={
           isGenerating ? (
             <Loader2 size={14} className="animate-spin" aria-hidden />
@@ -267,8 +265,7 @@ export const TextToSpeechPanel: React.FC = () => {
         >
           <AlertTriangle size={12} className="text-amber-400 shrink-0" aria-hidden />
           <Text type="supporting" className="text-[9px] text-amber-400">
-            Unsaved audio — save to media, add to timeline, or download to keep it.
-          </Text>
+            {t("Unsaved audio — save to media, add to timeline, or download to keep it.")}</Text>
         </Card>
       )}
 
@@ -286,7 +283,7 @@ export const TextToSpeechPanel: React.FC = () => {
       )}
 
       <Text type="supporting" color="secondary" className="block text-[9px] text-center">
-        Powered by ElevenLabs · {getSelectedModelName()}
+        {t("Powered by ElevenLabs · ")}{getSelectedModelName()}
       </Text>
     </div>
   );

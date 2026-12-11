@@ -26,6 +26,8 @@ import {
 } from "@openreel/core";
 import { toast } from "../../../stores/notification-store";
 import { useProjectStore } from "../../../stores/project-store";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 interface AutoReframeSectionProps {
   clipId: string;
@@ -48,6 +50,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
   clipId,
   onReframeComplete,
 }) => {
+  const { t } = useTranslation();
   const updateProjectDimensions = useProjectStore(
     (state) => state.updateSettings,
   );
@@ -178,13 +181,13 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         ? PLATFORM_PRESETS[selectedPlatform].name
         : reframeSettings.targetAspectRatio;
       toast.success(
-        "Auto Reframe Applied",
-        `Project resized to ${platformName} (${targetConfig.width}x${targetConfig.height})`,
+        i18nT("Auto Reframe Applied"),
+        i18nT("Project resized to {{value1}} ({{value2}}x{{value3}})", { value1: platformName, value2: targetConfig.width, value3: targetConfig.height }),
       );
     } catch (error) {
       console.error("Auto-reframe failed:", error);
       toast.error(
-        "Auto Reframe Failed",
+        i18nT("Auto Reframe Failed"),
         error instanceof Error ? error.message : "Unknown error",
       );
       setIsApplied(false);
@@ -205,8 +208,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
       <div className="space-y-3">
         <div>
           <Text type="supporting" color="secondary" className="mb-2 block text-[10px]">
-            Platform Presets
-          </Text>
+            {t("Platform Presets")}</Text>
             <div className="grid grid-cols-3 gap-1">
               {(Object.keys(PLATFORM_PRESETS) as PlatformPreset[]).map(
                 (platform) => {
@@ -214,7 +216,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
                   return (
                     <ClickableCard
                       key={platform}
-                      label={`${PLATFORM_PRESETS[platform].name} platform preset`}
+                      label={i18nT("{{value1}} platform preset", { value1: PLATFORM_PRESETS[platform].name })}
                       onClick={() => handleSelectPlatform(platform)}
                       className={`flex items-center gap-1 p-2 rounded text-[9px] transition-colors ${
                         selectedPlatform === platform
@@ -235,15 +237,14 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
 
         <div>
           <Text type="supporting" color="secondary" className="mb-2 block text-[10px]">
-            Aspect Ratio
-          </Text>
+            {t("Aspect Ratio")}</Text>
           <div className="grid grid-cols-3 gap-1">
             {(Object.keys(ASPECT_RATIO_PRESETS) as AspectRatioPreset[])
               .filter((r) => r !== "custom")
               .map((ratio) => (
                 <ClickableCard
                   key={ratio}
-                  label={`${ratio} aspect ratio`}
+                  label={i18nT("{{value1}} aspect ratio", { value1: ratio })}
                   onClick={() => handleSelectAspectRatio(ratio)}
                   className={`p-2 rounded text-[9px] transition-colors ${
                     reframeSettings.targetAspectRatio === ratio &&
@@ -259,7 +260,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         </div>
 
         <PropertySlider
-          label="Tracking Speed"
+          label={t("Tracking Speed")}
           min={0}
           max={100}
           step={1}
@@ -273,7 +274,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         />
 
         <PropertySlider
-          label="Smoothing"
+          label={t("Smoothing")}
           min={0}
           max={100}
           step={1}
@@ -283,7 +284,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         />
 
         <PropertySlider
-          label="Center Bias"
+          label={t("Center Bias")}
           min={0}
           max={100}
           step={1}
@@ -298,10 +299,9 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
 
         <div className="flex items-center justify-between">
           <Text type="supporting" color="secondary" className="text-[10px]">
-            Follow Subject
-          </Text>
+            {t("Follow Subject")}</Text>
           <MockToggle
-            ariaLabel="Follow Subject"
+            ariaLabel={t("Follow Subject")}
             checked={reframeSettings.followSubject}
             onChange={() =>
               updateLocalSettings({
@@ -334,11 +334,11 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
           label={
             isInitializing || isProcessing
               ? isInitializing
-                ? "Initializing..."
-                : "Analyzing..."
+                ? t("Initializing...")
+                : t("Analyzing...")
               : isApplied
-                ? "Applied - Click to Reanalyze"
-                : "Analyze & Reframe"
+                ? t("Applied - Click to Reanalyze")
+                : t("Analyze & Reframe")
           }
           icon={
             isInitializing || isProcessing ? (
@@ -357,7 +357,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         />
 
         <Text type="supporting" color="secondary" className="text-center text-[9px]">
-          Output:{" "}
+          {t("Output:")}{" "}
           {ASPECT_RATIO_PRESETS[reframeSettings.targetAspectRatio].width} x{" "}
           {ASPECT_RATIO_PRESETS[reframeSettings.targetAspectRatio].height}
         </Text>

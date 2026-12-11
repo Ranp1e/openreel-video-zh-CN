@@ -7,6 +7,7 @@ import { ToolcraftIconButton as IconButton } from "@openreel/ui";
 import { ToolcraftLayout as Layout, ToolcraftLayoutContent as LayoutContent, ToolcraftLayoutFooter as LayoutFooter } from "@openreel/ui";
 import { ToolcraftText as Text } from "@openreel/ui";
 import { ToolcraftTextInputControl } from "@openreel/ui";
+import { useTranslation } from "react-i18next";
 
 interface MasterPasswordDialogProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
   mode,
   onSubmit,
 }) => {
+  const { t } = useTranslation();
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -50,22 +52,22 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
 
     if (mode === "setup") {
       if (password.length < 8) {
-        setError("Password must be at least 8 characters");
+        setError(t("Password must be at least 8 characters"));
         return;
       }
       if (password !== confirmPassword) {
-        setError("Passwords do not match");
+        setError(t("Passwords do not match"));
         return;
       }
     }
 
     if (mode === "change") {
       if (newPassword.length < 8) {
-        setError("New password must be at least 8 characters");
+        setError(t("New password must be at least 8 characters"));
         return;
       }
       if (newPassword !== confirmPassword) {
-        setError("New passwords do not match");
+        setError(t("New passwords do not match"));
         return;
       }
     }
@@ -81,27 +83,27 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
       } else {
         setError(
           mode === "unlock"
-            ? "Incorrect password"
-            : "Operation failed. Check your current password.",
+            ? t("Incorrect password")
+            : t("Operation failed. Check your current password."),
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      setError(err instanceof Error ? err.message : t("An error occurred"));
     } finally {
       setLoading(false);
     }
-  }, [mode, password, newPassword, confirmPassword, onSubmit, resetForm]);
+  }, [mode, password, newPassword, confirmPassword, onSubmit, resetForm, t]);
 
   const titles = {
-    setup: "Set Master Password",
-    unlock: "Unlock Settings",
-    change: "Change Master Password",
+    setup: t("Set Master Password"),
+    unlock: t("Unlock Settings"),
+    change: t("Change Master Password"),
   };
 
   const descriptions = {
-    setup: "Create a master password to encrypt your API keys. This password is never stored — only a verification hash is kept.",
-    unlock: "Enter your master password to access encrypted API keys.",
-    change: "Change your master password. All stored keys will be re-encrypted.",
+    setup: t("Create a master password to encrypt your API keys. This password is never stored — only a verification hash is kept."),
+    unlock: t("Enter your master password to access encrypted API keys."),
+    change: t("Change your master password. All stored keys will be re-encrypted."),
   };
 
   return (
@@ -127,22 +129,22 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
             <div className="space-y-2">
               <div className="relative">
                 <ToolcraftTextInputControl
-                  label="Current Password"
+                  label={t("Current Password")}
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={setPassword}
-                  placeholder="Enter current password"
+                  placeholder={t("Enter current password")}
                   hasAutoFocus
                   width="100%"
-                  className="pr-10"
+                  inputClassName="pr-10"
                 />
                 <IconButton
-                  label={showPassword ? "Hide password" : "Show password"}
+                  label={showPassword ? t("Hide password") : t("Show password")}
                   onClick={() => setShowPassword(!showPassword)}
                   variant="ghost"
                   size="sm"
                   icon={showPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
+                  className="absolute bottom-0.5 right-1 text-text-muted hover:text-text-primary"
                 />
               </div>
             </div>
@@ -152,26 +154,26 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
             <div className="space-y-2">
               <div className="relative">
                 <ToolcraftTextInputControl
-                  label={mode === "setup" ? "Password" : "Master Password"}
+                  label={mode === "setup" ? t("Password") : t("Master Password")}
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={setPassword}
                   placeholder={
                     mode === "setup"
-                      ? "Min. 8 characters"
-                      : "Enter master password"
+                      ? t("Min. 8 characters")
+                      : t("Enter master password")
                   }
                   hasAutoFocus
                   width="100%"
-                  className="pr-10"
+                  inputClassName="pr-10"
                 />
                 <IconButton
-                  label={showPassword ? "Hide password" : "Show password"}
+                  label={showPassword ? t("Hide password") : t("Show password")}
                   onClick={() => setShowPassword(!showPassword)}
                   variant="ghost"
                   size="sm"
                   icon={showPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
+                  className="absolute bottom-0.5 right-1 text-text-muted hover:text-text-primary"
                 />
               </div>
             </div>
@@ -182,7 +184,7 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
               <div className="space-y-2">
                 <div className="relative">
                   <ToolcraftTextInputControl
-                    label={mode === "change" ? "New Password" : "Confirm Password"}
+                    label={mode === "change" ? t("New Password") : t("Confirm Password")}
                     type={showNewPassword ? "text" : "password"}
                     value={mode === "change" ? newPassword : confirmPassword}
                     onChange={(value) =>
@@ -192,19 +194,19 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
                     }
                     placeholder={
                       mode === "change"
-                        ? "Min. 8 characters"
-                        : "Repeat password"
+                        ? t("Min. 8 characters")
+                        : t("Repeat password")
                     }
                     width="100%"
-                    className="pr-10"
+                    inputClassName="pr-10"
                   />
                   <IconButton
-                    label={showNewPassword ? "Hide password" : "Show password"}
+                    label={showNewPassword ? t("Hide password") : t("Show password")}
                     onClick={() => setShowNewPassword(!showNewPassword)}
                     variant="ghost"
                     size="sm"
                     icon={showNewPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
+                    className="absolute bottom-0.5 right-1 text-text-muted hover:text-text-primary"
                   />
                 </div>
               </div>
@@ -212,11 +214,11 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
               {mode === "change" && (
                 <div className="space-y-2">
                   <ToolcraftTextInputControl
-                    label="Confirm New Password"
+                    label={t("Confirm New Password")}
                     type={showNewPassword ? "text" : "password"}
                     value={confirmPassword}
                     onChange={setConfirmPassword}
-                    placeholder="Repeat new password"
+                    placeholder={t("Repeat new password")}
                     width="100%"
                   />
                 </div>
@@ -225,7 +227,7 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
           )}
 
           {error && (
-            <Card variant="red" padding={2} className="flex items-center gap-2 bg-error/10 text-sm text-error">
+            <Card variant="red" padding={2} className="flex items-center gap-2 bg-status-error/10 text-sm text-status-error">
               <AlertTriangle size={14} />
               {error}
             </Card>
@@ -235,10 +237,7 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
             <Card variant="muted" padding={2} className="flex items-start gap-2 bg-background-secondary">
               <ShieldCheck size={14} className="mt-0.5 shrink-0 text-primary" />
               <Text type="supporting" color="secondary" className="text-xs">
-                Your password is used to derive an encryption key via PBKDF2
-                (100k iterations). API keys are encrypted with AES-256-GCM.
-                If you forget this password, stored keys cannot be recovered.
-              </Text>
+                {t("Your password is used to derive an encryption key via PBKDF2 (100k iterations). API keys are encrypted with AES-256-GCM. If you forget this password, stored keys cannot be recovered.")}</Text>
             </Card>
           )}
         </form>
@@ -248,7 +247,7 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
           <LayoutFooter hasDivider>
             <div className="flex justify-end gap-2">
               <Button
-                label="Cancel"
+                label={t("Cancel")}
                 variant="secondary"
                 onClick={handleClose}
                 isDisabled={loading}
@@ -256,12 +255,12 @@ export const MasterPasswordDialog: React.FC<MasterPasswordDialogProps> = ({
               <Button
                 label={
                   loading
-                    ? "Processing..."
+                    ? t("Processing...")
                     : mode === "setup"
-                      ? "Set Password"
+                      ? t("Set Password")
                       : mode === "unlock"
-                        ? "Unlock"
-                        : "Change Password"
+                        ? t("Unlock")
+                        : t("Change Password")
                 }
                 type="submit"
                 form="master-password-form"

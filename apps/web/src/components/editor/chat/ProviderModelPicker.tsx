@@ -18,6 +18,8 @@ import {
   getSecret,
   isSessionUnlocked,
 } from "../../../services/secure-storage";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 const PROVIDERS: ReadonlyArray<{ id: LlmProvider; label: string }> = [
   { id: "openai-compatible", label: "OpenAI-compatible" },
@@ -31,6 +33,7 @@ interface ProviderModelPickerProps {
 export function ProviderModelPicker({
   disabled = false,
 }: ProviderModelPickerProps): JSX.Element {
+  const { t } = useTranslation();
   const provider = useSettingsStore((s) => s.defaultLlmProvider);
   const baseUrl = useSettingsStore((s) => s.llmBaseUrl);
   const model = useSettingsStore((s) => s.llmModel);
@@ -55,17 +58,17 @@ export function ProviderModelPicker({
   const discoverModels = async (): Promise<void> => {
     if (!provider) {
       setDiscoveryStatus("error");
-      setDiscoveryMessage("Choose an API format first.");
+      setDiscoveryMessage(t("Choose an API format first."));
       return;
     }
     if (!baseUrl.trim()) {
       setDiscoveryStatus("error");
-      setDiscoveryMessage("Enter the endpoint base URL first.");
+      setDiscoveryMessage(t("Enter the endpoint base URL first."));
       return;
     }
     if (configuredServices.includes(provider) && !isSessionUnlocked()) {
       setDiscoveryStatus("error");
-      setDiscoveryMessage("Unlock API keys before loading models.");
+      setDiscoveryMessage(t("Unlock API keys before loading models."));
       return;
     }
 
@@ -82,8 +85,10 @@ export function ProviderModelPicker({
       setDiscoveryStatus(models.length > 0 ? "ready" : "error");
       setDiscoveryMessage(
         models.length > 0
-          ? `${models.length} model${models.length === 1 ? "" : "s"} found.`
-          : "The endpoint returned no models. Enter a model ID manually.",
+          ? t(models.length === 1 ? "{{count}} model found." : "{{count}} models found.", {
+              count: models.length,
+            })
+          : t("The endpoint returned no models. Enter a model ID manually."),
       );
     } catch (error) {
       setDiscoveredModels([]);
@@ -91,7 +96,7 @@ export function ProviderModelPicker({
       setDiscoveryMessage(
         error instanceof Error
           ? error.message
-          : "Could not load models from this endpoint.",
+          : t("Could not load models from this endpoint."),
       );
     }
   };
@@ -103,26 +108,24 @@ export function ProviderModelPicker({
       placement="below"
       alignment="end"
       width={360}
-      label="AI endpoint and model"
+      label={t("AI endpoint and model")}
       content={
         <div className="space-y-3 p-3">
           <div>
             <Text type="body" color="primary" className="text-[12px] font-medium">
-              Connect any compatible model
-            </Text>
+              {t("Connect any compatible model")}</Text>
             <Text type="supporting" color="secondary" className="mt-0.5 block text-[10px] leading-relaxed">
-              Choose the API format, then use your own host and model. OpenReel does not select a vendor or model for you.
-            </Text>
+              {t("Choose the API format, then use your own host and model. OpenReel does not select a vendor or model for you.")}</Text>
           </div>
 
           <Selector
-            label="API format"
+            label={t("API format")}
             size="sm"
             width="100%"
             value={provider ?? ""}
             options={[
-              { value: "", label: "Choose API format…" },
-              ...PROVIDERS.map((item) => ({ value: item.id, label: item.label })),
+              { value: "", label: t("Choose API format…") },
+              ...PROVIDERS.map((item) => ({ value: item.id, label: t(item.label) })),
             ]}
             onChange={(value) => {
               setProvider((value || null) as LlmProvider | null);
@@ -133,7 +136,7 @@ export function ProviderModelPicker({
           />
 
           <TextInput
-            label="Base URL"
+            label={t("Base URL")}
             value={baseUrl}
             onChange={(value) => {
               setBaseUrl(value);
@@ -152,15 +155,15 @@ export function ProviderModelPicker({
             <div className="flex items-end gap-2">
               <div className="min-w-0 flex-1">
                 <TextInput
-                  label="Model ID"
+                  label={t("Model ID")}
                   value={model}
                   onChange={setModel}
-                  placeholder="Enter any tool-capable model ID"
+                  placeholder={t("Enter any tool-capable model ID")}
                   width="100%"
                 />
               </div>
               <Button
-                label={discoveryStatus === "loading" ? "Loading…" : "Load models"}
+                label={discoveryStatus === "loading" ? t("Loading…") : t("Load models")}
                 size="sm"
                 variant="secondary"
                 isDisabled={discoveryStatus === "loading" || !provider || !baseUrl.trim()}
@@ -170,7 +173,7 @@ export function ProviderModelPicker({
 
             {discoveredModels.length > 0 && (
               <Selector
-                label="Models from endpoint"
+                label={t("Models from endpoint")}
                 size="sm"
                 width="100%"
                 value={
@@ -179,7 +182,7 @@ export function ProviderModelPicker({
                     : ""
                 }
                 options={[
-                  { value: "", label: "Choose a discovered model…" },
+                  { value: "", label: t("Choose a discovered model…") },
                   ...discoveredModels.map((item) => ({
                     value: item.id,
                     label: item.label === item.id ? item.id : `${item.label} · ${item.id}`,
@@ -203,11 +206,10 @@ export function ProviderModelPicker({
           </div>
 
           <Text type="supporting" color="secondary" className="block text-[10px] leading-relaxed">
-            Model discovery uses GET /models. If your gateway does not expose it, enter the model ID manually. Browser endpoints must allow CORS.
-          </Text>
+            {t("Model discovery uses GET /models. If your gateway does not expose it, enter the model ID manually. Browser endpoints must allow CORS.")}</Text>
 
           <Button
-            label="Manage optional API key"
+            label={t("Manage optional API key")}
             size="sm"
             variant="secondary"
             onClick={() => {
@@ -220,7 +222,7 @@ export function ProviderModelPicker({
       }
     >
       <IconButton
-        label={`AI settings: ${providerLabel}, ${currentModel || "no model selected"}`}
+        label={i18nT("AI settings: {{value1}}, {{value2}}", { value1: t(providerLabel), value2: currentModel || t("no model selected") })}
         icon={<Settings2 size={14} aria-hidden />}
         size="sm"
         variant="ghost"

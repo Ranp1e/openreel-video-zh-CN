@@ -29,6 +29,8 @@ import type {
   ScriptableTemplateReplacements,
   ExtendedPlaceholderType,
 } from "@openreel/core";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 interface TemplatePreviewModalProps {
   template: ScriptableTemplate;
@@ -58,6 +60,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
   onClose,
   onApply,
 }) => {
+  const { t } = useTranslation();
   const getTemplateEngine = useEngineStore((state) => state.getTemplateEngine);
   const getTitleEngine = useEngineStore((state) => state.getTitleEngine);
   const loadProject = useProjectStore((state) => state.loadProject);
@@ -207,7 +210,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
           <DialogHeader
             title={template.name}
             onOpenChange={(open) => !open && onClose()}
-            subtitle={`${formatDuration(template.timeline.duration)} · ${template.placeholders.length} editable fields`}
+            subtitle={i18nT("{{value1}} · {{value2}} editable fields", { value1: formatDuration(template.timeline.duration), value2: template.placeholders.length })}
           />
         }
         content={
@@ -237,8 +240,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
               {template.scenes && template.scenes.length > 0 && (
                 <div className="space-y-2">
                   <Text type="label" color="secondary" weight="medium" className="text-xs text-text-muted uppercase tracking-wide">
-                    Scenes
-                  </Text>
+                    {t("Scenes")}</Text>
                   <div className="flex flex-wrap gap-2">
                     {template.scenes.map((scene) => (
                       <div
@@ -264,8 +266,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
 
             <div className="space-y-4">
               <Text type="label" color="primary" weight="medium" className="text-sm text-text-primary">
-                Customize Template
-              </Text>
+                {t("Customize Template")}</Text>
 
               {groupedPlaceholders.main.length > 0 && (
                 <div className="space-y-4">
@@ -289,7 +290,7 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
               {groupedPlaceholders.advanced.length > 0 && (
                 <div>
                   <Button
-                    label={`Advanced Options (${groupedPlaceholders.advanced.length})`}
+                    label={i18nT("Advanced Options ({{value1}})", { value1: groupedPlaceholders.advanced.length })}
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowAdvanced((value) => !value)}
@@ -334,9 +335,9 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
         }
         footer={
         <LayoutFooter>
-          <Button label="Cancel" variant="ghost" onClick={onClose} />
+          <Button label={t("Cancel")} variant="ghost" onClick={onClose} />
           <Button
-            label={isApplying ? "Applying..." : "Use Template"}
+            label={isApplying ? t("Applying...") : t("Use Template")}
             icon={isApplying ? (
               <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
             ) : (

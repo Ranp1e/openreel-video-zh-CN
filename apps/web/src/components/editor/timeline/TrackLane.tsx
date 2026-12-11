@@ -22,6 +22,7 @@ import { useTimelineStore } from "../../../stores/timeline-store";
 import { useUIStore } from "../../../stores/ui-store";
 import { useProjectStore } from "../../../stores/project-store";
 import { toast } from "../../../stores/notification-store";
+import { t as i18nT } from "../../../i18n";
 
 type GraphicClipUnion = ShapeClip | SVGClip | StickerClip;
 
@@ -210,7 +211,7 @@ export const TrackLane: React.FC<TrackLaneProps> = React.memo(function TrackLane
                 .project.mediaLibrary.items.find(i => !beforeIds.has(i.id));
               if (newItem) {
                 await placeMediaClip(newItem.id, track.id, snapResult.time);
-                toast.success(`Added to ${track.name}`, file.name);
+                toast.success(i18nT("Added to {{value1}}", { value1: track.name }), file.name);
               }
             }
           } catch (err) {

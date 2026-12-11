@@ -1,8 +1,9 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SourceExportMatch } from "../../services/export-source-match";
 import { ExportDialog } from "./ExportDialog";
 import { checkBrowserExportCapability } from "@openreel/core";
+import { i18n } from "../../i18n";
 
 vi.mock("@openreel/core", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@openreel/core")>();
@@ -129,5 +130,22 @@ describe("ExportDialog", () => {
     expect(screen.getByRole("checkbox", { name: "Project settings" })).toBeChecked();
     expect(screen.queryByRole("checkbox", { name: "YouTube 4K" })).not.toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: "4K ProRes HQ" })).not.toBeInTheDocument();
+  });
+
+  it("hides social export platforms under zh-CN", async () => {
+    const prevLang = i18n.language;
+    try {
+      await act(async () => {
+        await i18n.changeLanguage("zh-CN");
+      });
+      render(<ExportDialog isOpen onClose={vi.fn()} onExport={vi.fn()} duration={5} />);
+      for (const platform of ["YouTube", "TikTok", "Instagram", "Twitter", "Facebook", "LinkedIn"]) {
+        expect(screen.queryByRole("checkbox", { name: platform })).not.toBeInTheDocument();
+      }
+    } finally {
+      await act(async () => {
+        await i18n.changeLanguage(prevLang || "en");
+      });
+    }
   });
 });

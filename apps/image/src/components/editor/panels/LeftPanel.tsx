@@ -102,6 +102,7 @@ const LayerItem = memo(function LayerItem({
   removeLayer,
   getLayerIcon,
 }: LayerItemProps) {
+  const { t } = useTranslation();
   const isSelected = selectedLayerIds.includes(layer.id);
   const isEditing = editingLayerId === layer.id;
   const isGroup = layer.type === 'group';
@@ -199,21 +200,21 @@ const LayerItem = memo(function LayerItem({
           <button
             onClick={toggleVisibility}
             className="p-1 rounded hover:bg-accent/50 transition-colors"
-            title={layer.visible ? 'Hide' : 'Show'}
+            title={layer.visible ? t("Hide") : t("Show")}
           >
             {layer.visible ? <Eye size={12} /> : <EyeOff size={12} />}
           </button>
           <button
             onClick={toggleLock}
             className="p-1 rounded hover:bg-accent/50 transition-colors"
-            title={layer.locked ? 'Unlock' : 'Lock'}
+            title={layer.locked ? t("Unlock") : t("Lock")}
           >
             {layer.locked ? <Lock size={12} /> : <Unlock size={12} />}
           </button>
           <button
             onClick={handleDelete}
             className="p-1 rounded hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors"
-            title="Delete"
+            title={t("Delete")}
           >
             <Trash2 size={12} />
           </button>
@@ -261,6 +262,7 @@ import {
   searchTemplates,
   Template,
 } from '../../../services/templates-service';
+import { useTranslation } from "react-i18next";
 
 const panels: { id: Panel; icon: React.ElementType; label: string }[] = [
   { id: 'layers', icon: Layers, label: 'Layers' },
@@ -273,6 +275,7 @@ const panels: { id: Panel; icon: React.ElementType; label: string }[] = [
 ];
 
 export const LeftPanel = memo(function LeftPanel() {
+  const { t } = useTranslation();
   const { activePanel, setActivePanel } = useUIStore();
 
   return (
@@ -289,10 +292,10 @@ export const LeftPanel = memo(function LeftPanel() {
                   ? 'text-primary bg-primary/10'
                   : 'text-muted-foreground hover:text-foreground hover:bg-accent'
               }`}
-              title={panel.label}
+              title={t(panel.label)}
             >
               <Icon size={20} />
-              <span className="text-[10px] mt-1 font-medium">{panel.label}</span>
+              <span className="text-[10px] mt-1 font-medium">{t(panel.label)}</span>
             </button>
           );
         })}
@@ -312,6 +315,7 @@ export const LeftPanel = memo(function LeftPanel() {
 });
 
 function LayersPanel() {
+  const { t } = useTranslation();
   const {
     project,
     selectedLayerIds,
@@ -434,7 +438,7 @@ function LayersPanel() {
           <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search layers..."
+            placeholder={t("Search layers...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-8 pr-3 py-2 text-xs bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -446,10 +450,9 @@ function LayersPanel() {
         {filteredLayers.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center p-4">
             <Layers size={32} className="text-muted-foreground/50 mb-2" />
-            <p className="text-xs text-muted-foreground">No layers yet</p>
+            <p className="text-xs text-muted-foreground">{t("No layers yet")}</p>
             <p className="text-[10px] text-muted-foreground mt-1">
-              Add text, shapes, or images
-            </p>
+              {t("Add text, shapes, or images")}</p>
           </div>
         ) : (
           <div className="py-1">
@@ -490,8 +493,7 @@ function LayersPanel() {
               className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90"
             >
               <FolderPlus size={14} />
-              Group {selectedLayerIds.length} Layers
-            </button>
+              {t('Group {{count}} Layers', { count: selectedLayerIds.length })}</button>
           )}
 
           {selectedLayerIds.length === 1 && selectedLayer?.type === 'group' && (
@@ -500,40 +502,39 @@ function LayersPanel() {
               className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary text-secondary-foreground text-xs font-medium hover:bg-secondary/80"
             >
               <FolderOpen size={14} />
-              Ungroup
-            </button>
+              {t("Ungroup")}</button>
           )}
 
           {selectedLayerIds.length === 1 && (
             <>
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] text-muted-foreground">Order</span>
+                <span className="text-[10px] text-muted-foreground">{t("Order")}</span>
                 <div className="flex items-center gap-0.5">
                   <button
                     onClick={() => moveLayerToTop(selectedLayerIds[0])}
                     className="p-1.5 rounded hover:bg-accent text-muted-foreground hover:text-foreground"
-                    title="Bring to Front"
+                    title={t("Bring to Front")}
                   >
                     <ArrowUpToLine size={14} />
                   </button>
                   <button
                     onClick={() => moveLayerUp(selectedLayerIds[0])}
                     className="p-1.5 rounded hover:bg-accent text-muted-foreground hover:text-foreground"
-                    title="Bring Forward"
+                    title={t("Bring Forward")}
                   >
                     <ChevronUp size={14} />
                   </button>
                   <button
                     onClick={() => moveLayerDown(selectedLayerIds[0])}
                     className="p-1.5 rounded hover:bg-accent text-muted-foreground hover:text-foreground"
-                    title="Send Backward"
+                    title={t("Send Backward")}
                   >
                     <ChevronDown size={14} />
                   </button>
                   <button
                     onClick={() => moveLayerToBottom(selectedLayerIds[0])}
                     className="p-1.5 rounded hover:bg-accent text-muted-foreground hover:text-foreground"
-                    title="Send to Back"
+                    title={t("Send to Back")}
                   >
                     <ArrowDownToLine size={14} />
                   </button>
@@ -546,15 +547,13 @@ function LayersPanel() {
                   className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-md bg-secondary text-secondary-foreground text-[10px] font-medium hover:bg-secondary/80"
                 >
                   <Copy size={12} />
-                  Duplicate
-                </button>
+                  {t("Duplicate")}</button>
                 <button
                   onClick={() => removeLayer(selectedLayerIds[0])}
                   className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-md bg-destructive/10 text-destructive text-[10px] font-medium hover:bg-destructive/20"
                 >
                   <Trash2 size={12} />
-                  Delete
-                </button>
+                  {t("Delete")}</button>
               </div>
             </>
           )}
@@ -565,6 +564,7 @@ function LayersPanel() {
 }
 
 function AssetsPanel() {
+  const { t } = useTranslation();
   const { project, addImageLayer } = useProjectStore();
   const [searchQuery, setSearchQuery] = useState('');
   const assets = project ? Object.values(project.assets) : [];
@@ -586,7 +586,7 @@ function AssetsPanel() {
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search assets..."
+            placeholder={t("Search assets...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
@@ -597,13 +597,13 @@ function AssetsPanel() {
       {assets.length === 0 ? (
         <div className="text-center py-8">
           <Folder size={32} className="mx-auto text-muted-foreground mb-2" />
-          <p className="text-xs text-muted-foreground">No assets yet</p>
-          <p className="text-xs text-muted-foreground mt-1">Upload images to use in your design</p>
+          <p className="text-xs text-muted-foreground">{t("No assets yet")}</p>
+          <p className="text-xs text-muted-foreground mt-1">{t("Upload images to use in your design")}</p>
         </div>
       ) : filteredAssets.length === 0 ? (
         <div className="text-center py-8">
           <Search size={32} className="mx-auto text-muted-foreground mb-2" />
-          <p className="text-xs text-muted-foreground">No matching assets</p>
+          <p className="text-xs text-muted-foreground">{t("No matching assets")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2">
@@ -612,7 +612,7 @@ function AssetsPanel() {
               key={asset.id}
               onClick={() => handleAddToCanvas(asset)}
               className="group relative aspect-square rounded-lg bg-muted overflow-hidden hover:ring-2 hover:ring-primary transition-all"
-              title={`Add "${asset.name}" to canvas`}
+              title={t('Add "{{name}}" to canvas', { name: asset.name })}
             >
               <img
                 src={asset.thumbnailUrl}
@@ -637,6 +637,7 @@ function AssetsPanel() {
 }
 
 function TemplatesPanel() {
+  const { t } = useTranslation();
   const { createProject } = useProjectStore();
   const { setCurrentView } = useUIStore();
   const [searchQuery, setSearchQuery] = useState('');
@@ -675,7 +676,7 @@ function TemplatesPanel() {
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search templates..."
+            placeholder={t("Search templates...")}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -695,8 +696,7 @@ function TemplatesPanel() {
               : 'bg-secondary text-secondary-foreground hover:bg-accent'
           }`}
         >
-          All
-        </button>
+          {t("All")}</button>
         {categories.map((category) => (
           <button
             key={category.id}
@@ -710,7 +710,7 @@ function TemplatesPanel() {
                 : 'bg-secondary text-secondary-foreground hover:bg-accent'
             }`}
           >
-            {category.name}
+            {t(category.name)}
           </button>
         ))}
       </div>
@@ -718,7 +718,7 @@ function TemplatesPanel() {
       {filteredTemplates.length === 0 ? (
         <div className="text-center py-8">
           <LayoutTemplate size={32} className="mx-auto text-muted-foreground mb-2" />
-          <p className="text-xs text-muted-foreground">No templates found</p>
+          <p className="text-xs text-muted-foreground">{t("No templates found")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2">
@@ -747,7 +747,7 @@ function TemplatesPanel() {
                 </div>
                 <div className="p-2 border-t border-border/50">
                   <p className="text-[11px] font-medium text-foreground truncate group-hover:text-primary transition-colors">
-                    {template.name}
+                    {t(template.name)}
                   </p>
                   <p className="text-[9px] text-muted-foreground">
                     {template.size.width} × {template.size.height}
@@ -763,18 +763,19 @@ function TemplatesPanel() {
 }
 
 function TextPanel() {
+  const { t } = useTranslation();
   const { addTextLayer } = useProjectStore();
 
   const textStyles = [
-    { label: 'Add a heading', fontSize: 48, fontWeight: 700 },
-    { label: 'Add a subheading', fontSize: 32, fontWeight: 600 },
-    { label: 'Add body text', fontSize: 18, fontWeight: 400 },
-    { label: 'Add a caption', fontSize: 14, fontWeight: 400 },
+    { label: t("Add a heading"), fontSize: 48, fontWeight: 700 },
+    { label: t("Add a subheading"), fontSize: 32, fontWeight: 600 },
+    { label: t("Add body text"), fontSize: 18, fontWeight: 400 },
+    { label: t("Add a caption"), fontSize: 14, fontWeight: 400 },
   ];
 
   return (
     <div className="p-3">
-      <h3 className="text-sm font-medium text-foreground mb-3">Add Text</h3>
+      <h3 className="text-sm font-medium text-foreground mb-3">{t("Add Text")}</h3>
       <div className="space-y-2">
         {textStyles.map((style) => (
           <button
@@ -796,20 +797,21 @@ function TextPanel() {
 }
 
 function ShapesPanel() {
+  const { t } = useTranslation();
   const { addShapeLayer } = useProjectStore();
 
   const shapes: { type: 'rectangle' | 'ellipse' | 'triangle' | 'polygon' | 'star' | 'line'; label: string }[] = [
-    { type: 'rectangle', label: 'Rectangle' },
-    { type: 'ellipse', label: 'Circle' },
-    { type: 'triangle', label: 'Triangle' },
-    { type: 'polygon', label: 'Polygon' },
-    { type: 'star', label: 'Star' },
-    { type: 'line', label: 'Line' },
+    { type: 'rectangle', label: t("Rectangle") },
+    { type: 'ellipse', label: t("Circle") },
+    { type: 'triangle', label: t("Triangle") },
+    { type: 'polygon', label: t("Polygon") },
+    { type: 'star', label: t("Star") },
+    { type: 'line', label: t("Line") },
   ];
 
   return (
     <div className="p-3">
-      <h3 className="text-sm font-medium text-foreground mb-3">Shapes</h3>
+      <h3 className="text-sm font-medium text-foreground mb-3">{t("Shapes")}</h3>
       <div className="grid grid-cols-3 gap-2">
         {shapes.map((shape) => (
           <button
@@ -886,14 +888,16 @@ const ELEMENT_CATEGORIES = [
 ];
 
 function ElementsPanel() {
+  const { t } = useTranslation();
   const { addShapeLayer } = useProjectStore();
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredCategories = ELEMENT_CATEGORIES.map((category) => ({
     ...category,
-    items: category.items.filter((item) =>
-      item.label.toLowerCase().includes(searchQuery.toLowerCase())
-    ),
+    items: category.items.filter((item) => {
+      const q = searchQuery.toLowerCase();
+      return item.label.toLowerCase().includes(q) || t(item.label).toLowerCase().includes(q);
+    }),
   })).filter((category) => category.items.length > 0);
 
   const handleAddElement = (item: typeof ELEMENT_CATEGORIES[0]['items'][0]) => {
@@ -909,7 +913,7 @@ function ElementsPanel() {
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search elements..."
+            placeholder={t("Search elements...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
@@ -921,7 +925,7 @@ function ElementsPanel() {
         {filteredCategories.map((category) => (
           <div key={category.name}>
             <h4 className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-2">
-              {category.name}
+              {t(category.name)}
             </h4>
             <div className="grid grid-cols-4 gap-1.5">
               {category.items.map((item) => {
@@ -937,11 +941,11 @@ function ElementsPanel() {
                         : 'bg-muted/30 border-transparent cursor-not-allowed opacity-50'
                     }`}
                     disabled={!isShape}
-                    title={isShape ? `Add ${item.label}` : `${item.label} (coming soon)`}
+                    title={isShape ? t('Add {{name}}', { name: t(item.label) }) : t('{{name}} (coming soon)', { name: t(item.label) })}
                   >
                     <Icon size={20} className="text-muted-foreground mb-0.5" />
                     <span className="text-[9px] text-muted-foreground truncate max-w-full px-1">
-                      {item.label}
+                      {t(item.label)}
                     </span>
                   </button>
                 );
@@ -953,7 +957,7 @@ function ElementsPanel() {
         {filteredCategories.length === 0 && (
           <div className="text-center py-8">
             <Search size={32} className="mx-auto text-muted-foreground mb-2" />
-            <p className="text-xs text-muted-foreground">No elements found</p>
+            <p className="text-xs text-muted-foreground">{t("No elements found")}</p>
           </div>
         )}
       </div>
@@ -962,6 +966,7 @@ function ElementsPanel() {
 }
 
 function UploadsPanel() {
+  const { t } = useTranslation();
   const { project, addAsset, addImageLayer } = useProjectStore();
   const [isDragging, setIsDragging] = useState(false);
   const assets = project ? Object.values(project.assets) : [];
@@ -1030,7 +1035,7 @@ function UploadsPanel() {
 
   return (
     <div className="p-3 h-full overflow-y-auto">
-      <h3 className="text-sm font-medium text-foreground mb-3">Upload Files</h3>
+      <h3 className="text-sm font-medium text-foreground mb-3">{t("Upload Files")}</h3>
 
       <div
         onDragOver={(e) => {
@@ -1047,11 +1052,9 @@ function UploadsPanel() {
       >
         <Upload size={24} className="mx-auto text-muted-foreground mb-2" />
         <p className="text-xs text-foreground mb-1">
-          Drag & drop or click to browse
-        </p>
+          {t("Drag & drop or click to browse")}</p>
         <label className="inline-block px-3 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-medium cursor-pointer hover:bg-primary/90 transition-colors">
-          Browse Files
-          <input
+          {t("Browse Files ")}<input
             type="file"
             accept="image/*"
             multiple
@@ -1060,14 +1063,13 @@ function UploadsPanel() {
           />
         </label>
         <p className="text-[10px] text-muted-foreground mt-2">
-          PNG, JPG, SVG, WebP
-        </p>
+          {t("PNG, JPG, SVG, WebP")}</p>
       </div>
 
       {assets.length > 0 && (
         <div className="mt-4">
           <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
-            Your Uploads ({assets.length})
+            {t("Your Uploads (")}{assets.length})
           </h4>
           <div className="grid grid-cols-3 gap-1.5">
             {assets.map((asset) => (
@@ -1075,7 +1077,7 @@ function UploadsPanel() {
                 key={asset.id}
                 onClick={() => handleAddToCanvas(asset.id)}
                 className="group relative aspect-square rounded-md bg-muted overflow-hidden hover:ring-2 hover:ring-primary transition-all"
-                title={`Add "${asset.name}" to canvas`}
+                title={t('Add "{{name}}" to canvas', { name: asset.name })}
               >
                 <img
                   src={asset.thumbnailUrl}

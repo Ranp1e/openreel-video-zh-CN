@@ -1,4 +1,4 @@
-/**
+import { t as i18nT } from "../i18n";/**
  * API proxy utility for third-party service calls.
  *
  * In development: calls third-party APIs directly (for convenience).
@@ -49,22 +49,22 @@ export interface ApiFetchOptions extends globalThis.RequestInit {
  */
 export function normalizeCompatibleBaseUrl(input: string): string {
   const value = input.trim();
-  if (!value) throw new Error("Enter a compatible API base URL.");
+  if (!value) throw new Error(i18nT("Enter a compatible API base URL."));
 
   let url: URL;
   try {
     url = new URL(value);
   } catch {
-    throw new Error("Enter a valid API URL, including http:// or https://.");
+    throw new Error(i18nT("Enter a valid API URL, including http:// or https://."));
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new Error("The compatible endpoint must use http:// or https://.");
+    throw new Error(i18nT("The compatible endpoint must use http:// or https://."));
   }
   if (url.username || url.password) {
-    throw new Error("Put credentials in the API key field, not in the endpoint URL.");
+    throw new Error(i18nT("Put credentials in the API key field, not in the endpoint URL."));
   }
   if (url.search || url.hash) {
-    throw new Error("The compatible endpoint URL cannot include a query string or fragment.");
+    throw new Error(i18nT("The compatible endpoint URL cannot include a query string or fragment."));
   }
 
   let pathname = url.pathname.replace(/\/+$/, "");

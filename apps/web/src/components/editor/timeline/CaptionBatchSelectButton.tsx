@@ -4,6 +4,7 @@ import { ToolcraftButton as Button } from "@openreel/ui";
 import { useProjectStore } from "../../../stores/project-store";
 import { useUIStore } from "../../../stores/ui-store";
 import { getTimelineTrackSelection } from "../../../utils/timeline-item-actions";
+import { t as i18nT } from "../../../i18n";
 
 export const CaptionBatchSelectButton: React.FC = () => {
   const project = useProjectStore((state) => state.project);
@@ -28,7 +29,7 @@ export const CaptionBatchSelectButton: React.FC = () => {
 
   return (
     <Button
-      label={`Select all captions (${captionSelection.length})`}
+      label={i18nT("Select all captions ({{value1}})", { value1: captionSelection.length })}
       icon={<ListChecks size={14} aria-hidden />}
       size="sm"
       variant="secondary"

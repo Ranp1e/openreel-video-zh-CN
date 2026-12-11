@@ -20,6 +20,8 @@ import {
 import { ToolcraftButton, type ToolcraftButtonProps } from "./toolcraft-button"
 import { ToolcraftIconButton } from "./toolcraft-icon-button"
 import { cn } from "../lib/utils"
+import { t } from "@openreel/i18n";
+import { useTranslation } from "react-i18next";
 
 type ToolcraftMenuPlacement =
   | "above"
@@ -95,11 +97,12 @@ export function ToolcraftDropdownMenu({
   placement = "below",
   size = "md",
 }: ToolcraftDropdownMenuProps) {
+  const { t: translate } = useTranslation()
   return (
     <DropdownMenuRoot open={isMenuOpen} onOpenChange={onOpenChange}>
       {button ? (
         <DropdownMenuTrigger asChild>
-          {renderMenuButton(button, hasChevron)}
+          {renderMenuButton(button, hasChevron, translate)}
         </DropdownMenuTrigger>
       ) : null}
       <DropdownMenuContent
@@ -270,7 +273,7 @@ function renderDropdownOptions(
         <React.Fragment key={`section-${index}`}>
           {option.title ? (
             <DropdownMenuLabel className="px-2 py-1 text-[10px] uppercase tracking-wide text-fg-muted">
-              {option.title}
+              {typeof option.title === "string" ? t(option.title) : option.title}
             </DropdownMenuLabel>
           ) : null}
           {renderDropdownOptions(option.items, size)}
@@ -285,7 +288,7 @@ function renderDropdownOptions(
         endContent={option.endContent}
         icon={option.icon}
         isDisabled={option.isDisabled}
-        label={option.label}
+        label={typeof option.label === "string" ? t(option.label) : option.label}
         onClick={option.onClick}
         size={size}
         className={option.className}
@@ -308,7 +311,7 @@ function renderContextOptions(
         <React.Fragment key={`section-${index}`}>
           {option.title ? (
             <ContextMenuLabel className="px-2 py-1 text-[10px] uppercase tracking-wide text-fg-muted">
-              {option.title}
+              {typeof option.title === "string" ? t(option.title) : option.title}
             </ContextMenuLabel>
           ) : null}
           {renderContextOptions(option.items, size)}
@@ -323,7 +326,7 @@ function renderContextOptions(
         endContent={option.endContent}
         icon={option.icon}
         isDisabled={option.isDisabled}
-        label={option.label}
+        label={typeof option.label === "string" ? t(option.label) : option.label}
         onClick={option.onClick}
         size={size}
         className={option.className}
@@ -365,15 +368,16 @@ function renderItemContent({
 function renderMenuButton(
   button: ToolcraftMenuButtonConfig,
   hasChevron: boolean,
+  translate: (key: string) => string,
 ): React.ReactElement {
   const {
     endContent,
     icon,
     isIconOnly = false,
-    label = "Open menu",
+    label = translate("Open menu"),
     ...buttonProps
   } = button
-  const labelText = getReactNodeText(label).trim() || "Open menu"
+  const labelText = getReactNodeText(label).trim() || translate("Open menu")
 
   if (isIconOnly && icon) {
     return (

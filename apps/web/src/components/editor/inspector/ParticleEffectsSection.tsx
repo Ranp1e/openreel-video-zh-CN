@@ -25,6 +25,8 @@ import { ToolcraftSelectControl as Selector } from "@openreel/ui";
 import { ToolcraftText as Text } from "@openreel/ui";
 import { PropertySlider } from "./shell/PropertySlider";
 import { ColorSelector } from "../../../motion/components/primitives";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 interface ParticleEffectsSectionProps {
   clipId: string;
@@ -51,6 +53,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
   onUpdateTiming,
   onPreviewEffect,
 }) => {
+  const { t } = useTranslation();
   const [expandedEffects, setExpandedEffects] = useState<Set<string>>(new Set());
   const [selectedPreset, setSelectedPreset] = useState<string>("");
 
@@ -115,13 +118,13 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
     <div className="space-y-4">
       <div className="flex gap-2">
         <Selector
-          label="Particle effect preset"
+          label={t("Particle effect preset")}
           isLabelHidden
           size="sm"
           width="100%"
           value={selectedPreset}
           onChange={setSelectedPreset}
-          placeholder="Select effect preset..."
+          placeholder={t("Select effect preset...")}
           options={Object.entries(groupedPresets).flatMap(([type, presets]) =>
             presets.map((preset) => ({
               label: `${type} / ${preset.name}`,
@@ -130,7 +133,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
           )}
         />
         <Button
-          label="Add"
+          label={t("Add")}
           variant="primary"
           size="sm"
           onClick={handleAddEffect}
@@ -139,7 +142,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-2" aria-label="Particle preset previews">
+      <div className="grid grid-cols-2 gap-2" aria-label={t("Particle preset previews")}>
         {PARTICLE_PRESETS.map((preset) => (
           <ParticlePresetCard
             key={preset.id}
@@ -154,11 +157,9 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
         <div className="text-center py-6 text-fg-3 text-xs">
           <Sparkles size={24} className="mx-auto mb-2 opacity-50" />
           <Text type="supporting" color="secondary" className="block text-xs">
-            No particle effects added
-          </Text>
+            {t("No particle effects added")}</Text>
           <Text type="supporting" color="secondary" className="block mt-1 text-[10px]">
-            Select a preset above to add effects
-          </Text>
+            {t("Select a preset above to add effects")}</Text>
         </div>
       ) : (
         <div className="max-h-[400px] overflow-y-auto">
@@ -174,7 +175,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                 >
                   <div className="flex items-center gap-2 px-3 py-2">
                     <IconButton
-                      label={expandedEffects.has(effect.id) ? "Collapse effect" : "Expand effect"}
+                      label={expandedEffects.has(effect.id) ? t("Collapse effect") : t("Expand effect")}
                       onClick={() => toggleExpanded(effect.id)}
                       variant="ghost"
                       size="sm"
@@ -197,7 +198,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
 
                     {onPreviewEffect && (
                       <IconButton
-                        label="Preview effect"
+                        label={t("Preview effect")}
                         onClick={() => onPreviewEffect(effect.id)}
                         variant="ghost"
                         size="sm"
@@ -207,7 +208,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                     )}
 
                     <IconButton
-                      label={effect.enabled ? "Disable effect" : "Enable effect"}
+                      label={effect.enabled ? t("Disable effect") : t("Enable effect")}
                       onClick={() => onToggleEffect(effect.id, !effect.enabled)}
                       variant="ghost"
                       size="sm"
@@ -220,7 +221,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                     />
 
                     <IconButton
-                      label="Remove effect"
+                      label={t("Remove effect")}
                       onClick={() => onRemoveEffect(effect.id)}
                       variant="ghost"
                       size="sm"
@@ -233,7 +234,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                     <div className="px-3 pb-3 space-y-3 border-t border-border/50 pt-3">
                       <div className="grid grid-cols-2 gap-3">
                         <ToolcraftNumberInputControl
-                          label="Start Time"
+                          label={t("Start Time")}
                           size="sm"
                           value={Number(relativeStartTime.toFixed(1))}
                           onChange={(val) => {
@@ -247,7 +248,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                           units="s"
                         />
                         <ToolcraftNumberInputControl
-                          label="Duration"
+                          label={t("Duration")}
                           size="sm"
                           value={Number(effect.duration.toFixed(1))}
                           onChange={(val) => {
@@ -265,13 +266,12 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                         defaultIsOpen={false}
                         trigger={
                           <Text type="supporting" color="secondary" className="text-[10px]">
-                            Particle Settings
-                          </Text>
+                            {t("Particle Settings")}</Text>
                         }
                       >
                         <div className="pt-2 space-y-3">
                           <PropertySlider
-                            label="Particle Count"
+                            label={t("Particle Count")}
                             value={effect.config.particleCount}
                             onChange={(v: number) =>
                               handleConfigChange(effect.id, "particleCount", v)
@@ -283,7 +283,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                           />
 
                           <PropertySlider
-                            label="Speed"
+                            label={t("Speed")}
                             value={effect.config.speed}
                             onChange={(v: number) =>
                               handleConfigChange(effect.id, "speed", v)
@@ -295,7 +295,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                           />
 
                           <PropertySlider
-                            label="Gravity"
+                            label={t("Gravity")}
                             value={effect.config.gravity}
                             onChange={(v: number) =>
                               handleConfigChange(effect.id, "gravity", v)
@@ -307,7 +307,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                           />
 
                           <PropertySlider
-                            label="Emission Rate"
+                            label={t("Emission Rate")}
                             value={effect.config.emissionRate}
                             onChange={(v: number) =>
                               handleConfigChange(effect.id, "emissionRate", v)
@@ -320,7 +320,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
 
                           <div className="grid grid-cols-2 gap-2">
                             <PropertySlider
-                              label="Min Size"
+                              label={t("Min Size")}
                               value={effect.config.size.min}
                               onChange={(v: number) =>
                                 handleConfigChange(effect.id, "size", {
@@ -334,7 +334,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                               formatValue={(value) => String(value)}
                             />
                             <PropertySlider
-                              label="Max Size"
+                              label={t("Max Size")}
                               value={effect.config.size.max}
                               onChange={(v: number) =>
                                 handleConfigChange(effect.id, "size", {
@@ -350,7 +350,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                           </div>
 
                           <PropertySlider
-                            label="Turbulence"
+                            label={t("Turbulence")}
                             value={effect.config.turbulence}
                             onChange={(v: number) =>
                               handleConfigChange(effect.id, "turbulence", v)
@@ -362,7 +362,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                           />
 
                           <Selector
-                            label="Blend Mode"
+                            label={t("Blend Mode")}
                             size="sm"
                             width="100%"
                             value={effect.config.blendMode}
@@ -370,10 +370,10 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                               handleConfigChange(effect.id, "blendMode", v)
                             }
                             options={[
-                              { label: "Normal", value: "normal" },
-                              { label: "Additive", value: "add" },
-                              { label: "Multiply", value: "multiply" },
-                              { label: "Screen", value: "screen" },
+                              { label: t("Normal"), value: "normal" },
+                              { label: t("Additive"), value: "add" },
+                              { label: t("Multiply"), value: "multiply" },
+                              { label: t("Screen"), value: "screen" },
                             ]}
                           />
                         </div>
@@ -383,7 +383,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                         defaultIsOpen={false}
                         trigger={
                           <Text type="supporting" color="secondary" className="text-[10px]">
-                            Colors ({effect.config.colors.length})
+                            {t("Colors (")}{effect.config.colors.length})
                           </Text>
                         }
                       >
@@ -409,7 +409,7 @@ export const ParticleEffectsSection: React.FC<ParticleEffectsSectionProps> = ({
                               />
                             ))}
                             <IconButton
-                              label="Add color"
+                              label={t("Add color")}
                               onClick={() => {
                                 const newColors = [...effect.config.colors, "#ffffff"];
                                 handleConfigChange(effect.id, "colors", newColors);
@@ -439,6 +439,7 @@ const ParticlePresetCard: React.FC<{
   selected: boolean;
   onSelect: () => void;
 }> = ({ preset, selected, onSelect }) => {
+  const { t } = useTranslation();
   const [hovered, setHovered] = useState(false);
   const [progress, setProgress] = useState(0.58);
 
@@ -460,7 +461,7 @@ const ParticlePresetCard: React.FC<{
   return (
     <button
       type="button"
-      aria-label={`Preview ${preset.name}`}
+      aria-label={i18nT("Preview {{value1}}", { value1: i18nT(preset.name) })}
       aria-pressed={selected}
       onClick={onSelect}
       onMouseEnter={() => setHovered(true)}
@@ -489,11 +490,10 @@ const ParticlePresetCard: React.FC<{
         })}
       </span>
       <span className="block truncate text-[9px] font-semibold text-fg">
-        {preset.name}
+        {i18nT(preset.name)}
       </span>
       <span className="block truncate text-[8px] capitalize text-fg-4">
-        {preset.type} · {preset.config.particleCount} particles
-      </span>
+        {preset.type} · {preset.config.particleCount} {t(" particles")}</span>
     </button>
   );
 };
@@ -549,17 +549,18 @@ interface ColorSwatchProps {
 }
 
 const ColorSwatch: React.FC<ColorSwatchProps> = ({ color, onChange, onRemove }) => {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-1">
       <ColorSelector
         value={color}
         onChange={onChange}
-        label={`Edit color ${color}`}
+        label={i18nT("Edit color {{value1}}", { value1: color })}
         showValue={false}
       />
       {onRemove && (
         <IconButton
-          label="Remove color"
+          label={t("Remove color")}
           onClick={onRemove}
           variant="ghost"
           size="sm"

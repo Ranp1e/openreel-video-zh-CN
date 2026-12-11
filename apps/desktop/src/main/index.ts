@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from "electron";
 import path from "node:path";
 import { z } from "zod";
+import { detectDesktopLanguage, normalizeLanguage } from "@openreel/i18n/src/node";
 import { registerAppSchemePrivileges, handleAppScheme, APP_INDEX } from "./protocol";
 import { installNavigationGuard } from "./nav-guard";
 import { handle } from "./ipc";
@@ -29,6 +30,14 @@ import { attachUnsavedGuard, markQuitting } from "./lifecycle";
 import { initAutoUpdater } from "./updater";
 import { initCrashReporter, reportError } from "./crash-reporter";
 import { migrateGpuCacheOnUpgrade } from "./gpu-cache-migration";
+import {
+  applyConfiguredRuntimePaths,
+  browseDirectory,
+  getPathsState,
+  openDirectory,
+  resetRuntimePaths,
+  updateRuntimePaths,
+} from "./runtime-paths";
 import {
   startMcpServer,
   stopMcpServer,
@@ -78,6 +87,9 @@ import {
   rigHumanoidModelResultSchema,
   cloudFetchArgsSchema,
   windowControlArgsSchema,
+  pathsUpdateArgsSchema,
+  pathsBrowseArgsSchema,
+  pathsOpenArgsSchema,
 } from "../shared/ipc-contract";
 import type {
   AuroraPreviewSessionStartArgs,
@@ -90,6 +102,10 @@ registerAppSchemePrivileges();
 // Register crash/error reporting as early as possible so main-process faults and
 // process-gone events during startup are captured (POST to the cloud worker).
 initCrashReporter();
+
+// Configure user-defined project/export/mcp/temp paths before GPU cache migration,
+// single-instance locking, and Chromium userData initialization.
+applyConfiguredRuntimePaths();
 
 // Drop regenerable GPU/shader/code caches when the app version changes — before
 // app is ready and the GPU process starts — so an upgrade can't crash on a stale
@@ -258,6 +274,15 @@ app.whenReady().then(() => {
   handle(CHANNELS.mcpGetStatus, z.undefined(), () => getMcpStatus());
   handle(CHANNELS.mcpRotateToken, z.undefined(), () => rotateMcpToken());
   handle(CHANNELS.mcpTestConnection, z.undefined(), () => testMcpConnection());
+  handle(CHANNELS.pathsGet, z.undefined(), () => getPathsState());
+  handle(CHANNELS.pathsUpdate, pathsUpdateArgsSchema, (patch) => updateRuntimePaths(patch));
+  handle(CHANNELS.pathsBrowse, pathsBrowseArgsSchema, (args) => browseDirectory(args));
+  handle(CHANNELS.pathsOpen, pathsOpenArgsSchema, ({ path: dir }) => openDirectory(dir));
+  handle(CHANNELS.pathsReset, z.undefined(), () => resetRuntimePaths());
+  handle(CHANNELS.appRelaunch, z.undefined(), () => {
+    app.relaunch();
+    app.exit(0);
+  });
   createWindow();
   initAutoUpdater();
   startMcpServer().catch((error) =>
@@ -267,7 +292,7 @@ app.whenReady().then(() => {
       message: error instanceof Error ? error.message : String(error),
     }),
   );
-  installApplicationMenu(process.platform, (id) => {
+  const handleMenuAction = (id: string): void => {
     if (id === "openLicenses") {
       const dir = app.isPackaged
         ? path.join(process.resourcesPath, "LICENSES")
@@ -276,7 +301,18 @@ app.whenReady().then(() => {
       return;
     }
     sendMenuAction(BrowserWindow.getFocusedWindow(), id);
+  };
+  const preferredLocales = app.getPreferredSystemLanguages?.();
+  const initialLanguage = detectDesktopLanguage(
+    preferredLocales && preferredLocales.length > 0
+      ? [...preferredLocales, app.getLocale()]
+      : app.getLocale(),
+  );
+  ipcMain.on(CHANNELS.languageSet, (_event, raw) => {
+    const language = normalizeLanguage(raw?.language);
+    installApplicationMenu(process.platform, handleMenuAction, language);
   });
+  installApplicationMenu(process.platform, handleMenuAction, initialLanguage);
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

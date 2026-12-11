@@ -1,5 +1,6 @@
 import { OPENREEL_CLOUD_URL } from "../config/api-endpoints";
 import { shareBaseOrigin } from "./share-origin";
+import { t as i18nT } from "../i18n";
 
 export interface ShareResult {
   shareId: string;
@@ -83,7 +84,7 @@ export async function getShareInfo(shareId: string): Promise<ShareInfo | null> {
     }
 
     if (response.status === 410) {
-      throw new Error("This share link has expired");
+      throw new Error(i18nT("This share link has expired"));
     }
 
     if (!response.ok) {
@@ -95,7 +96,7 @@ export async function getShareInfo(shareId: string): Promise<ShareInfo | null> {
     if (error instanceof Error) {
       throw error;
     }
-    throw new Error("Failed to get share info");
+    throw new Error(i18nT("Failed to get share info"));
   }
 }
 

@@ -18,6 +18,7 @@ import {
   ChevronDown,
   X,
 } from 'lucide-react';
+import { useTranslation } from "react-i18next";
 
 interface SliderProps {
   label: string;
@@ -63,6 +64,7 @@ function Slider({ label, value, min, max, step = 1, onChange }: SliderProps) {
 }
 
 export function SelectionToolsPanel() {
+  const { t } = useTranslation();
   const {
     activeTool,
     setActiveTool,
@@ -104,18 +106,18 @@ export function SelectionToolsPanel() {
   const hasSelection = selection !== null;
 
   const selectionTools = [
-    { id: 'marquee-rect' as const, icon: Square, label: 'Rectangular' },
-    { id: 'marquee-ellipse' as const, icon: Circle, label: 'Elliptical' },
-    { id: 'lasso' as const, icon: Lasso, label: 'Lasso' },
-    { id: 'lasso-polygon' as const, icon: Pentagon, label: 'Polygonal' },
-    { id: 'magic-wand' as const, icon: Wand2, label: 'Magic Wand' },
+    { id: 'marquee-rect' as const, icon: Square, label: t("Rectangular") },
+    { id: 'marquee-ellipse' as const, icon: Circle, label: t("Elliptical") },
+    { id: 'lasso' as const, icon: Lasso, label: t("Lasso") },
+    { id: 'lasso-polygon' as const, icon: Pentagon, label: t("Polygonal") },
+    { id: 'magic-wand' as const, icon: Wand2, label: t("Magic Wand") },
   ];
 
   const selectionModes = [
-    { id: 'new' as const, icon: Square, label: 'New' },
-    { id: 'add' as const, icon: Plus, label: 'Add' },
-    { id: 'subtract' as const, icon: Minus, label: 'Subtract' },
-    { id: 'intersect' as const, icon: BoxSelect, label: 'Intersect' },
+    { id: 'new' as const, icon: Square, label: t("New") },
+    { id: 'add' as const, icon: Plus, label: t("Add") },
+    { id: 'subtract' as const, icon: Minus, label: t("Subtract") },
+    { id: 'intersect' as const, icon: BoxSelect, label: t("Intersect") },
   ];
 
   if (!isSelectionTool && !hasSelection) {
@@ -125,7 +127,7 @@ export function SelectionToolsPanel() {
   return (
     <div className="border-b border-border">
       <div className="px-3 py-2">
-        <span className="text-xs font-medium">Selection Tools</span>
+        <span className="text-xs font-medium">{t("Selection Tools")}</span>
       </div>
 
       <div className="px-3 pb-3 space-y-3">
@@ -149,7 +151,7 @@ export function SelectionToolsPanel() {
         {isSelectionTool && (
           <>
             <div className="space-y-1.5">
-              <span className="text-[10px] text-muted-foreground font-medium">Mode</span>
+              <span className="text-[10px] text-muted-foreground font-medium">{t("Mode")}</span>
               <div className="flex gap-1">
                 {selectionModes.map((mode) => (
                   <button
@@ -168,7 +170,7 @@ export function SelectionToolsPanel() {
             </div>
 
             <Slider
-              label="Feather"
+              label={t("Feather")}
               value={selectionToolSettings.feather}
               min={0}
               max={100}
@@ -182,13 +184,13 @@ export function SelectionToolsPanel() {
                 onChange={(e) => setSelectionToolSettings({ antiAlias: e.target.checked })}
                 className="w-3.5 h-3.5 rounded border-border"
               />
-              <span className="text-[10px] text-muted-foreground">Anti-alias</span>
+              <span className="text-[10px] text-muted-foreground">{t("Anti-alias")}</span>
             </label>
 
             {activeTool === 'magic-wand' && (
               <div className="space-y-2.5 pt-2 border-t border-border">
                 <Slider
-                  label="Tolerance"
+                  label={t("Tolerance")}
                   value={magicWandSettings.tolerance}
                   min={0}
                   max={255}
@@ -202,7 +204,7 @@ export function SelectionToolsPanel() {
                     onChange={(e) => setMagicWandSettings({ contiguous: e.target.checked })}
                     className="w-3.5 h-3.5 rounded border-border"
                   />
-                  <span className="text-[10px] text-muted-foreground">Contiguous</span>
+                  <span className="text-[10px] text-muted-foreground">{t("Contiguous")}</span>
                 </label>
 
                 <label className="flex items-center gap-2">
@@ -212,7 +214,7 @@ export function SelectionToolsPanel() {
                     onChange={(e) => setMagicWandSettings({ sampleAllLayers: e.target.checked })}
                     className="w-3.5 h-3.5 rounded border-border"
                   />
-                  <span className="text-[10px] text-muted-foreground">Sample All Layers</span>
+                  <span className="text-[10px] text-muted-foreground">{t("Sample All Layers")}</span>
                 </label>
               </div>
             )}
@@ -221,7 +223,7 @@ export function SelectionToolsPanel() {
 
         {hasSelection && (
           <div className="space-y-2.5 pt-2 border-t border-border">
-            <span className="text-[10px] text-muted-foreground font-medium">Selection Actions</span>
+            <span className="text-[10px] text-muted-foreground font-medium">{t("Selection Actions")}</span>
 
             <div className="grid grid-cols-2 gap-1.5">
               <button
@@ -229,15 +231,13 @@ export function SelectionToolsPanel() {
                 className="flex items-center justify-center gap-1.5 px-2 py-1.5 text-[10px] rounded bg-secondary hover:bg-secondary/80 transition-colors"
               >
                 <RotateCcw size={10} />
-                Invert
-              </button>
+                {t("Invert")}</button>
               <button
                 onClick={() => clearSelection()}
                 className="flex items-center justify-center gap-1.5 px-2 py-1.5 text-[10px] rounded bg-secondary hover:bg-secondary/80 transition-colors"
               >
                 <Trash2 size={10} />
-                Deselect
-              </button>
+                {t("Deselect")}</button>
             </div>
 
             <div className="space-y-1.5">
@@ -246,42 +246,37 @@ export function SelectionToolsPanel() {
                   onClick={() => expandSelection(1)}
                   className="flex-1 px-2 py-1.5 text-[10px] rounded bg-secondary hover:bg-secondary/80 transition-colors"
                 >
-                  Expand
-                </button>
+                  {t("Expand")}</button>
                 <button
                   onClick={() => contractSelection(1)}
                   className="flex-1 px-2 py-1.5 text-[10px] rounded bg-secondary hover:bg-secondary/80 transition-colors"
                 >
-                  Contract
-                </button>
+                  {t("Contract")}</button>
               </div>
               <button
                 onClick={() => featherSelection(selectionToolSettings.feather || 5)}
                 className="w-full px-2 py-1.5 text-[10px] rounded bg-secondary hover:bg-secondary/80 transition-colors"
               >
-                Feather ({selectionToolSettings.feather || 5}px)
-              </button>
+                {t("Feather (")}{selectionToolSettings.feather || 5}{t("px)")}</button>
             </div>
 
             <div className="flex gap-1.5">
               <button
                 onClick={() => saveSelection(`Selection ${savedSelections.length + 1}`)}
                 className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 text-[10px] rounded bg-secondary hover:bg-secondary/80 transition-colors"
-                title="Save Selection"
+                title={t("Save Selection")}
               >
                 <Download size={10} />
-                Save
-              </button>
+                {t("Save")}</button>
               <div className="flex-1 relative">
                 <button
                   onClick={() => setShowLoadMenu(!showLoadMenu)}
                   disabled={savedSelections.length === 0}
                   className="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 text-[10px] rounded bg-secondary hover:bg-secondary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  title="Load Selection"
+                  title={t("Load Selection")}
                 >
                   <Upload size={10} />
-                  Load
-                  {savedSelections.length > 0 && (
+                  {t("Load ")}{savedSelections.length > 0 && (
                     <ChevronDown size={8} className={`transition-transform ${showLoadMenu ? 'rotate-180' : ''}`} />
                   )}
                 </button>
@@ -299,7 +294,7 @@ export function SelectionToolsPanel() {
                           }}
                           className="flex-1 text-left text-[10px] text-foreground truncate"
                         >
-                          Selection {idx + 1}
+                          {t("Selection ")}{idx + 1}
                         </button>
                         <button
                           onClick={(e) => {

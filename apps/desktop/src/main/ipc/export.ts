@@ -1,9 +1,9 @@
 import { MessageChannelMain, type WebContents, type MessagePortMain } from "electron";
 import path from "node:path";
-import os from "node:os";
 import { promises as fs } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
+import { ensureConfiguredTempDirAsync } from "../../shared/paths-config";
 import { ExportJob, type ExportArgs } from "../sidecar/export-job";
 import { CfrWriter } from "../sidecar/cfr";
 import { selectEncoder, probeEncoders } from "../sidecar/encoder-probe";
@@ -77,7 +77,8 @@ export function resolveExportArgs(
 export async function startExport(wc: WebContents, args: ExportStartArgs): Promise<{ jobId: string }> {
   const jobId = randomUUID();
   const encoders = await probeEncoders();
-  const audioWavPath = path.join(os.tmpdir(), `openreel-${jobId}.wav`);
+  const tempDir = await ensureConfiguredTempDirAsync();
+  const audioWavPath = path.join(tempDir, `openreel-${jobId}.wav`);
   const exportArgs = resolveExportArgs(args, process.platform, encoders, audioWavPath);
 
   const { port1, port2 } = new MessageChannelMain();
@@ -136,9 +137,10 @@ export async function writeAudioWav(args: { jobId: string; wav: ArrayBuffer }): 
   const entry = jobs.get(args.jobId);
   if (!entry) throw new Error(`unknown export job ${args.jobId}`);
   if (entry.started) return;
-  entry.audioQueue = entry.audioQueue.then(() =>
-    fs.writeFile(entry.audioWavPath, Buffer.from(args.wav)),
-  );
+  entry.audioQueue = entry.audioQueue.then(async () => {
+    await fs.mkdir(path.dirname(entry.audioWavPath), { recursive: true });
+    await fs.writeFile(entry.audioWavPath, Buffer.from(args.wav));
+  });
   await entry.audioQueue;
   startNativeExportJob(args.jobId, entry);
 }
@@ -170,6 +172,7 @@ async function writeFileChunk(
   chunk: ArrayBuffer,
   position: number,
 ): Promise<void> {
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
   let handle: FileHandle | null = null;
   try {
     handle = await fs.open(filePath, "r+");

@@ -3,6 +3,7 @@ import { useTimelineStore, type PlaybackState } from "../stores/timeline-store";
 import { useEngineStore } from "../stores/engine-store";
 import { useProjectStore } from "../stores/project-store";
 import { resolvePlaybackLoop, resolvePlaybackStart, type PlaybackLoopRange } from "../utils/playback-loop";
+import { t as i18nT } from "../i18n";
 
 export interface TrackAudibility {
   trackId: string;
@@ -32,13 +33,13 @@ export class PlaybackBridge {
     const engineState = useEngineStore.getState();
 
     if (!engineState.initialized) {
-      throw new Error("EngineStore must be initialized before PlaybackBridge");
+      throw new Error(i18nT("EngineStore must be initialized before PlaybackBridge"));
     }
 
     this.playbackController = engineState.playbackController;
 
     if (!this.playbackController) {
-      throw new Error("PlaybackController not available in EngineStore");
+      throw new Error(i18nT("PlaybackController not available in EngineStore"));
     }
 
     // Set up the project in the playback controller

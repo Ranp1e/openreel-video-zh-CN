@@ -59,6 +59,8 @@ import {
   resolveMulticamSources,
   updateAlignedSourceOffsets,
 } from "./multicam-workflow";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 interface MultiCameraPanelProps {
   onClose?: () => void;
@@ -72,6 +74,7 @@ const AngleCard: React.FC<{
   onRemove: () => void;
   onOffsetChange: (offset: number) => void;
 }> = ({ angle, isActive, onSelect, onRename, onRemove, onOffsetChange }) => {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(angle.name);
 
@@ -95,7 +98,7 @@ const AngleCard: React.FC<{
         />
         {isEditing ? (
           <ToolcraftTextInputControl
-            label="Camera angle name"
+            label={t("Camera angle name")}
             isLabelHidden
             value={editName}
             onChange={setEditName}
@@ -116,10 +119,10 @@ const AngleCard: React.FC<{
             {angle.name}
           </span>
         )}
-        <IconButton label={`Cut to ${angle.name} at playhead`} icon={<Camera size={12} />}
+        <IconButton label={i18nT("Cut to {{value1}} at playhead", { value1: angle.name })} icon={<Camera size={12} />}
           variant={isActive ? "primary" : "ghost"} size="sm" onClick={onSelect} />
         <IconButton
-          label="Remove angle"
+          label={t("Remove angle")}
           icon={<Trash2 size={10} />}
           variant="ghost"
           size="sm"
@@ -131,9 +134,9 @@ const AngleCard: React.FC<{
         />
       </div>
       <div className="mt-1 flex items-center gap-1">
-        <span className="text-[8px] text-fg-3">Offset:</span>
+        <span className="text-[8px] text-fg-3">{t("Offset:")}</span>
         <ToolcraftNumberInputControl
-          label="Angle offset"
+          label={t("Angle offset")}
           isLabelHidden
           size="sm"
           value={Number(angle.offset.toFixed(2))}
@@ -142,7 +145,7 @@ const AngleCard: React.FC<{
           className="w-16 px-1 py-0.5 text-[8px] bg-bg-1 rounded border border-border focus:border-primary focus:outline-none"
           step={0.1}
         />
-        <span className="text-[8px] text-fg-3">sec</span>
+        <span className="text-[8px] text-fg-3">{t("sec")}</span>
       </div>
     </div>
   );
@@ -190,7 +193,9 @@ const GroupSection: React.FC<{
   onDelete,
   isProcessing,
   status,
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <div className="border border-border rounded-lg overflow-hidden">
     <Button
       label={group.name}
@@ -208,8 +213,7 @@ const GroupSection: React.FC<{
         {group.name}
       </span>
       <span className="text-[9px] text-fg-3">
-        {group.angles.length} angles
-      </span>
+        {group.angles.length} {t(" angles")}</span>
     </Button>
     {isExpanded && (
       <div className="p-2 space-y-2">
@@ -228,7 +232,7 @@ const GroupSection: React.FC<{
         </div>
         <div className="flex gap-1 pt-2 border-t border-border">
           <Button
-            label="Sync Audio"
+            label={t("Sync Audio")}
             variant="ghost"
             icon={<Link size={10} />}
             onClick={onSync}
@@ -236,7 +240,7 @@ const GroupSection: React.FC<{
             className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[9px] text-fg-2 hover:text-fg bg-bg-2 rounded transition-colors"
           />
           <Button
-            label="Auto Edit"
+            label={t("Auto Edit")}
             variant="primary"
             icon={<Sparkles size={10} />}
             onClick={onAutoEdit}
@@ -245,7 +249,7 @@ const GroupSection: React.FC<{
             className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[9px] rounded transition-colors"
           />
           <IconButton
-            label="Delete camera group"
+            label={t("Delete camera group")}
             icon={<Trash2 size={10} />}
             variant="ghost"
             size="sm"
@@ -255,8 +259,7 @@ const GroupSection: React.FC<{
         </div>
         <div className="flex gap-1">
           <label className="flex-1 cursor-pointer rounded bg-bg-2 py-1 text-center text-[8px] text-fg-2 hover:text-fg">
-            Import manifest
-            <input
+            {t("Import manifest ")}<input
               type="file"
               accept=".json,.yaml,.yml,application/json,application/yaml,text/yaml"
               className="hidden"
@@ -269,7 +272,7 @@ const GroupSection: React.FC<{
           </label>
           {group.manifest && (
             <Button
-              label="Export manifest"
+              label={t("Export manifest")}
               variant="ghost"
               onClick={onExportManifest}
               className="flex-1 py-1 text-[8px]"
@@ -284,10 +287,9 @@ const GroupSection: React.FC<{
         {(group.switches?.length ?? 0) > 0 && (
           <div className="space-y-1 rounded-md border border-border bg-bg-1 p-2">
             <div className="flex items-center justify-between text-[9px]">
-              <span className="font-medium text-fg-2">Cut review</span>
+              <span className="font-medium text-fg-2">{t("Cut review")}</span>
               <span className="text-fg-3">
-                {Math.max(0, (group.switches?.length ?? 1) - 1)} cuts
-              </span>
+                {Math.max(0, (group.switches?.length ?? 1) - 1)} {t(" cuts")}</span>
             </div>
             <div className="max-h-28 space-y-1 overflow-y-auto">
               {(group.switches ?? []).map((switchItem, switchIndex) => {
@@ -308,7 +310,7 @@ const GroupSection: React.FC<{
                     {switchIndex > 0 && (
                       <div className="col-span-3 flex items-center justify-end gap-1">
                         <Button
-                          label="−100 ms"
+                          label={t("−100 ms")}
                           variant="ghost"
                           onClick={() => onNudgeCut(switchItem.id, -0.1)}
                           className="px-1 py-0.5 text-[8px]"
@@ -320,13 +322,13 @@ const GroupSection: React.FC<{
                           className="px-1 py-0.5 text-[8px]"
                         />
                         <Button
-                          label="Reject"
+                          label={t("Reject")}
                           variant="ghost"
                           onClick={() => onRejectCut(switchItem.id)}
                           className="px-1 py-0.5 text-[8px] text-red-400"
                         />
                         <Button
-                          label={switchItem.reviewStatus === "accepted" ? "Accepted" : "Accept"}
+                          label={switchItem.reviewStatus === "accepted" ? t("Accepted") : t("Accept")}
                           variant="ghost"
                           onClick={() => onAcceptCut(switchItem.id)}
                           isDisabled={switchItem.reviewStatus === "accepted"}
@@ -339,26 +341,25 @@ const GroupSection: React.FC<{
               })}
             </div>
             <Text type="supporting" color="secondary" className="block text-[8px] text-fg-3">
-              The generated output track remains fully editable on the timeline.
-            </Text>
+              {t("The generated output track remains fully editable on the timeline.")}</Text>
           </div>
         )}
         {group.manifest && group.shotPlan && (
           <div className="flex gap-1 border-t border-border pt-2">
             <Button
-              label="Export OTIO"
+              label={t("Export OTIO")}
               variant="ghost"
               onClick={onExportOtio}
               className="flex-1 py-1 text-[8px]"
             />
             <Button
-              label="Export .orma"
+              label={t("Export .orma")}
               variant="ghost"
               onClick={onExportOrma}
               className="flex-1 py-1 text-[8px]"
             />
             <Button
-              label="Find clips"
+              label={t("Find clips")}
               variant="ghost"
               onClick={onFindSocialClips}
               className="flex-1 py-1 text-[8px]"
@@ -369,8 +370,10 @@ const GroupSection: React.FC<{
     )}
   </div>
 );
+};
 
 export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
+  const { t } = useTranslation();
   const project = useProjectStore((state) => state.project);
   const playhead = useTimelineStore((state) => state.playheadPosition);
   const getMultiCamEngine = useEngineStore((state) => state.getMultiCamEngine);
@@ -409,7 +412,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
         setMultiCamEngine(engine);
       }
     };
-    void loadEngine().catch((error) => toast.error("Camera tools could not load", String(error)));
+    void loadEngine().catch((error) => toast.error(i18nT("Camera tools could not load"), String(error)));
     return () => {
       cancelled = true;
     };
@@ -466,7 +469,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
     });
     if (!result.success) {
       multiCamEngine.loadGroups(useProjectStore.getState().project.multicamGroups ?? []);
-      throw new Error(result.error?.message ?? "Could not save the camera group.");
+      throw new Error(result.error?.message ? i18nT(result.error.message) : i18nT("Could not save the camera group."));
     }
   }, [multiCamEngine]);
 
@@ -479,7 +482,9 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       );
       if (unsupportedSource) {
         throw new Error(
-          `${unsupportedSource.angle.name} must use normal-speed, forward playback for audio analysis.`,
+          i18nT("{{name}} must use normal-speed, forward playback for audio analysis.", {
+            name: unsupportedSource.angle.name,
+          }),
         );
       }
       const buffers = new Map<string, AudioBuffer>();
@@ -487,15 +492,23 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       try {
         for (const source of sources) {
           if (!source.media.blob) {
-            throw new Error(`${source.angle.name} needs its source media relinked.`);
+            throw new Error(
+              i18nT("{{name}} needs its source media relinked.", {
+                name: source.angle.name,
+              }),
+            );
           }
-          setStatus(group.id, `Decoding ${source.angle.name}…`);
+          setStatus(group.id, i18nT("Decoding {{name}}…", { name: source.angle.name }));
           const buffer = await loadAudioBuffer(audioContext, source.media.blob, {
             audioTrackIndex: source.clip.audioTrackIndex,
-            onProgress: ({ message }) => setStatus(group.id, `${source.angle.name}: ${message}`),
+            onProgress: ({ message }) => setStatus(group.id, `${source.angle.name}: ${i18nT(message)}`),
           });
           if (!buffer) {
-            throw new Error(`Could not decode audio for ${source.angle.name}.`);
+            throw new Error(
+              i18nT("Could not decode audio for {{name}}.", {
+                name: source.angle.name,
+              }),
+            );
           }
           buffers.set(source.angle.id, buffer);
         }
@@ -513,7 +526,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       sources: ReturnType<typeof resolveMulticamSources>,
     ) => {
       const liveGroup = multiCamEngine?.getGroup(groupId);
-      if (!liveGroup) throw new Error("Camera group is no longer available.");
+      if (!liveGroup) throw new Error(i18nT("Camera group is no longer available."));
       for (const source of sources) {
         const angle = liveGroup.angles.find((item) => item.id === source.angle.id);
         if (angle) angle.trackId = source.track.id;
@@ -551,8 +564,8 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
     } catch (error) {
       multiCamEngine.deleteGroup(group.id);
       toast.error(
-        "Camera group failed",
-        error instanceof Error ? error.message : "Could not create the camera group.",
+        i18nT("Camera group failed"),
+        error instanceof Error ? i18nT(error.message) : i18nT("Could not create the camera group."),
       );
       return;
     }
@@ -573,7 +586,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       if (!multiCamEngine) return;
       multiCamEngine.removeAngle(groupId, angleId);
       void persistGroups().catch((error) =>
-        toast.error("Could not remove angle", error instanceof Error ? error.message : undefined),
+        toast.error(i18nT("Could not remove angle"), error instanceof Error ? error.message : undefined),
       );
     },
     [multiCamEngine, persistGroups],
@@ -584,7 +597,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       if (!multiCamEngine) return;
       multiCamEngine.renameAngle(groupId, angleId, name);
       void persistGroups().catch((error) =>
-        toast.error("Could not rename angle", error instanceof Error ? error.message : undefined),
+        toast.error(i18nT("Could not rename angle"), error instanceof Error ? error.message : undefined),
       );
     },
     [multiCamEngine, persistGroups],
@@ -595,7 +608,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       if (!multiCamEngine) return;
       multiCamEngine.setAngleOffset(groupId, angleId, offset);
       void persistGroups().catch((error) =>
-        toast.error("Could not save offset", error instanceof Error ? error.message : undefined),
+        toast.error(i18nT("Could not save offset"), error instanceof Error ? error.message : undefined),
       );
     },
     [multiCamEngine, persistGroups],
@@ -613,19 +626,19 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       const ensureCurrent = () => {
         const latest = useProjectStore.getState().project;
         if (!mounted.current || snapshot !== JSON.stringify([latest.id, latest.timeline, latest.multicamGroups])) {
-          throw new Error("The project changed during analysis. Run the camera analysis again.");
+          throw new Error(i18nT("The project changed during analysis. Run the camera analysis again."));
         }
       };
       try {
         const { buffers, sources } = await decodeGroupAudio(group);
         updateGroupSourceLayout(groupId, sources);
-        setStatus(groupId, "Synchronizing camera audio…");
+        setStatus(groupId, i18nT("Synchronizing camera audio…"));
         const { results } = await analyzeMulticamSyncInWorker(
           buffers,
           group.angles[0]?.id ?? "",
         );
         const liveGroup = multiCamEngine.getGroup(groupId);
-        if (!liveGroup) throw new Error("Camera group is no longer available.");
+        if (!liveGroup) throw new Error(i18nT("Camera group is no longer available."));
         updateAlignedSourceOffsets(liveGroup, sources, results);
         const alignedSources = sources.map((source) => ({
           ...source,
@@ -639,13 +652,13 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
         const confidence = confidences.length
           ? confidences.reduce((sum, value) => sum + value, 0) / confidences.length
           : 0;
-        setStatus(groupId, `Audio synchronized · ${Math.round(confidence * 100)}% confidence`);
-        toast.success("Camera audio synchronized", group.name);
+        setStatus(groupId, i18nT("Audio synchronized · {{percent}}% confidence", { percent: Math.round(confidence * 100) }));
+        toast.success(i18nT("Camera audio synchronized"), group.name);
       } catch (error) {
         multiCamEngine.loadGroups(useProjectStore.getState().project.multicamGroups ?? []);
-        const message = error instanceof Error ? error.message : "Audio sync failed.";
+        const message = error instanceof Error ? i18nT(error.message) : i18nT("Audio sync failed.");
         setStatus(groupId, message);
-        toast.error("Audio sync failed", message);
+        toast.error(i18nT("Audio sync failed"), message);
       } finally {
         busyRef.current = false;
         setProcessingGroupId(null);
@@ -672,19 +685,19 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       const ensureCurrent = () => {
         const latest = useProjectStore.getState().project;
         if (!mounted.current || snapshot !== JSON.stringify([latest.id, latest.timeline, latest.multicamGroups])) {
-          throw new Error("The project changed during analysis. Run the camera analysis again.");
+          throw new Error(i18nT("The project changed during analysis. Run the camera analysis again."));
         }
       };
       try {
         const { buffers, sources } = await decodeGroupAudio(group);
         updateGroupSourceLayout(groupId, sources);
-        setStatus(groupId, "Synchronizing camera audio…");
+        setStatus(groupId, i18nT("Synchronizing camera audio…"));
         const { results: syncResults, drift } = syncBeforeAutoEdit
           ? await analyzeMulticamSyncInWorker(buffers, group.angles[0]?.id ?? "")
           : { results: null, drift: {} as Record<string, import("@openreel/core").MulticamDriftModel> };
 
         const liveGroup = multiCamEngine.getGroup(groupId);
-        if (!liveGroup) throw new Error("Camera group is no longer available.");
+        if (!liveGroup) throw new Error(i18nT("Camera group is no longer available."));
         if (syncResults) updateAlignedSourceOffsets(liveGroup, sources, syncResults);
         for (const angle of liveGroup.angles) {
           angle.driftSecondsPerSecond = drift[angle.id]?.secondsPerSecond ?? 0;
@@ -696,10 +709,10 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
         }));
         const duration = getMulticamAnalysisDuration(alignedSources, buffers);
         if (!Number.isFinite(duration) || duration <= 0.1) {
-          throw new Error("The camera recordings do not have enough overlapping audio.");
+          throw new Error(i18nT("The camera recordings do not have enough overlapping audio."));
         }
 
-        setStatus(groupId, "Running local Silero voice detection…");
+        setStatus(groupId, i18nT("Running local Silero voice detection…"));
         const vadTracks = new Map<string, import("@openreel/core").MulticamVadTrack>();
         for (const source of alignedSources) {
           const buffer = buffers.get(source.angle.id);
@@ -710,18 +723,21 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
               if (completed === total || completed % 100 === 0) {
                 setStatus(
                   groupId,
-                  `Voice detection · ${source.angle.name} · ${Math.round((completed / total) * 100)}%`,
+                  i18nT("Voice detection · {{name}} · {{percent}}%", {
+                    name: source.angle.name,
+                    percent: Math.round((completed / total) * 100),
+                  }),
                 );
               }
             },
           });
           vadTracks.set(source.angle.id, vad);
         }
-        setStatus(groupId, "Calibrating room noise and microphone bleed…");
+        setStatus(groupId, i18nT("Calibrating room noise and microphone bleed…"));
         const calibrationWindows = findMulticamCalibrationRanges(vadTracks);
         const calibrationSources = alignedSources.map((source) => {
           const buffer = buffers.get(source.angle.id);
-          if (!buffer) throw new Error(`Missing decoded audio for ${source.angle.name}.`);
+          if (!buffer) throw new Error(i18nT("Missing decoded audio for {{name}}.", { name: source.angle.name }));
           const analysisAudio = prepareMulticamAnalysisAudio(buffer);
           return { angleId: source.angle.id, ...analysisAudio };
         });
@@ -730,11 +746,11 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
           calibrationWindows.ranges,
           calibrationWindows.silenceRange,
         );
-        setStatus(groupId, "Analyzing speakers and microphone bleed…");
+        setStatus(groupId, i18nT("Analyzing speakers and microphone bleed…"));
         const activity = analyzeMulticamActivity(
           alignedSources.map((source) => {
             const buffer = buffers.get(source.angle.id);
-            if (!buffer) throw new Error(`Missing decoded audio for ${source.angle.name}.`);
+            if (!buffer) throw new Error(i18nT("Missing decoded audio for {{name}}.", { name: source.angle.name }));
             const analysisAudio = prepareMulticamAnalysisAudio(buffer);
             return {
               angleId: source.angle.id,
@@ -782,7 +798,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
           reactions,
         );
         if (shotPlan.shots.length === 0) {
-          throw new Error("No usable speaker activity was detected.");
+          throw new Error(i18nT("No usable speaker activity was detected."));
         }
         liveGroup.shotPlan = shotPlan;
         multiCamEngine.applyAutomaticEdit(
@@ -838,13 +854,13 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
           currentProject.settings,
         );
         if (outputTracks.length === 0 || outputTracks.every((track) => track.clips.length === 0)) {
-          throw new Error("The detected cuts could not be mapped to source clips.");
+          throw new Error(i18nT("The detected cuts could not be mapped to source clips."));
         }
         multiCamEngine.setOutputTracks(groupId, outputTracks.map((track) => track.id));
 
-        setStatus(groupId, `Applying ${Math.max(0, shotPlan.shots.length - 1)} cuts…`);
+        setStatus(groupId, i18nT("Applying {{count}} cuts…", { count: Math.max(0, shotPlan.shots.length - 1) }));
         const updatedGroup = multiCamEngine.getGroup(groupId);
-        if (!updatedGroup) throw new Error("Camera group is no longer available.");
+        if (!updatedGroup) throw new Error(i18nT("Camera group is no longer available."));
         const applyAction = createMulticamApplyTracksAction({
           project: currentProject,
           group: updatedGroup,
@@ -854,23 +870,26 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
         ensureCurrent();
         const result = await useProjectStore.getState().executeAction(applyAction);
         if (!result.success) {
-          throw new Error(result.error?.message ?? "Could not apply the automatic edit.");
+          throw new Error(result.error?.message ? i18nT(result.error.message) : i18nT("Could not apply the automatic edit."));
         }
         setStatus(
           groupId,
-          `${shotPlan.shots.length} shots created on “${group.name} Auto Edit”`,
+          i18nT("{{count}} shots created on “{{name}} Auto Edit”", {
+            count: shotPlan.shots.length,
+            name: group.name,
+          }),
         );
         toast.success(
-          "Automatic multicam edit created",
-          `${Math.max(0, shotPlan.shots.length - 1)} cuts · one undo step`,
+          i18nT("Automatic multicam edit created"),
+          i18nT("{{value1}} cuts · one undo step", { value1: Math.max(0, shotPlan.shots.length - 1) }),
         );
       } catch (error) {
         multiCamEngine.loadGroups(
           useProjectStore.getState().project.multicamGroups ?? [],
         );
-        const message = error instanceof Error ? error.message : "Automatic edit failed.";
+        const message = error instanceof Error ? i18nT(error.message) : i18nT("Automatic edit failed.");
         setStatus(groupId, message);
-        toast.error("Automatic edit failed", message);
+        toast.error(i18nT("Automatic edit failed"), message);
       } finally {
         busyRef.current = false;
         setProcessingGroupId(null);
@@ -917,7 +936,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       groupId,
     );
     if (!artifact) {
-      toast.error("Analysis unavailable", "Run Auto Edit before exporting the .orma artifact.");
+      toast.error(i18nT("Analysis unavailable"), i18nT("Run Auto Edit before exporting the .orma artifact."));
       return;
     }
     downloadText(
@@ -932,7 +951,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
     try {
       const parsed = parseMulticamManifest(await file.text());
       const group = multiCamEngine.getGroup(groupId);
-      if (!group) throw new Error("Camera group is no longer available.");
+      if (!group) throw new Error(i18nT("Camera group is no longer available."));
       const currentProject = useProjectStore.getState().project;
       const sources = resolveMulticamSources(currentProject, group);
       const unusedAngles = [...group.angles];
@@ -947,15 +966,15 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
             camera.file === source?.media.name
           );
         }) ?? unusedAngles[0];
-        if (!matched) throw new Error(`Could not map camera ${camera.id} (${camera.file}) to a selected angle.`);
+        if (!matched) throw new Error(i18nT("Could not map camera {{id}} ({{file}}) to a selected angle.", { id: camera.id, file: camera.file }));
         unusedAngles.splice(unusedAngles.indexOf(matched), 1);
         return { ...camera, clipId: matched.clipId, angleId: matched.id };
       });
       group.manifest = { ...parsed, cameras };
       await persistGroups();
-      toast.success("Multicam manifest imported", `${parsed.participants.length} participants · ${parsed.cameras.length} cameras`);
+      toast.success(i18nT("Multicam manifest imported"), i18nT("{{value1}} participants · {{value2}} cameras", { value1: parsed.participants.length, value2: parsed.cameras.length }));
     } catch (error) {
-      toast.error("Manifest import failed", error instanceof Error ? error.message : undefined);
+      toast.error(i18nT("Manifest import failed"), error instanceof Error ? error.message : undefined);
     }
   }, [multiCamEngine, persistGroups]);
 
@@ -975,7 +994,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       groupId,
     );
     if (!artifact) {
-      toast.error("Analysis unavailable", "Run Auto Edit before finding social clips.");
+      toast.error(i18nT("Analysis unavailable"), i18nT("Run Auto Edit before finding social clips."));
       return;
     }
     const candidates = extractMulticamSocialClips(artifact);
@@ -997,7 +1016,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
     } finally {
       useProjectStore.getState().endHistoryGroup();
     }
-    toast.success("Social clip candidates added", `${candidates.length} timeline markers`);
+    toast.success(i18nT("Social clip candidates added"), i18nT("{{value1}} timeline markers", { value1: candidates.length }));
   }, []);
 
   const applyReviewedEdit = useCallback(
@@ -1037,7 +1056,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
             ),
           });
       const result = await useProjectStore.getState().executeAction(action);
-      if (!result.success) throw new Error(result.error?.message ?? "Could not update cut review.");
+      if (!result.success) throw new Error(result.error?.message ? i18nT(result.error.message) : i18nT("Could not update cut review."));
     },
     [multiCamEngine],
   );
@@ -1048,18 +1067,18 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
     if (!group) return;
     const time = useTimelineStore.getState().playheadPosition - group.syncPoint;
     if (time < 0 || time >= group.duration) {
-      toast.error("Move the playhead inside the camera group", `Group range: ${group.syncPoint.toFixed(2)}s – ${(group.syncPoint + group.duration).toFixed(2)}s`);
+      toast.error(i18nT("Move the playhead inside the camera group"), i18nT("Group range: {{value1}}s – {{value2}}s", { value1: group.syncPoint.toFixed(2), value2: (group.syncPoint + group.duration).toFixed(2) }));
       return;
     }
     busyRef.current = true;
     setProcessingGroupId(groupId);
     try {
-      if (!multiCamEngine.cutToAngle(groupId, angleId, time)) throw new Error("This camera is unavailable at the playhead.");
+      if (!multiCamEngine.cutToAngle(groupId, angleId, time)) throw new Error(i18nT("This camera is unavailable at the playhead."));
       await applyReviewedEdit(groupId);
-      setStatus(groupId, `Camera cut added at ${(group.syncPoint + time).toFixed(2)}s · Undo restores the previous edit`);
+      setStatus(groupId, i18nT("Camera cut added at {{time}}s · Undo restores the previous edit", { time: (group.syncPoint + time).toFixed(2) }));
     } catch (error) {
       multiCamEngine.loadGroups(useProjectStore.getState().project.multicamGroups ?? []);
-      toast.error("Could not switch camera", error instanceof Error ? error.message : undefined);
+      toast.error(i18nT("Could not switch camera"), error instanceof Error ? error.message : undefined);
     } finally {
       busyRef.current = false;
       setProcessingGroupId(null);
@@ -1072,7 +1091,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       await applyReviewedEdit(groupId);
     } catch (error) {
       multiCamEngine?.loadGroups(useProjectStore.getState().project.multicamGroups ?? []);
-      toast.error("Could not accept cut", error instanceof Error ? error.message : undefined);
+      toast.error(i18nT("Could not accept cut"), error instanceof Error ? error.message : undefined);
     }
   }, [applyReviewedEdit, multiCamEngine]);
 
@@ -1082,7 +1101,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       await applyReviewedEdit(groupId);
     } catch (error) {
       multiCamEngine?.loadGroups(useProjectStore.getState().project.multicamGroups ?? []);
-      toast.error("Could not reject cut", error instanceof Error ? error.message : undefined);
+      toast.error(i18nT("Could not reject cut"), error instanceof Error ? error.message : undefined);
     }
   }, [applyReviewedEdit, multiCamEngine]);
 
@@ -1096,7 +1115,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       await applyReviewedEdit(groupId);
     } catch (error) {
       multiCamEngine?.loadGroups(useProjectStore.getState().project.multicamGroups ?? []);
-      toast.error("Could not nudge cut", error instanceof Error ? error.message : undefined);
+      toast.error(i18nT("Could not nudge cut"), error instanceof Error ? error.message : undefined);
     }
   }, [applyReviewedEdit, multiCamEngine]);
 
@@ -1110,7 +1129,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
         return next;
       });
       void persistGroups().catch((error) =>
-        toast.error("Could not delete group", error instanceof Error ? error.message : undefined),
+        toast.error(i18nT("Could not delete group"), error instanceof Error ? error.message : undefined),
       );
     },
     [multiCamEngine, persistGroups],
@@ -1130,11 +1149,9 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
         <Video size={16} className="text-primary" />
         <div className="flex-1 flex flex-col gap-0.5">
           <span className="text-[11px] font-medium text-fg">
-            Multi-Camera Editing
-          </span>
+            {t("Multi-Camera Editing")}</span>
           <Text type="supporting" color="secondary" className="text-[9px] text-fg-3">
-            Choose recordings of the same event, create a group, then sync audio or cut between cameras at the playhead.
-          </Text>
+            {t("Choose recordings of the same event, create a group, then sync audio or cut between cameras at the playhead.")}</Text>
         </div>
       </div>
 
@@ -1142,8 +1159,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       {groups.length > 0 && (
         <div className="space-y-2">
           <span className="text-[10px] font-medium text-fg-2">
-            Camera Groups
-          </span>
+            {t("Camera Groups")}</span>
           {groups.map((group) => (
             <GroupSection
               key={group.id}
@@ -1178,11 +1194,9 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
 
       <div className="space-y-2 pt-2 border-t border-border">
         <span className="block text-[10px] font-medium text-fg-2">
-          Create New Group
-        </span>
+          {t("Create New Group")}</span>
         <Text type="supporting" color="secondary" className="block text-[9px] text-fg-3">
-          Choose 2 or more recordings of the same event. Use separate tracks for camera sources; source tracks are hidden and muted when the edit is created.
-        </Text>
+          {t("Choose 2 or more recordings of the same event. Use separate tracks for camera sources; source tracks are hidden and muted when the edit is created.")}</Text>
 
         {availableClips.length === 0 ? (
           <div className="text-center py-4">
@@ -1191,8 +1205,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
               className="mx-auto mb-2 text-fg-3 opacity-50"
             />
             <Text type="supporting" color="secondary" className="text-[10px] text-fg-3">
-              Add video clips to unlocked timeline tracks to use multi-camera editing
-            </Text>
+              {t("Add video clips to unlocked timeline tracks to use multi-camera editing")}</Text>
           </div>
         ) : (
           <>
@@ -1200,7 +1213,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
               {availableClips.map((clip) => (
                 <SelectableCard
                   key={clip.id}
-                  label={`${clip.name} ${clip.trackName}`}
+                  label={i18nT("{{value1}} {{value2}}", { value1: clip.name, value2: clip.trackName })}
                   isSelected={selectedClips.includes(clip.id)}
                   onChange={() => toggleClipSelection(clip.id)}
                   padding={2}
@@ -1235,7 +1248,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
             </div>
 
             <Button
-              label={`Create Group (${selectedClips.length} selected)`}
+              label={i18nT("Create Group ({{value1}} selected)", { value1: selectedClips.length })}
               variant="primary"
               icon={<Plus size={12} />}
               onClick={handleCreateGroup}
@@ -1251,14 +1264,13 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
       </div>
 
       <details className="space-y-2 rounded-lg border border-border bg-bg-2 p-2">
-        <summary className="cursor-pointer text-xs">Automatic edit settings</summary>
+        <summary className="cursor-pointer text-xs">{t("Automatic edit settings")}</summary>
         <label className="flex items-center gap-2 text-[10px] text-fg-2">
           <input type="checkbox" checked={syncBeforeAutoEdit} onChange={(event) => setSyncBeforeAutoEdit(event.target.checked)} />
-          Sync cameras before Auto Edit (turn off to use manual offsets)
-        </label>
-        <span className="text-[10px] font-medium text-fg-2">Automatic edit policy</span>
+          {t("Sync cameras before Auto Edit (turn off to use manual offsets)")}</label>
+        <span className="text-[10px] font-medium text-fg-2">{t("Automatic edit policy")}</span>
         <Selector
-          label="Preset"
+          label={t("Preset")}
           size="sm"
           width="100%"
           value={policyPreset}
@@ -1271,14 +1283,14 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
             }
           }}
           options={[
-            { label: "Custom", value: "custom" },
-            { label: "Conversation", value: "conversation" },
-            { label: "Energetic", value: "energetic" },
-            { label: "Panel", value: "panel" },
+            { label: t("Custom"), value: "custom" },
+            { label: t("Conversation"), value: "conversation" },
+            { label: t("Energetic"), value: "energetic" },
+            { label: t("Panel"), value: "panel" },
           ]}
         />
         <Selector
-          label="Overlapping speakers"
+          label={t("Overlapping speakers")}
           size="sm"
           width="100%"
           value={overlapStrategy}
@@ -1287,16 +1299,16 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
             setOverlapStrategy(value);
           }}
           options={[
-            { label: "Hold current camera", value: "hold" },
-            { label: "Choose energy winner", value: "winner" },
-            { label: "Participant priority", value: "priority" },
-            { label: "Use wide shot", value: "wide" },
-            { label: "Split active speakers", value: "composite" },
-            { label: "Progressive PiP", value: "progressive" },
+            { label: t("Hold current camera"), value: "hold" },
+            { label: t("Choose energy winner"), value: "winner" },
+            { label: t("Participant priority"), value: "priority" },
+            { label: t("Use wide shot"), value: "wide" },
+            { label: t("Split active speakers"), value: "composite" },
+            { label: t("Progressive PiP"), value: "progressive" },
           ]}
         />
         <Selector
-          label="Sustained overlap"
+          label={t("Sustained overlap")}
           size="sm"
           width="100%"
           value={overlapEscalation}
@@ -1305,16 +1317,16 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
             setOverlapEscalation(value);
           }}
           options={[
-            { label: "Wide shot", value: "wide" },
-            { label: "Energy winner", value: "winner" },
-            { label: "Participant priority", value: "priority" },
-            { label: "Split layout", value: "composite" },
-            { label: "Progressive PiP", value: "progressive" },
+            { label: t("Wide shot"), value: "wide" },
+            { label: t("Energy winner"), value: "winner" },
+            { label: t("Participant priority"), value: "priority" },
+            { label: t("Split layout"), value: "composite" },
+            { label: t("Progressive PiP"), value: "progressive" },
           ]}
         />
         <div className="grid grid-cols-2 gap-2">
           <ToolcraftNumberInputControl
-            label="Minimum shot"
+            label={t("Minimum shot")}
             size="sm"
             value={minShotSeconds}
             min={0}
@@ -1324,7 +1336,7 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
             onChange={(value) => setMinShotSeconds(value ?? 0)}
           />
           <ToolcraftNumberInputControl
-            label="Maximum shot"
+            label={t("Maximum shot")}
             size="sm"
             value={maxShotSeconds}
             min={0}
@@ -1335,28 +1347,24 @@ export const MultiCameraPanel: React.FC<MultiCameraPanelProps> = () => {
           />
         </div>
         <Text type="supporting" color="secondary" className="block text-[9px] text-fg-3">
-          Maximum shot length triggers a listener reaction or wide reset.
-        </Text>
+          {t("Maximum shot length triggers a listener reaction or wide reset.")}</Text>
         <label className="flex items-center gap-2 text-[9px] text-fg-2">
           <input
             type="checkbox"
             checked={includeTranscripts}
             onChange={(event) => setIncludeTranscripts(event.target.checked)}
           />
-          Add per-channel local Whisper transcripts to the .orma artifact
-        </label>
+          {t("Add per-channel local Whisper transcripts to the .orma artifact")}</label>
         <label className="flex items-center gap-2 text-[9px] text-fg-2">
           <input
             type="checkbox"
             checked={includeVisualReactions}
             onChange={(event) => setIncludeVisualReactions(event.target.checked)}
           />
-          Add local MediaPipe face/reaction cues (slower)
-        </label>
+          {t("Add local MediaPipe face/reaction cues (slower)")}</label>
       </details>
       <Text type="supporting" color="secondary" className="text-[9px] text-fg-3 text-center">
-        Automatic edits create an editable timeline track and undo in one step
-      </Text>
+        {t("Automatic edits create an editable timeline track and undo in one step")}</Text>
     </fieldset>
   );
 };

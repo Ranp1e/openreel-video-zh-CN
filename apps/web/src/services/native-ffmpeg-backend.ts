@@ -3,6 +3,7 @@ import type {
   VideoExportSettings,
   Project,
 } from "@openreel/core";
+import { t as i18nT } from "../i18n";
 
 type ExportPortMessage =
   | { type: "progress"; frame: number }
@@ -135,7 +136,7 @@ export class NativeFFmpegBackend implements EncoderBackend {
   ): Promise<void> {
     const bridge = window.openreel;
     if (!bridge) {
-      throw new Error("NativeFFmpegBackend requires the desktop bridge");
+      throw new Error(i18nT("NativeFFmpegBackend requires the desktop bridge"));
     }
 
     this.width = settings.width;
@@ -160,7 +161,7 @@ export class NativeFFmpegBackend implements EncoderBackend {
 
     const outputPath = this.resolveOutputPath();
     if (!outputPath) {
-      throw new Error("No output path resolved for native export");
+      throw new Error(i18nT("No output path resolved for native export"));
     }
 
     this.done = new Promise<void>((resolve, reject) => {
@@ -237,7 +238,7 @@ export class NativeFFmpegBackend implements EncoderBackend {
     await this.ensureAudioHeader(buffer);
     const bridge = window.openreel;
     if (!bridge || !this.jobId) {
-      throw new Error("NativeFFmpegBackend not started");
+      throw new Error(i18nT("NativeFFmpegBackend not started"));
     }
 
     const pcm = encodeAudioBufferToPcm16(buffer, this.audioChannelCount);
@@ -248,11 +249,11 @@ export class NativeFFmpegBackend implements EncoderBackend {
 
   async closeAudio(): Promise<void> {
     if (!this.jobId) {
-      throw new Error("NativeFFmpegBackend not started");
+      throw new Error(i18nT("NativeFFmpegBackend not started"));
     }
     const bridge = window.openreel;
     if (!bridge) {
-      throw new Error("NativeFFmpegBackend requires the desktop bridge");
+      throw new Error(i18nT("NativeFFmpegBackend requires the desktop bridge"));
     }
 
     await this.ensureAudioHeader();
@@ -278,7 +279,7 @@ export class NativeFFmpegBackend implements EncoderBackend {
   ): Promise<void> {
     const port = this.port;
     if (!port) {
-      throw new Error("NativeFFmpegBackend not started");
+      throw new Error(i18nT("NativeFFmpegBackend not started"));
     }
 
     const waitStart = performance.now();
@@ -304,7 +305,7 @@ export class NativeFFmpegBackend implements EncoderBackend {
 
   async finalize(): Promise<void> {
     if (!this.port) {
-      throw new Error("NativeFFmpegBackend not started");
+      throw new Error(i18nT("NativeFFmpegBackend not started"));
     }
     this.port.postMessage({ type: "finish" });
     try {
@@ -332,7 +333,7 @@ export class NativeFFmpegBackend implements EncoderBackend {
   private async waitForFrameCredit(): Promise<void> {
     while (this.credits <= 0) {
       if (this.failed) {
-        throw new Error("Native export failed");
+        throw new Error(i18nT("Native export failed"));
       }
       await new Promise((resolve) => setTimeout(resolve, 1));
     }
@@ -345,7 +346,7 @@ export class NativeFFmpegBackend implements EncoderBackend {
         willReadFrequently: true,
       });
       if (!ctx) {
-        throw new Error("Failed to acquire 2D context for frame readback");
+        throw new Error(i18nT("Failed to acquire 2D context for frame readback"));
       }
       this.readbackCtx = ctx;
     }
@@ -376,7 +377,7 @@ export class NativeFFmpegBackend implements EncoderBackend {
 
     const bridge = window.openreel;
     if (!bridge || !this.jobId) {
-      throw new Error("NativeFFmpegBackend not started");
+      throw new Error(i18nT("NativeFFmpegBackend not started"));
     }
 
     await bridge.export.writeAudioChunk(
@@ -390,7 +391,7 @@ export class NativeFFmpegBackend implements EncoderBackend {
   private async writeSilentAudio(): Promise<void> {
     const bridge = window.openreel;
     if (!bridge || !this.jobId) {
-      throw new Error("NativeFFmpegBackend not started");
+      throw new Error(i18nT("NativeFFmpegBackend not started"));
     }
 
     const totalFrames = Math.max(

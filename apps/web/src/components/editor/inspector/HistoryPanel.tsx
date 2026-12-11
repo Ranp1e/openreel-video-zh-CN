@@ -21,6 +21,8 @@ import { ToolcraftText as Text } from "@openreel/ui";
 import { ToolcraftTextInputControl } from "@openreel/ui";
 import { useProjectStore } from "../../../stores/project-store";
 import type { HistorySnapshot } from "@openreel/core";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 interface DisplayEntry {
   id: string;
@@ -33,6 +35,7 @@ interface DisplayEntry {
 }
 
 export const HistoryPanel: React.FC = () => {
+  const { t } = useTranslation();
   const { actionHistory, undo, redo, canUndo, canRedo, clipUndoStack, clipRedoStack } = useProjectStore();
   const [combinedHistory, setCombinedHistory] = useState<DisplayEntry[]>([]);
   const [snapshots, setSnapshots] = useState<HistorySnapshot[]>([]);
@@ -135,12 +138,11 @@ export const HistoryPanel: React.FC = () => {
         <div className="flex items-center gap-2">
           <History size={14} className="text-primary" aria-hidden />
           <Text type="body" color="primary" weight="bold" className="text-sm">
-            History
-          </Text>
+            {t("History")}</Text>
         </div>
         <div className="flex items-center gap-1">
           <IconButton
-            label={`Undo (${undoCount})`}
+            label={i18nT("Undo ({{value1}})", { value1: undoCount })}
             icon={<Undo2 size={14} aria-hidden />}
             variant="ghost"
             size="sm"
@@ -148,7 +150,7 @@ export const HistoryPanel: React.FC = () => {
             isDisabled={!canUndo()}
           />
           <IconButton
-            label={`Redo (${redoCount})`}
+            label={i18nT("Redo ({{value1}})", { value1: redoCount })}
             icon={<Redo2 size={14} aria-hidden />}
             variant="ghost"
             size="sm"
@@ -160,7 +162,7 @@ export const HistoryPanel: React.FC = () => {
 
       <div className="border-b border-border">
         <ClickableCard
-          label={`${showSnapshots ? "Hide" : "Show"} snapshots`}
+          label={showSnapshots ? t("Hide snapshots") : t("Show snapshots")}
           onClick={() => setShowSnapshots(!showSnapshots)}
           padding={2}
           variant="transparent"
@@ -174,7 +176,7 @@ export const HistoryPanel: React.FC = () => {
             )}
             <Bookmark size={12} className="text-yellow-500" aria-hidden />
             <Text type="supporting" color="secondary" className="text-xs">
-              Snapshots ({snapshots.length})
+              {t("Snapshots (")}{snapshots.length})
             </Text>
           </div>
         </ClickableCard>
@@ -183,8 +185,7 @@ export const HistoryPanel: React.FC = () => {
           <div className="px-2 pb-2">
             {snapshots.length === 0 && !isCreatingSnapshot && (
               <Text type="supporting" color="secondary" className="block text-[10px] py-2 text-center">
-                No snapshots saved
-              </Text>
+                {t("No snapshots saved")}</Text>
             )}
 
             {snapshots.map((snapshot) => (
@@ -206,7 +207,7 @@ export const HistoryPanel: React.FC = () => {
                   </div>
                 </div>
                 <IconButton
-                  label={`Delete snapshot ${snapshot.name}`}
+                  label={i18nT("Delete snapshot {{value1}}", { value1: snapshot.name })}
                   icon={<Trash2 size={10} aria-hidden />}
                   variant="ghost"
                   size="sm"
@@ -219,7 +220,7 @@ export const HistoryPanel: React.FC = () => {
             {isCreatingSnapshot ? (
               <div className="flex items-center gap-2 p-2">
                 <ToolcraftTextInputControl
-                  label="Snapshot name"
+                  label={t("Snapshot name")}
                   isLabelHidden
                   size="sm"
                   width="100%"
@@ -229,11 +230,11 @@ export const HistoryPanel: React.FC = () => {
                     if (e.key === "Enter") handleCreateSnapshot();
                     if (e.key === "Escape") setIsCreatingSnapshot(false);
                   }}
-                  placeholder="Snapshot name..."
+                  placeholder={t("Snapshot name...")}
                   hasAutoFocus
                 />
                 <Button
-                  label="Save"
+                  label={t("Save")}
                   variant="primary"
                   size="sm"
                   onClick={handleCreateSnapshot}
@@ -241,7 +242,7 @@ export const HistoryPanel: React.FC = () => {
               </div>
             ) : (
               <Button
-                label="Create Snapshot"
+                label={t("Create Snapshot")}
                 icon={<BookmarkPlus size={12} aria-hidden />}
                 variant="secondary"
                 size="sm"
@@ -258,8 +259,7 @@ export const HistoryPanel: React.FC = () => {
           <div className="flex flex-col items-center justify-center h-full text-fg-3">
             <History size={24} className="mb-2 opacity-30" aria-hidden />
             <Text type="supporting" color="secondary" className="text-xs">
-              No actions yet
-            </Text>
+              {t("No actions yet")}</Text>
           </div>
         ) : (
           <div className="p-2 space-y-0.5">
@@ -300,7 +300,7 @@ export const HistoryPanel: React.FC = () => {
                           : "text-fg-2"
                       }`}
                     >
-                      {item.description}
+                      {i18nT(item.description)}
                     </Text>
                     <Text type="supporting" color="secondary" display="block" className="text-[10px]">
                       {formatTime(item.timestamp)}
@@ -308,13 +308,11 @@ export const HistoryPanel: React.FC = () => {
                   </div>
                   {item.groupId && (
                     <Text type="supporting" color="secondary" className="px-1 py-0.5 bg-bg-2 rounded text-[8px]">
-                      grouped
-                    </Text>
+                      {t("grouped")}</Text>
                   )}
                   {item.isClipEntry && (
                     <Text type="supporting" className="px-1 py-0.5 bg-amber-500/20 rounded text-[8px] text-amber-400">
-                      clip
-                    </Text>
+                      {t("clip")}</Text>
                   )}
                 </Card>
               );
@@ -326,11 +324,9 @@ export const HistoryPanel: React.FC = () => {
       <div className="p-2 border-t border-border bg-bg-2">
         <div className="flex items-center justify-between text-[10px] text-fg-3">
           <Text type="supporting" color="secondary" className="text-[10px]">
-            {undoCount} actions
-          </Text>
+            {undoCount} {t(" actions")}</Text>
           <Text type="supporting" color="secondary" className="text-[10px]">
-            {redoCount} redoable
-          </Text>
+            {redoCount} {t(" redoable")}</Text>
         </div>
       </div>
     </div>

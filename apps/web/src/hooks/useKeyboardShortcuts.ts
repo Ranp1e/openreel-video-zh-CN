@@ -22,6 +22,7 @@ import {
 } from "../utils/timeline-item-actions";
 import { stepEditingFrame, editingFrameStepSeconds } from "../components/editor/editing-frame-rate";
 import { resolvePlaybackLoop } from "../utils/playback-loop";
+import { t as i18nT } from "../i18n";
 
 export function useKeyboardShortcuts() {
   const [showShortcutsOverlay, setShowShortcutsOverlay] = useState(false);
@@ -225,9 +226,9 @@ export function useKeyboardShortcuts() {
         // Invoke the picker in the initiating key event to retain user activation.
         const project = useProjectStore.getState().getFullProject();
         void projectManager.saveProject(project).then((saved) => {
-          if (saved) toast.success("Project saved", project.name);
+          if (saved) toast.success(i18nT("Project saved"), project.name);
         }).catch((error: unknown) => {
-          toast.error("Could not save project", error instanceof Error ? error.message : "Please try again.");
+          toast.error(i18nT("Could not save project"), error instanceof Error ? error.message : "Please try again.");
         }).finally(() => { saveInFlight = false; });
       }],
       ["file.export", () => useUIStore.getState().openModal("export")],

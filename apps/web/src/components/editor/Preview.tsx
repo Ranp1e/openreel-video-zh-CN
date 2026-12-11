@@ -115,6 +115,8 @@ import type {
   MotionPathConfig,
   SegmentationResult,
 } from "@openreel/core";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 interface GPULayer {
   bitmap: ImageBitmap;
@@ -835,6 +837,7 @@ interface ClipWithPlaceholder {
 }
 
 export const Preview: React.FC = () => {
+  const { t: tr } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoAreaRef = useRef<HTMLDivElement>(null);
@@ -7634,7 +7637,7 @@ export const Preview: React.FC = () => {
       ref={containerRef}
       data-tour="preview"
       tabIndex={0}
-      aria-label="Preview canvas"
+      aria-label={tr("Preview canvas")}
       onKeyDown={handlePreviewKeyDown}
       onPointerDownCapture={(event) => {
         const target = event.target as HTMLElement;
@@ -7647,9 +7650,9 @@ export const Preview: React.FC = () => {
       {/* ── Panel bar header (mockup: 'Player') ───────────────── */}
       {!isMaximized && !isFullscreen && (
         <div className="flex items-center px-3.5 py-2 border-b border-border bg-bg-1 gap-2.5 min-h-[38px] shrink-0">
-          <Text type="label" color="primary" weight="semibold" className="text-[13px] tracking-tight text-fg m-0">Player</Text>
+          <Text type="label" color="primary" weight="semibold" className="text-[13px] tracking-tight text-fg m-0">{tr("Player")}</Text>
           <div className="ml-auto flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent" title="Live preview" />
+            <span className="w-1.5 h-1.5 rounded-full bg-accent" title={tr("Live preview")} />
           </div>
         </div>
       )}
@@ -7717,7 +7720,7 @@ export const Preview: React.FC = () => {
 
           {showCompositionGrid && !cropMode ? (
             <div
-              aria-label="Composition grid"
+              aria-label={tr("Composition grid")}
               className="pointer-events-none absolute inset-0 z-20"
             >
               {[1, 2].map((line) => (
@@ -7737,14 +7740,13 @@ export const Preview: React.FC = () => {
 
           {showSafeMargins && !cropMode ? (
             <div
-              aria-label="Title and action safe margins"
+              aria-label={tr("Title and action safe margins")}
               className="pointer-events-none absolute inset-0 z-20"
             >
               <span className="absolute inset-[5%] border border-dashed border-white/60 shadow-[0_0_1px_rgba(0,0,0,0.9)]" />
               <span className="absolute inset-[10%] border border-white/75 shadow-[0_0_1px_rgba(0,0,0,0.9)]" />
               <span className="absolute left-[10%] top-[10%] rounded-br bg-black/55 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white/80">
-                Title safe
-              </span>
+                {tr("Title safe")}</span>
             </div>
           ) : null}
 
@@ -7816,8 +7818,7 @@ export const Preview: React.FC = () => {
                       display="block"
                       className="text-sm leading-5 text-white"
                     >
-                      Exporting Video
-                    </Text>
+                      {tr("Exporting Video")}</Text>
                     <Text
                       type="supporting"
                       display="block"
@@ -7832,8 +7833,7 @@ export const Preview: React.FC = () => {
                 <div className="mb-4 min-w-0">
                   <div className="mb-2 flex items-center justify-between gap-3">
                     <span className="text-[11px] font-medium text-white/80">
-                      Export Progress
-                    </span>
+                      {tr("Export Progress")}</span>
                     <span className="shrink-0 font-mono text-[11px] font-semibold text-white">
                       {Math.round(exportState.progress)}%
                     </span>
@@ -7853,8 +7853,7 @@ export const Preview: React.FC = () => {
                   display="block"
                   className="text-center text-[11px] leading-4 text-white/70"
                 >
-                  You can keep editing once the export finishes.
-                </Text>
+                  {tr("You can keep editing once the export finishes.")}</Text>
               </div>
             </div>
           )}
@@ -7877,14 +7876,14 @@ export const Preview: React.FC = () => {
               <div
                 className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-primary/80 rounded-full flex items-center justify-center cursor-move pointer-events-auto hover:bg-primary transition-colors"
                 onMouseDown={handleClipMouseDown}
-                title="Drag to move"
+                title={tr("Drag to move")}
               >
                 <Move size={14} className="text-white" />
               </div>
 
               {/* Aspect ratio lock toggle */}
               <Button
-                label={lockAspectRatio ? "Unlock aspect ratio" : "Lock aspect ratio"}
+                label={lockAspectRatio ? tr("Unlock aspect ratio") : tr("Lock aspect ratio")}
                 variant="ghost"
                 className={`absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 text-[10px] rounded pointer-events-auto transition-colors ${
                   lockAspectRatio
@@ -7893,7 +7892,7 @@ export const Preview: React.FC = () => {
                 }`}
                 onClick={() => setLockAspectRatio(!lockAspectRatio)}
               >
-                {lockAspectRatio ? "🔒 Locked" : "🔓 Free"}
+                {lockAspectRatio ? `🔒 ${tr("Locked")}` : `🔓 ${tr("Free transform")}`}
               </Button>
 
               {/* Corner resize handles */}
@@ -7952,14 +7951,14 @@ export const Preview: React.FC = () => {
               <div
                 className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-cyan-500/80 rounded-full flex items-center justify-center cursor-move pointer-events-auto hover:bg-cyan-500 transition-colors"
                 onMouseDown={handleTextClipMouseDown}
-                title="Drag to move text"
+                title={tr("Drag to move text")}
               >
                 <Move size={14} className="text-white" />
               </div>
 
               {/* Aspect ratio lock toggle */}
               <Button
-                label={lockAspectRatio ? "Unlock aspect ratio" : "Lock aspect ratio"}
+                label={lockAspectRatio ? tr("Unlock aspect ratio") : tr("Lock aspect ratio")}
                 variant="ghost"
                 className={`absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 text-[10px] rounded pointer-events-auto transition-colors ${
                   lockAspectRatio
@@ -7968,7 +7967,7 @@ export const Preview: React.FC = () => {
                 }`}
                 onClick={() => setLockAspectRatio(!lockAspectRatio)}
               >
-                {lockAspectRatio ? "🔒 Locked" : "🔓 Free"}
+                {lockAspectRatio ? `🔒 ${tr("Locked")}` : `🔓 ${tr("Free transform")}`}
               </Button>
 
               {/* Corner resize handles */}
@@ -8028,14 +8027,14 @@ export const Preview: React.FC = () => {
               <div
                 className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-green-500/80 rounded-full flex items-center justify-center cursor-move pointer-events-auto hover:bg-green-500 transition-colors"
                 onMouseDown={handleShapeClipMouseDown}
-                title="Drag to move shape"
+                title={tr("Drag to move shape")}
               >
                 <Move size={14} className="text-white" />
               </div>
 
               {/* Aspect ratio lock toggle */}
               <Button
-                label={lockAspectRatio ? "Unlock aspect ratio" : "Lock aspect ratio"}
+                label={lockAspectRatio ? tr("Unlock aspect ratio") : tr("Lock aspect ratio")}
                 variant="ghost"
                 className={`absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 text-[10px] rounded pointer-events-auto transition-colors ${
                   lockAspectRatio
@@ -8044,7 +8043,7 @@ export const Preview: React.FC = () => {
                 }`}
                 onClick={() => setLockAspectRatio(!lockAspectRatio)}
               >
-                {lockAspectRatio ? "🔒 Locked" : "🔓 Free"}
+                {lockAspectRatio ? `🔒 ${tr("Locked")}` : `🔓 ${tr("Free transform")}`}
               </Button>
 
               {/* Corner resize handles */}
@@ -8099,8 +8098,7 @@ export const Preview: React.FC = () => {
               {/* Selection border - yellow/orange for subtitles */}
               <div className="absolute inset-0 border-2 border-yellow-500 rounded-lg pointer-events-none animate-pulse" />
               <div className="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-yellow-500 rounded text-[10px] font-medium text-black whitespace-nowrap">
-                Subtitle Selected - Edit in Inspector
-              </div>
+                {tr("Subtitle Selected - Edit in Inspector")}</div>
             </div>
           )}
 
@@ -8128,8 +8126,7 @@ export const Preview: React.FC = () => {
                     aria-hidden="true"
                     className="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-black/70 rounded text-[10px] text-white whitespace-nowrap"
                   >
-                    Click to select
-                  </div>
+                    {tr("Click to select")}</div>
                 </div>
               );
             })}
@@ -8169,7 +8166,7 @@ export const Preview: React.FC = () => {
 
         <div className="flex items-center gap-4 mx-auto">
           <IconButton
-            label="Skip back 5s"
+            label={tr("Skip back 5s")}
             icon={<SkipBack size={18} />}
             variant="ghost"
             size="sm"
@@ -8177,7 +8174,7 @@ export const Preview: React.FC = () => {
             className="w-8 h-8 grid place-items-center rounded-md text-fg-2 hover:bg-hover hover:text-fg transition-colors"
           />
           <IconButton
-            label={playbackLockedReason ?? (isPlaying ? "Pause" : "Play")}
+            label={playbackLockedReason ? tr(playbackLockedReason) : (isPlaying ? tr("Pause") : tr("Play"))}
             icon={
               isPlaying ? (
                 <Pause size={18} fill="currentColor" />
@@ -8200,7 +8197,7 @@ export const Preview: React.FC = () => {
             }`}
           />
           <IconButton
-            label="Skip forward 5s"
+            label={tr("Skip forward 5s")}
             icon={<SkipForward size={18} />}
             variant="ghost"
             size="sm"
@@ -8211,8 +8208,8 @@ export const Preview: React.FC = () => {
 
         <div className="flex gap-1.5 items-center">
           <IconButton
-            label={loopEnabled ? "Disable preview loop" : "Enable preview loop"}
-            title={`Loop ${formatTime(previewLoopRange?.start ?? 0)} to ${formatTime(previewLoopRange?.end ?? 0)} • I: mark start • O: mark end • Shift+L: toggle`}
+            label={loopEnabled ? tr("Disable preview loop") : tr("Enable preview loop")}
+            title={i18nT("Loop {{value1}} to {{value2}} • I: mark start • O: mark end • Shift+L: toggle", { value1: formatTime(previewLoopRange?.start ?? 0), value2: formatTime(previewLoopRange?.end ?? 0) })}
             icon={<Repeat size={16} />}
             aria-pressed={loopEnabled}
             variant="ghost"
@@ -8222,7 +8219,7 @@ export const Preview: React.FC = () => {
             className={`w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${loopEnabled ? "bg-accent/15 text-accent" : "bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"}`}
           />
           <IconButton
-            label={isMuted ? "Unmute" : "Mute"}
+            label={isMuted ? tr("Unmute") : tr("Mute")}
             icon={isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
             variant="ghost"
             size="sm"
@@ -8237,7 +8234,7 @@ export const Preview: React.FC = () => {
           {/* Aspect ratio (project canvas size) */}
           <div className="relative">
             <Button
-              label="Aspect ratio"
+              label={tr("Aspect ratio")}
               variant="ghost"
               onClick={() => setShowAspectMenu(!showAspectMenu)}
               className="flex items-center gap-1.5 rounded-[7px] bg-bg-2 px-[11px] py-[7px] text-[12px] font-medium text-fg-2 hover:bg-bg-3 hover:text-fg transition-colors"
@@ -8261,7 +8258,7 @@ export const Preview: React.FC = () => {
                     return (
                       <Button
                         key={opt.label}
-                        label={`${opt.label} ${opt.width} by ${opt.height}`}
+                        label={i18nT("{{value1}} {{value2}} by {{value3}}", { value1: opt.label, value2: opt.width, value3: opt.height })}
                         variant="ghost"
                         onClick={() => {
                           void updateSettings({
@@ -8274,7 +8271,7 @@ export const Preview: React.FC = () => {
                           isActive ? "text-accent" : "text-fg-2"
                         }`}
                         >
-                        <span>{opt.label}</span>
+                        <span>{tr(opt.label)}</span>
                         <span className="text-fg-3 text-[10px]">
                           {opt.width}×{opt.height}
                         </span>
@@ -8289,13 +8286,13 @@ export const Preview: React.FC = () => {
           {/* Playback Quality (render resolution) */}
           <div className="relative">
             <Button
-              label="Playback quality"
+              label={tr("Playback quality")}
               variant="ghost"
               onClick={() => setShowQualityMenu(!showQualityMenu)}
               className="rounded-[7px] bg-bg-2 px-[11px] py-[7px] text-[12px] font-medium text-fg-2 hover:bg-bg-3 hover:text-fg transition-colors"
             >
-              {PREVIEW_QUALITY_OPTIONS.find((o) => o.value === playbackQuality)
-                ?.label ?? "Auto"}
+              {tr(PREVIEW_QUALITY_OPTIONS.find((o) => o.value === playbackQuality)
+                ?.label ?? "Auto")}
             </Button>
             {showQualityMenu && (
               <>
@@ -8307,7 +8304,7 @@ export const Preview: React.FC = () => {
                   {PREVIEW_QUALITY_OPTIONS.map((opt) => (
                     <Button
                       key={opt.value}
-                      label={opt.label}
+                      label={tr(opt.label)}
                       variant="ghost"
                       onClick={() => {
                         setPlaybackQuality(opt.value);
@@ -8319,7 +8316,7 @@ export const Preview: React.FC = () => {
                           : "text-fg-2"
                       }`}
                     >
-                      {opt.label}
+                      {tr(opt.label)}
                     </Button>
                   ))}
                 </div>
@@ -8330,7 +8327,7 @@ export const Preview: React.FC = () => {
           {/* Zoom Control */}
           <div className="relative">
             <Button
-              label="Preview Zoom"
+              label={tr("Preview Zoom")}
               variant="ghost"
               onClick={() => setShowZoomMenu(!showZoomMenu)}
               className="flex items-center gap-1.5 rounded-[7px] bg-bg-2 px-[11px] py-[7px] text-[12px] font-medium text-fg-2 hover:bg-bg-3 hover:text-fg transition-colors"
@@ -8350,7 +8347,7 @@ export const Preview: React.FC = () => {
                   {ZOOM_OPTIONS.map((opt) => (
                     <Button
                       key={opt.value}
-                      label={opt.label}
+                      label={tr(opt.label)}
                       variant="ghost"
                       onClick={() => {
                         setZoomLevel(opt.value);
@@ -8362,7 +8359,7 @@ export const Preview: React.FC = () => {
                           : "text-fg-2"
                       }`}
                     >
-                      {opt.label}
+                      {tr(opt.label)}
                     </Button>
                   ))}
                 </div>
@@ -8371,7 +8368,7 @@ export const Preview: React.FC = () => {
           </div>
 
           <IconButton
-            label="Canvas snapping"
+            label={tr("Canvas snapping")}
             icon={<Magnet size={16} />}
             variant="ghost"
             size="sm"
@@ -8387,7 +8384,7 @@ export const Preview: React.FC = () => {
             }`}
           />
           <IconButton
-            label="Composition grid"
+            label={tr("Composition grid")}
             icon={<Move size={16} />}
             variant="ghost"
             size="sm"
@@ -8400,7 +8397,7 @@ export const Preview: React.FC = () => {
             }`}
           />
           <IconButton
-            label="Title and action safe margins"
+            label={tr("Title and action safe margins")}
             icon={<Proportions size={16} />}
             variant="ghost"
             size="sm"
@@ -8414,7 +8411,7 @@ export const Preview: React.FC = () => {
           />
 
           <IconButton
-            label={isFullscreen ? "Exit Full Screen" : "Full Screen"}
+            label={isFullscreen ? tr("Exit Full Screen") : tr("Full Screen")}
             icon={<Monitor size={16} />}
             variant="ghost"
             size="sm"
@@ -8426,7 +8423,7 @@ export const Preview: React.FC = () => {
             }`}
           />
           <IconButton
-            label={isMaximized ? "Restore Size" : "Maximize Preview"}
+            label={isMaximized ? tr("Restore Size") : tr("Maximize Preview")}
             icon={isMaximized ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             variant="ghost"
             size="sm"

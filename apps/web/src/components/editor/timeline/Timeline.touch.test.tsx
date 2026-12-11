@@ -1,3 +1,4 @@
+/* global PointerEventInit, FrameRequestCallback */
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Clip, TextClip, Track } from "@openreel/core";

@@ -1,4 +1,5 @@
 import type { Project, Artboard, Layer, ImageLayer, TextLayer, ShapeLayer, Filter } from '../types/project';
+import { i18n } from '@openreel/i18n';
 
 export type ExportFormat = 'png' | 'jpg' | 'webp' | 'svg' | 'pdf';
 export type ExportQuality = 'low' | 'medium' | 'high' | 'max';
@@ -45,13 +46,13 @@ export async function exportProject(
 
   for (let i = 0; i < artboards.length; i++) {
     const artboard = artboards[i];
-    onProgress?.((i / artboards.length) * 100, `Exporting ${artboard.name}...`);
+    onProgress?.((i / artboards.length) * 100, i18n.t('Exporting {{name}}...', { name: artboard.name }));
 
     const blob = await exportArtboard(project, artboard, options);
     blobs.push(blob);
   }
 
-  onProgress?.(100, 'Export complete');
+  onProgress?.(100, i18n.t('Export complete'));
   return blobs;
 }
 

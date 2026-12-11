@@ -32,7 +32,9 @@ describe("McpPanel", () => {
     render(<McpPanel />);
 
     await waitFor(() => expect(screen.getByText("214 available")).toBeTruthy());
-    expect(screen.getByText("Video Editor")).toBeTruthy();
+    expect(screen.getByText("Running")).toBeTruthy();
+    const videoEditorTitle = screen.getByText("Video Editor");
+    expect(videoEditorTitle.className).toContain("block");
     expect(screen.getByText("Motion Creator")).toBeTruthy();
     expect(screen.getByText("Creation & 3D")).toBeTruthy();
     expect(screen.getByText("Project Operations")).toBeTruthy();

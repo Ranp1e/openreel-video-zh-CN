@@ -7,6 +7,8 @@ import { ToolcraftText as Text } from "@openreel/ui";
 import { useSettingsStore } from "../../../stores/settings-store";
 import { toast } from "../../../stores/notification-store";
 import type { OpenReelMcpStatus } from "../../../types/global";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 const isDesktop = (): boolean =>
   typeof window !== "undefined" && window.openreel?.platform === "desktop";
@@ -29,13 +31,14 @@ function clientConfigSnippet(shimPath: string): string {
 async function copy(value: string, label: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(value);
-    toast.success(`${label} copied`);
+    toast.success(i18nT("{{value1}} copied", { value1: label }));
   } catch {
-    toast.error("Copy failed", "Clipboard is unavailable.");
+    toast.error(i18nT("Copy failed"), i18nT("Clipboard is unavailable."));
   }
 }
 
 export const McpPanel: React.FC = () => {
+  const { t } = useTranslation();
   const mcpAutoAllow = useSettingsStore((s) => s.mcpAutoAllowTrustedLocal);
   const setMcpAutoAllow = useSettingsStore((s) => s.setMcpAutoAllowTrustedLocal);
 
@@ -71,9 +74,9 @@ export const McpPanel: React.FC = () => {
     if (!bridge) return;
     try {
       setStatus(await bridge.rotateToken());
-      toast.success("Token rotated", "Update your MCP clients with the new token.");
+      toast.success(i18nT("Token rotated"), i18nT("Update your MCP clients with the new token."));
     } catch (err) {
-      toast.error("Rotate failed", err instanceof Error ? err.message : "Unknown error");
+      toast.error(i18nT("Rotate failed"), err instanceof Error ? err.message : i18nT("Unknown error"));
     }
   }, []);
 
@@ -86,15 +89,15 @@ export const McpPanel: React.FC = () => {
       if (result.ok) {
         setToolCount(result.toolCount ?? 0);
         toast.success(
-          "Connection OK",
-          `Server responded with ${result.toolCount ?? 0} tools.`,
+          i18nT("Connection OK"),
+          i18nT("Server responded with {{value1}} tools.", { value1: result.toolCount ?? 0 }),
         );
       } else {
         setToolCount(null);
-        toast.error("Connection failed", result.message ?? "No response");
+        toast.error(i18nT("Connection failed"), result.message ?? i18nT("No response"));
       }
     } catch (err) {
-      toast.error("Connection failed", err instanceof Error ? err.message : "Unknown error");
+      toast.error(i18nT("Connection failed"), err instanceof Error ? err.message : i18nT("Unknown error"));
     } finally {
       setTesting(false);
     }
@@ -104,14 +107,10 @@ export const McpPanel: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <Plug size={28} className="mb-3 text-text-muted" />
-        <Text type="body" color="primary" className="text-sm font-medium">
-          Desktop only
-        </Text>
-        <Text type="supporting" color="secondary" className="mt-1 max-w-sm text-xs">
-          The MCP server runs inside the OpenReel desktop app, letting external AI
-          clients (Claude Desktop, Cursor, Cline) edit your project. Open OpenReel
-          on desktop to configure it.
-        </Text>
+        <Text type="body" color="primary" display="block" className="text-sm font-medium">
+          {t("Desktop only")}</Text>
+        <Text type="supporting" color="secondary" display="block" className="mt-1 max-w-sm text-xs">
+          {t("The MCP server runs inside the OpenReel desktop app, letting external AI clients (Claude Desktop, Cursor, Cline) edit your project. Open OpenReel on desktop to configure it.")}</Text>
       </div>
     );
   }
@@ -126,20 +125,15 @@ export const McpPanel: React.FC = () => {
     <div className="space-y-6">
       <div className="space-y-4">
         <div>
-          <Text type="body" color="primary" className="text-sm font-medium">
-            MCP Server
-          </Text>
-          <Text type="supporting" color="secondary" className="mt-0.5 text-xs">
-            A local Model Context Protocol server lets AI clients drive this
-            editor through the same tools as the built-in chat. It listens on
-            loopback only and requires the bearer token below.
-          </Text>
+          <Text type="body" color="primary" display="block" className="text-sm font-medium">
+            {t("MCP Server")}</Text>
+          <Text type="supporting" color="secondary" display="block" className="mt-0.5 text-xs">
+            {t("A local Model Context Protocol server lets AI clients drive this editor through the same tools as the built-in chat. It listens on loopback only and requires the bearer token below.")}</Text>
         </div>
 
         <div className="flex items-center gap-2">
           <Text type="supporting" color="secondary" className="w-20 shrink-0 text-xs">
-            Status
-          </Text>
+            {t("Status")}</Text>
           <Text
             type="supporting"
             className={`inline-flex items-center gap-1.5 text-xs font-medium ${
@@ -152,33 +146,31 @@ export const McpPanel: React.FC = () => {
                 status?.running ? "bg-status-success" : "bg-text-muted"
               }`}
             />
-            {status?.running ? "Running" : "Stopped"}
+            {status?.running ? t("Running") : t("Stopped")}
           </Text>
         </div>
 
         <div className="flex items-center gap-2">
           <Text type="supporting" color="secondary" className="w-20 shrink-0 text-xs">
-            Tools
-          </Text>
+            {t("Tools")}</Text>
           <Text type="supporting" color="secondary" className="text-xs">
             {toolCount === null
               ? status?.running
-                ? "Checking catalog…"
+                ? t("Checking catalog…")
                 : "—"
-              : `${toolCount} available`}
+              : t("{{count}} available", { count: toolCount })}
           </Text>
         </div>
 
         <div className="flex items-center gap-2">
           <Text type="supporting" color="secondary" className="w-20 shrink-0 text-xs">
-            URL
-          </Text>
+            {t("URL")}</Text>
           <code className="flex-1 font-mono text-xs bg-background rounded px-3 py-2 text-text-secondary truncate">
             {status?.url || "—"}
           </code>
           <IconButton
-            label="Copy URL"
-            onClick={() => status?.url && copy(status.url, "URL")}
+            label={t("Copy URL")}
+            onClick={() => status?.url && copy(status.url, t("URL"))}
             variant="ghost"
             size="sm"
             icon={<Copy size={14} aria-hidden />}
@@ -188,13 +180,12 @@ export const McpPanel: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <Text type="supporting" color="secondary" className="w-20 shrink-0 text-xs">
-            Token
-          </Text>
+            {t("Token")}</Text>
           <code className="flex-1 font-mono text-xs bg-background rounded px-3 py-2 text-text-secondary truncate">
             {tokenDisplay}
           </code>
           <IconButton
-            label={revealToken ? "Hide token" : "Show token"}
+            label={revealToken ? t("Hide token") : t("Show token")}
             onClick={() => setRevealToken((v) => !v)}
             variant="ghost"
             size="sm"
@@ -202,15 +193,15 @@ export const McpPanel: React.FC = () => {
             className="text-text-muted hover:bg-background-tertiary hover:text-text-primary"
           />
           <IconButton
-            label="Copy token"
-            onClick={() => status?.token && copy(status.token, "Token")}
+            label={t("Copy token")}
+            onClick={() => status?.token && copy(status.token, t("Token"))}
             variant="ghost"
             size="sm"
             icon={<Copy size={14} aria-hidden />}
             className="text-text-muted hover:bg-background-tertiary hover:text-text-primary"
           />
           <IconButton
-            label="Rotate token"
+            label={t("Rotate token")}
             onClick={handleRotate}
             variant="ghost"
             size="sm"
@@ -220,7 +211,7 @@ export const McpPanel: React.FC = () => {
         </div>
 
         <Button
-          label={testing ? "Testing..." : "Test connection"}
+          label={testing ? t("Testing...") : t("Test connection")}
           size="sm"
           variant="secondary"
           onClick={handleTest}
@@ -233,12 +224,10 @@ export const McpPanel: React.FC = () => {
 
       <div className="space-y-3">
         <div>
-          <Text type="body" color="primary" className="text-sm font-medium">
-            Available Workflows
-          </Text>
-          <Text type="supporting" color="secondary" className="mt-0.5 text-xs">
-            The live catalog includes focused tools for each desktop workspace.
-          </Text>
+          <Text type="body" color="primary" display="block" className="text-sm font-medium">
+            {t("Available Workflows")}</Text>
+          <Text type="supporting" color="secondary" display="block" className="mt-0.5 text-xs">
+            {t("The live catalog includes focused tools for each desktop workspace.")}</Text>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {[
@@ -248,11 +237,11 @@ export const McpPanel: React.FC = () => {
             ["Project Operations", "Inspect, import, save, undo, export and diagnostics"],
           ].map(([label, description]) => (
             <div key={label} className="rounded-md border border-border bg-background px-3 py-2.5">
-              <Text type="supporting" color="primary" className="text-xs font-medium">
-                {label}
+              <Text type="supporting" color="primary" display="block" className="text-xs font-medium">
+                {t(label)}
               </Text>
-              <Text type="supporting" color="secondary" className="mt-1 text-[11px] leading-4">
-                {description}
+              <Text type="supporting" color="secondary" display="block" className="mt-1 text-[11px] leading-4">
+                {t(description)}
               </Text>
             </div>
           ))}
@@ -263,22 +252,19 @@ export const McpPanel: React.FC = () => {
 
       <div className="space-y-4">
         <div>
-          <Text type="body" color="primary" className="text-sm font-medium">
-            Client Setup
-          </Text>
-          <Text type="supporting" color="secondary" className="mt-0.5 text-xs">
-            Add this to your MCP client config (Claude Desktop, Cursor, Cline).
-            The shim connects to the running app automatically.
-          </Text>
+          <Text type="body" color="primary" display="block" className="text-sm font-medium">
+            {t("Client Setup")}</Text>
+          <Text type="supporting" color="secondary" display="block" className="mt-0.5 text-xs">
+            {t("Add this to your MCP client config (Claude Desktop, Cursor, Cline). The shim connects to the running app automatically.")}</Text>
         </div>
         <div className="relative">
           <pre className="overflow-x-auto rounded bg-background px-3 py-2 font-mono text-[11px] text-text-secondary">
             {clientConfigSnippet(status?.shimPath ?? "")}
           </pre>
           <IconButton
-            label="Copy config"
+            label={t("Copy config")}
             onClick={() =>
-              copy(clientConfigSnippet(status?.shimPath ?? ""), "Config")
+              copy(clientConfigSnippet(status?.shimPath ?? ""), t("Config"))
             }
             variant="ghost"
             size="sm"
@@ -291,22 +277,17 @@ export const McpPanel: React.FC = () => {
       <div className="h-px bg-border" />
 
       <div className="space-y-4">
-        <Text type="body" color="primary" className="text-sm font-medium">
-          Trusted Local
-        </Text>
+        <Text type="body" color="primary" display="block" className="text-sm font-medium">
+          {t("Trusted Local")}</Text>
         <div className="flex items-center justify-between">
           <div>
-            <Text type="supporting" color="secondary" className="text-sm">
-              Auto-allow destructive actions
-            </Text>
-            <Text type="supporting" color="secondary" className="mt-0.5 max-w-md text-xs">
-              When off, destructive or expensive tool calls over MCP
-              are refused with a confirmation-required notice. Turn on only if you
-              trust every connected local client.
-            </Text>
+            <Text type="supporting" color="secondary" display="block" className="text-sm">
+              {t("Auto-allow destructive actions")}</Text>
+            <Text type="supporting" color="secondary" display="block" className="mt-0.5 max-w-md text-xs">
+              {t("When off, destructive or expensive tool calls over MCP are refused with a confirmation-required notice. Turn on only if you trust every connected local client.")}</Text>
           </div>
           <ToolcraftSwitchControl
-            ariaLabel="Auto-allow destructive actions"
+            ariaLabel={t("Auto-allow destructive actions")}
             checked={mcpAutoAllow}
             onCheckedChange={setMcpAutoAllow}
             showLabel={false}

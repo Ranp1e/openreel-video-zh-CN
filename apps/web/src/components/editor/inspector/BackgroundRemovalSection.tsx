@@ -22,6 +22,8 @@ import {
 import { toast } from "../../../stores/notification-store";
 import { useProcessingStore } from "../../../services/processing-manager";
 import { ColorSelector } from "../../../motion/components/primitives";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 interface BackgroundRemovalSectionProps {
   clipId: string;
@@ -53,6 +55,7 @@ const PRESET_COLORS = [
 export const BackgroundRemovalSection: React.FC<
   BackgroundRemovalSectionProps
 > = ({ clipId, onSettingsChange }) => {
+  const { t } = useTranslation();
   const [settings, setSettings] = useState<BackgroundRemovalSettings>(
     DEFAULT_BACKGROUND_SETTINGS,
   );
@@ -122,15 +125,15 @@ export const BackgroundRemovalSection: React.FC<
       updateSettings({ enabled: true });
       completeTask(taskId);
       toast.success(
-        "Background Removal Ready",
-        "Effect will be applied during playback",
+        i18nT("Background Removal Ready"),
+        i18nT("Effect will be applied during playback"),
       );
     } catch (error) {
       failTask(
         taskId,
         error instanceof Error ? error.message : "Unknown error",
       );
-      toast.error("Processing Failed", "Could not enable background removal");
+      toast.error(i18nT("Processing Failed"), i18nT("Could not enable background removal"));
     } finally {
       setIsProcessing(false);
     }
@@ -148,7 +151,7 @@ export const BackgroundRemovalSection: React.FC<
   const handleToggleEnabled = useCallback(() => {
     if (settings.enabled) {
       updateSettings({ enabled: false });
-      toast.info("Background Removal Disabled");
+      toast.info(i18nT("Background Removal Disabled"));
     } else {
       processBackgroundRemoval();
     }
@@ -158,7 +161,7 @@ export const BackgroundRemovalSection: React.FC<
     <div className="space-y-3">
       <div className="flex justify-end">
         <Button
-          label={settings.enabled ? "On" : "Off"}
+          label={settings.enabled ? "On" : t("Off")}
           icon={
             isInitializing || isProcessing ? (
               <Loader2 size={12} className="animate-spin" />
@@ -175,15 +178,14 @@ export const BackgroundRemovalSection: React.FC<
         <Card variant="muted" padding={3} className="space-y-3">
           <div>
             <Text type="supporting" color="secondary" className="mb-2 block text-[10px]">
-              Background Mode
-            </Text>
+              {t("Background Mode")}</Text>
             <div className="grid grid-cols-4 gap-1">
               {BACKGROUND_MODES.map((mode) => {
                 const ModeIcon = mode.icon;
                 return (
                   <ClickableCard
                     key={mode.value}
-                    label={`${mode.label} background mode`}
+                    label={i18nT("{{value1}} background mode", { value1: i18nT(mode.label) })}
                     onClick={() => updateSettings({ mode: mode.value })}
                     className={`flex flex-col items-center gap-1 rounded p-2 transition-colors ${
                       settings.mode === mode.value
@@ -193,7 +195,7 @@ export const BackgroundRemovalSection: React.FC<
                   >
                     <ModeIcon size={14} />
                     <Text type="supporting" color="primary" className="text-[9px]">
-                      {mode.label}
+                      {t(mode.label)}
                     </Text>
                   </ClickableCard>
                 );
@@ -203,7 +205,7 @@ export const BackgroundRemovalSection: React.FC<
 
           {settings.mode === "blur" && (
             <PropertySlider
-              label="Blur Amount"
+              label={t("Blur Amount")}
               min={0}
               max={50}
               step={1}
@@ -216,13 +218,12 @@ export const BackgroundRemovalSection: React.FC<
           {settings.mode === "color" && (
             <div>
               <Text type="supporting" color="secondary" className="mb-2 block text-[10px]">
-                Background Color
-              </Text>
+                {t("Background Color")}</Text>
               <div className="grid grid-cols-8 gap-1 mb-2">
                 {PRESET_COLORS.map((color) => (
                   <ClickableCard
                     key={color}
-                    label={`Use ${color} background color`}
+                    label={i18nT("Use {{value1}} background color", { value1: color })}
                     onClick={() => updateSettings({ backgroundColor: color })}
                     className={`w-6 h-6 rounded border-2 transition-all ${
                       settings.backgroundColor === color
@@ -236,7 +237,7 @@ export const BackgroundRemovalSection: React.FC<
               <ColorSelector
                 value={settings.backgroundColor}
                 onChange={(value) => updateSettings({ backgroundColor: value })}
-                label="Select replacement background color"
+                label={t("Select replacement background color")}
               />
             </div>
           )}
@@ -244,10 +245,9 @@ export const BackgroundRemovalSection: React.FC<
           {settings.mode === "image" && (
             <div>
               <Text type="supporting" color="secondary" className="mb-2 block text-[10px]">
-                Background Image
-              </Text>
+                {t("Background Image")}</Text>
               <Button
-                label="Choose Image"
+                label={t("Choose Image")}
                 icon={<ImageIcon size={14} />}
                 variant="secondary"
                 size="sm"
@@ -272,14 +272,13 @@ export const BackgroundRemovalSection: React.FC<
               />
               {settings.backgroundImageUrl && (
                 <Text type="supporting" color="secondary" className="mt-2 truncate text-[9px]">
-                  Image loaded
-                </Text>
+                  {t("Image loaded")}</Text>
               )}
             </div>
           )}
 
           <PropertySlider
-            label="Edge Smoothing"
+            label={t("Edge Smoothing")}
             min={0}
             max={10}
             step={1}
@@ -289,7 +288,7 @@ export const BackgroundRemovalSection: React.FC<
           />
 
           <PropertySlider
-            label="Detection Threshold"
+            label={t("Detection Threshold")}
             min={0}
             max={100}
             step={1}
@@ -301,9 +300,7 @@ export const BackgroundRemovalSection: React.FC<
           <div className="flex items-start gap-2 p-2 bg-primary/10 rounded border border-primary/20">
             <Info size={14} className="text-primary flex-shrink-0 mt-0.5" />
             <Text type="supporting" color="secondary" className="text-[9px]">
-              Background removal is processed in real-time. For best results,
-              export your video after previewing.
-            </Text>
+              {t("Background removal is processed in real-time. For best results, export your video after previewing.")}</Text>
           </div>
         </Card>
       )}

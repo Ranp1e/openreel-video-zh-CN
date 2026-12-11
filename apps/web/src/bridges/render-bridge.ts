@@ -15,6 +15,7 @@ import {
 import { useEngineStore } from "../stores/engine-store";
 import { useProjectStore } from "../stores/project-store";
 import { useTimelineStore } from "../stores/timeline-store";
+import { t as i18nT } from "../i18n";
 
 export interface ColorAdjustments {
   brightness?: number;
@@ -108,13 +109,13 @@ export class RenderBridge {
     const engineState = useEngineStore.getState();
 
     if (!engineState.initialized) {
-      throw new Error("EngineStore must be initialized before RenderBridge");
+      throw new Error(i18nT("EngineStore must be initialized before RenderBridge"));
     }
 
     this.videoEngine = engineState.videoEngine;
 
     if (!this.videoEngine) {
-      throw new Error("VideoEngine not available in EngineStore");
+      throw new Error(i18nT("VideoEngine not available in EngineStore"));
     }
 
     // Initialize VideoEffectsEngine for effect processing

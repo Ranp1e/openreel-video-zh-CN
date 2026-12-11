@@ -48,6 +48,20 @@ Object.defineProperty(globalThis, "sessionStorage", {
   value: window.sessionStorage,
 });
 
+Object.defineProperty(window.navigator, "language", {
+  configurable: true,
+  writable: true,
+  value: "en-US",
+});
+
+Object.defineProperty(window.navigator, "languages", {
+  configurable: true,
+  writable: true,
+  value: ["en-US"],
+});
+
+await import("../i18n");
+
 // Mock matchMedia for tests
 Object.defineProperty(window, "matchMedia", {
   writable: true,

@@ -7,6 +7,8 @@ import {
 import { AlertCircle, Mic, Square } from "@/icons/lucide-compat";
 import { useProjectStore } from "../../../stores/project-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 export function selectVoiceOverMimeType(
   supports: (mimeType: string) => boolean = MediaRecorder.isTypeSupported,
@@ -28,6 +30,7 @@ function formatElapsed(milliseconds: number): string {
 }
 
 export const VoiceOverPanel: React.FC = () => {
+  const { t } = useTranslation();
   const importMedia = useProjectStore((state) => state.importMedia);
   const addClipToNewTrack = useProjectStore((state) => state.addClipToNewTrack);
   const renameTrack = useProjectStore((state) => state.renameTrack);
@@ -132,7 +135,7 @@ export const VoiceOverPanel: React.FC = () => {
         if (event.data.size > 0) chunksRef.current.push(event.data);
       };
       recorder.onerror = () => {
-        setError("The microphone recording stopped unexpectedly.");
+        setError(i18nT("The microphone recording stopped unexpectedly."));
       };
       recorder.onstop = () => {
         const shouldSave = saveRecordingRef.current;
@@ -143,7 +146,7 @@ export const VoiceOverPanel: React.FC = () => {
         if (!shouldSave) return;
         void saveVoiceOver(blob, format.extension, timelineStart)
           .catch((reason) => {
-            setError(reason instanceof Error ? reason.message : "Could not save the voice over.");
+            setError(reason instanceof Error ? reason.message : i18nT("Could not save the voice over."));
           })
           .finally(() => setIsSaving(false));
       };
@@ -155,10 +158,10 @@ export const VoiceOverPanel: React.FC = () => {
       releaseStream();
       setError(
         reason instanceof DOMException && reason.name === "NotAllowedError"
-          ? "Allow microphone access to record a voice over."
+          ? i18nT("Allow microphone access to record a voice over.")
           : reason instanceof Error
             ? reason.message
-            : "Could not start microphone recording.",
+            : i18nT("Could not start microphone recording."),
       );
     }
   }, [playheadPosition, releaseStream, saveVoiceOver]);
@@ -173,11 +176,9 @@ export const VoiceOverPanel: React.FC = () => {
       <Card variant="muted" padding={3} className="flex items-center justify-between border border-border">
         <div>
           <Text type="supporting" weight="bold" className="block text-[11px] text-fg">
-            Record at playhead
-          </Text>
+            {t("Record at playhead")}</Text>
           <Text type="supporting" color="secondary" className="block text-[9px]">
-            Starts at {playheadPosition.toFixed(1)}s on a new Voice Over track.
-          </Text>
+            {t("Starts at ")}{playheadPosition.toFixed(1)}{t("s on a new Voice Over track.")}</Text>
         </div>
         <span className={`font-mono text-sm ${isRecording ? "text-red-400" : "text-fg-2"}`}>
           {formatElapsed(elapsed)}
@@ -186,12 +187,12 @@ export const VoiceOverPanel: React.FC = () => {
       {error && (
         <Card variant="muted" padding={2} className="flex items-start gap-2 border border-red-500/30 bg-red-500/10">
           <AlertCircle size={14} className="mt-0.5 shrink-0 text-red-400" aria-hidden />
-          <Text type="supporting" className="text-[10px] text-red-400">{error}</Text>
+          <Text type="supporting" className="text-[10px] text-red-400">{t(error)}</Text>
         </Card>
       )}
       {isRecording ? (
         <Button
-          label="Stop & Add to Timeline"
+          label={t("Stop & Add to Timeline")}
           icon={<Square size={13} aria-hidden />}
           variant="primary"
           size="md"
@@ -200,7 +201,7 @@ export const VoiceOverPanel: React.FC = () => {
         />
       ) : (
         <Button
-          label={isSaving ? "Adding Voice Over…" : "Record Voice Over"}
+          label={isSaving ? t("Adding Voice Over…") : t("Record Voice Over")}
           icon={<Mic size={14} aria-hidden />}
           variant="primary"
           size="md"
@@ -210,8 +211,7 @@ export const VoiceOverPanel: React.FC = () => {
         />
       )}
       <Text type="supporting" color="secondary" className="block text-center text-[9px]">
-        Recorded audio stays in this project and exports with the rest of the mix.
-      </Text>
+        {t("Recorded audio stays in this project and exports with the rest of the mix.")}</Text>
     </div>
   );
 };

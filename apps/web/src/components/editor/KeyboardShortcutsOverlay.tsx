@@ -18,6 +18,7 @@ import {
   type ShortcutCategory,
   type ShortcutDefinition,
 } from "../../services/keyboard-shortcuts";
+import { useTranslation } from "react-i18next";
 
 interface KeyboardShortcutsOverlayProps {
   isOpen: boolean;
@@ -27,6 +28,7 @@ interface KeyboardShortcutsOverlayProps {
 export const KeyboardShortcutsOverlay: React.FC<
   KeyboardShortcutsOverlayProps
 > = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<
     ShortcutCategory | "all"
@@ -67,10 +69,13 @@ export const KeyboardShortcutsOverlay: React.FC<
   const filteredShortcuts = shortcuts.filter((shortcut) => {
     const matchesCategory =
       activeCategory === "all" || shortcut.category === activeCategory;
+    const query = searchQuery.toLowerCase();
     const matchesSearch =
       searchQuery === "" ||
-      shortcut.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      shortcut.description.toLowerCase().includes(searchQuery.toLowerCase());
+      shortcut.name.toLowerCase().includes(query) ||
+      shortcut.description.toLowerCase().includes(query) ||
+      t(shortcut.name).toLowerCase().includes(query) ||
+      t(shortcut.description).toLowerCase().includes(query);
     return matchesCategory && matchesSearch;
   });
 
@@ -103,7 +108,7 @@ export const KeyboardShortcutsOverlay: React.FC<
       const conflict = keyboardShortcuts.findConflict(newKey, shortcutId);
 
       if (conflict) {
-        setShortcutError(`This shortcut is used by ${conflict.name}. Choose a different key.`);
+        setShortcutError(t("This shortcut is used by {{name}}. Choose a different key.", { name: t(conflict.name) }));
         return;
       }
 
@@ -112,14 +117,14 @@ export const KeyboardShortcutsOverlay: React.FC<
       setEditingId(null);
       setShortcutError(null);
     },
-    [],
+    [t],
   );
 
   const handleResetShortcut = (id: string) => {
     const shortcut = keyboardShortcuts.getShortcut(id);
     const conflict = shortcut && keyboardShortcuts.findConflict(shortcut.defaultKey, id);
     if (conflict) {
-      setShortcutError(`The default key is used by ${conflict.name}. Change that shortcut first or reset all shortcuts.`);
+      setShortcutError(t("The default key is used by {{name}}. Change that shortcut first or reset all shortcuts.", { name: t(conflict.name) }));
       return;
     }
     keyboardShortcuts.resetShortcut(id);
@@ -144,10 +149,10 @@ export const KeyboardShortcutsOverlay: React.FC<
 
   const categories = keyboardShortcuts.getCategories();
   const categoryOptions: Array<{ label: string; value: ShortcutCategory | "all" }> = [
-    { value: "all", label: "All" },
+    { value: "all", label: t("All") },
     ...categories.map((category) => ({
       value: category,
-      label: keyboardShortcuts.getCategoryName(category),
+      label: t(keyboardShortcuts.getCategoryName(category)),
     })),
   ];
   const presets = keyboardShortcuts.getPresets();
@@ -164,8 +169,8 @@ export const KeyboardShortcutsOverlay: React.FC<
       <Layout
         header={
           <DialogHeader
-            title="Keyboard Shortcuts"
-            subtitle="Find shortcuts, choose a preset, or customize your keys."
+            title={t("Keyboard Shortcuts")}
+            subtitle={t("Find shortcuts, choose a preset, or customize your keys.")}
             onOpenChange={(open) => !open && onClose()}
             startContent={<Keyboard size={20} className="text-primary" aria-hidden />}
           />
@@ -177,12 +182,12 @@ export const KeyboardShortcutsOverlay: React.FC<
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <ToolcraftTextInputControl
-              label="Search shortcuts"
+              label={t("Search shortcuts")}
               isLabelHidden
               type="text"
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Search shortcuts..."
+              placeholder={t("Search shortcuts...")}
               startIcon={<Search size={16} aria-hidden />}
               width="100%"
             />
@@ -190,7 +195,7 @@ export const KeyboardShortcutsOverlay: React.FC<
 
           <div className="relative">
             <Button
-              label={presets.find((p) => p.id === activePreset)?.name || "Preset"}
+              label={t(presets.find((p) => p.id === activePreset)?.name ?? "Preset")}
               onClick={() => setShowPresets(!showPresets)}
               variant="secondary"
               icon={<ChevronDown size={14} aria-hidden />}
@@ -204,16 +209,16 @@ export const KeyboardShortcutsOverlay: React.FC<
                 {presets.map((preset) => (
                   <ClickableCard
                     key={preset.id}
-                    label={`Apply ${preset.name} preset`}
+                    label={t("Apply {{name}} preset", { name: t(preset.name) })}
                     onClick={() => handleApplyPreset(preset.id)}
                     padding={2}
                     variant={activePreset === preset.id ? "green" : "transparent"}
                   >
                     <Text type="label" weight="bold" color={activePreset === preset.id ? "active" : "primary"} display="block">
-                      {preset.name}
+                      {t(preset.name)}
                     </Text>
                     <Text type="supporting" color="secondary" display="block" className="text-[10px]">
-                      {preset.description}
+                      {t(preset.description)}
                     </Text>
                   </ClickableCard>
                 ))}
@@ -222,7 +227,7 @@ export const KeyboardShortcutsOverlay: React.FC<
           </div>
 
           <Button
-            label="Reset All"
+            label={t("Reset All")}
             onClick={handleResetAll}
             variant="ghost"
             icon={<RotateCcw size={14} aria-hidden />}
@@ -231,7 +236,7 @@ export const KeyboardShortcutsOverlay: React.FC<
 
         <div className="overflow-x-auto">
           <ToolcraftSegmentedControl<ShortcutCategory | "all">
-            ariaLabel="Shortcut category"
+            ariaLabel={t("Shortcut category")}
             className="min-w-[640px]"
             value={activeCategory}
             onChange={setActiveCategory}
@@ -251,9 +256,9 @@ export const KeyboardShortcutsOverlay: React.FC<
                   display="block"
                   className="mb-3 text-xs uppercase"
                 >
-                  {keyboardShortcuts.getCategoryName(
+                  {t(keyboardShortcuts.getCategoryName(
                     category as ShortcutCategory,
-                  )}
+                  ))}
                 </Text>
                 <div className="space-y-1">
                   {categoryShortcuts.map((shortcut) => (
@@ -265,22 +270,22 @@ export const KeyboardShortcutsOverlay: React.FC<
                     >
                       <div className="flex-1">
                         <Text type="body" display="block">
-                          {shortcut.name}
+                          {t(shortcut.name)}
                         </Text>
                         <Text type="supporting" color="secondary" display="block" className="text-[10px]">
-                          {shortcut.description}
+                          {t(shortcut.description)}
                         </Text>
                       </div>
                       <div className="flex items-center gap-2">
                         {editingId === shortcut.id ? (
                           <ToolcraftTextInputControl
-                            label={`Set shortcut for ${shortcut.name}`}
+                            label={t("Set shortcut for {{name}}", { name: t(shortcut.name) })}
                             isLabelHidden
                             value=""
                             onKeyDown={(e) =>
                               handleShortcutCapture(e, shortcut.id)
                             }
-                            placeholder="Press keys..."
+                            placeholder={t("Press keys...")}
                             hasAutoFocus
                             width={128}
                             size="sm"
@@ -296,7 +301,7 @@ export const KeyboardShortcutsOverlay: React.FC<
                         )}
                         {shortcut.currentKey !== shortcut.defaultKey && (
                           <IconButton
-                            label="Reset to default"
+                            label={t("Reset to default")}
                             onClick={() => handleResetShortcut(shortcut.id)}
                             variant="ghost"
                             size="sm"
@@ -314,7 +319,7 @@ export const KeyboardShortcutsOverlay: React.FC<
 
           {filteredShortcuts.length === 0 && (
             <EmptyState
-              title="No shortcuts found"
+              title={t("No shortcuts found")}
               icon={<Keyboard size={32} className="text-text-muted opacity-30" aria-hidden />}
               isCompact
             />
@@ -326,10 +331,9 @@ export const KeyboardShortcutsOverlay: React.FC<
         footer={
           <LayoutFooter hasDivider>
           <Text type="supporting" color="secondary" display="block" justify="center" className="text-[10px]">
-            Click a shortcut key to customize • Press{" "}
+            {t("Click a shortcut key to customize • Press")}{" "}
             <Kbd keys="Esc" />{" "}
-            to close
-          </Text>
+            {t("to close")}</Text>
           </LayoutFooter>
         }
       />

@@ -2,6 +2,8 @@ import type { JSX } from "react";
 import { ToolcraftButton as Button } from "@openreel/ui";
 import { ToolcraftIconButton as IconButton } from "@openreel/ui";
 import { CircleAlert, X } from "@/icons/lucide-compat";
+import { t } from "../../../i18n";
+import { useTranslation } from "react-i18next";
 
 export type ChatErrorAction = "general" | "api-keys" | "new-chat" | null;
 
@@ -49,10 +51,10 @@ export function formatChatError(rawError: string): ChatErrorPresentation {
     )
   ) {
     return {
-      title: "Authentication failed",
+      title: t("Authentication failed"),
       message:
         upstream ??
-        "The endpoint rejected the API key. Check the saved key and try again.",
+        t("The endpoint rejected the API key. Check the saved key and try again."),
       action: "api-keys",
       actionLabel: "Check API key",
       details,
@@ -61,10 +63,10 @@ export function formatChatError(rawError: string): ChatErrorPresentation {
 
   if (status === 429 || /rate limit|too many requests|quota/.test(searchable)) {
     return {
-      title: "Rate limit reached",
+      title: t("Rate limit reached"),
       message:
         upstream ??
-        "The endpoint is receiving too many requests. Wait a moment and try again.",
+        t("The endpoint is receiving too many requests. Wait a moment and try again."),
       action: null,
       details,
     };
@@ -76,9 +78,9 @@ export function formatChatError(rawError: string): ChatErrorPresentation {
     )
   ) {
     return {
-      title: "Couldn’t reach the endpoint",
+      title: t("Couldn’t reach the endpoint"),
       message:
-        "Check the host URL and confirm the endpoint is online. In a browser, the host must also allow CORS requests from OpenReel.",
+        t("Check the host URL and confirm the endpoint is online. In a browser, the host must also allow CORS requests from OpenReel."),
       action: "general",
       actionLabel: "Check endpoint",
       details: raw,
@@ -91,10 +93,10 @@ export function formatChatError(rawError: string): ChatErrorPresentation {
     )
   ) {
     return {
-      title: "Conversation is too long",
+      title: t("Conversation is too long"),
       message:
         upstream ??
-        "This model cannot fit the full conversation. Start a new chat and continue there.",
+        t("This model cannot fit the full conversation. Start a new chat and continue there."),
       action: "new-chat",
       actionLabel: "Start new chat",
       details,
@@ -103,10 +105,10 @@ export function formatChatError(rawError: string): ChatErrorPresentation {
 
   if (status === 404 || /model.+not found|unknown model|does not exist/.test(searchable)) {
     return {
-      title: "Model or route not found",
+      title: t("Model or route not found"),
       message:
         upstream ??
-        "Check that the base URL and model ID match what the endpoint exposes.",
+        t("Check that the base URL and model ID match what the endpoint exposes."),
       action: "general",
       actionLabel: "Check endpoint",
       details,
@@ -120,7 +122,7 @@ export function formatChatError(rawError: string): ChatErrorPresentation {
   ) {
     const keyIssue = /secure storage|unlock|api key/.test(searchable);
     return {
-      title: "AI setup needed",
+      title: t("AI setup needed"),
       message: upstream ?? raw,
       action: keyIssue ? "api-keys" : "general",
       actionLabel: keyIssue ? "Open API keys" : "Open AI settings",
@@ -129,7 +131,7 @@ export function formatChatError(rawError: string): ChatErrorPresentation {
   }
 
   return {
-    title: "AI request failed",
+    title: t("AI request failed"),
     message: upstream ?? raw,
     action: null,
     details,
@@ -147,6 +149,7 @@ export function ChatErrorCard({
   readonly onOpenSettings: (tab: "general" | "api-keys") => void;
   readonly onNewChat: () => void;
 }): JSX.Element {
+  const { t } = useTranslation();
   const presentation = formatChatError(error);
 
   return (
@@ -160,14 +163,14 @@ export function ChatErrorCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-[12px] font-semibold text-fg">
-            {presentation.title}
+            {t(presentation.title)}
           </div>
           <div className="mt-1 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-fg-2">
-            {presentation.message}
+            {t(presentation.message)}
           </div>
         </div>
         <IconButton
-          label="Dismiss error"
+          label={t("Dismiss error")}
           icon={<X size={13} aria-hidden />}
           size="sm"
           variant="ghost"
@@ -179,8 +182,7 @@ export function ChatErrorCard({
       {presentation.details && (
         <details className="group mt-2 rounded-lg bg-bg-2/70 px-2.5 py-2">
           <summary className="cursor-pointer select-none text-[10px] font-medium text-fg-muted hover:text-fg-2">
-            Technical details
-          </summary>
+            {t("Technical details")}</summary>
           <pre className="mt-2 max-h-28 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-fg-muted">
             {presentation.details}
           </pre>
@@ -189,7 +191,7 @@ export function ChatErrorCard({
 
       {presentation.action && (
         <Button
-          label={presentation.actionLabel ?? "Fix issue"}
+          label={t(presentation.actionLabel ?? "Fix issue")}
           variant="secondary"
           size="sm"
           onClick={() => {

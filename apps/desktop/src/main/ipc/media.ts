@@ -1,6 +1,6 @@
 import path from "node:path";
-import os from "node:os";
 import { randomUUID } from "node:crypto";
+import { ensureConfiguredTempDir } from "../../shared/paths-config";
 import {
   MediaJob,
   buildProxyArgs,
@@ -12,7 +12,8 @@ import {
 import { probeAudioStreams as probe, type AudioStreamInfo } from "../sidecar/probe-streams";
 
 function tmpPath(ext: string): string {
-  return path.join(os.tmpdir(), `openreel-${randomUUID()}.${ext}`);
+  const tempDir = ensureConfiguredTempDir();
+  return path.join(tempDir, `openreel-${randomUUID()}.${ext}`);
 }
 
 export async function generateProxy(args: {

@@ -7,6 +7,9 @@ import { useProjectStore } from "../../../stores/project-store";
 import type { GraphicAnimation, GraphicAnimationType } from "@openreel/core";
 import { SVG_ANIMATION_PRESETS } from "@openreel/core";
 import { ColorSelector } from "../../../motion/components/primitives";
+import { t } from "../../../i18n";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 const ColorField: React.FC<{
   label: string;
@@ -19,7 +22,7 @@ const ColorField: React.FC<{
     </Text>
     <div className="max-w-[170px]">
       <ColorSelector
-        label={`Select ${label.toLowerCase()}`}
+        label={i18nT("Select {{value1}}", { value1: label.toLowerCase() })}
         value={value}
         onChange={onChange}
       />
@@ -29,7 +32,7 @@ const ColorField: React.FC<{
 
 const ANIMATION_PRESETS = SVG_ANIMATION_PRESETS.map((preset) => ({
   value: preset.id,
-  label: preset.name,
+  label: t(preset.name),
   description: preset.description,
 }));
 
@@ -38,6 +41,7 @@ interface SVGSectionProps {
 }
 
 export const SVGSection: React.FC<SVGSectionProps> = ({ clipId }) => {
+  const { t } = useTranslation();
   const { getSVGClipById, updateSVGClip, project } = useProjectStore();
 
   const svgClip = useMemo(
@@ -149,8 +153,7 @@ export const SVGSection: React.FC<SVGSectionProps> = ({ clipId }) => {
   if (!svgClip) {
     return (
       <Text type="supporting" color="secondary" className="py-8 text-center text-xs">
-        No SVG clip selected
-      </Text>
+        {t("No SVG clip selected")}</Text>
     );
   }
 
@@ -159,13 +162,12 @@ export const SVGSection: React.FC<SVGSectionProps> = ({ clipId }) => {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <Text type="supporting" color="secondary" className="text-[10px]">
-            Mode
-          </Text>
+            {t("Mode")}</Text>
           <div className="flex gap-1">
             {(["none", "tint", "replace"] as const).map((mode) => (
               <ClickableCard
                 key={mode}
-                label={`Set SVG color mode to ${mode}`}
+                label={i18nT("Set SVG color mode to {{value1}}", { value1: mode })}
                 onClick={() => handleColorModeChange(mode)}
                 className={`px-2 py-1 text-[9px] rounded capitalize transition-colors ${
                   colorStyle.colorMode === mode
@@ -182,12 +184,12 @@ export const SVGSection: React.FC<SVGSectionProps> = ({ clipId }) => {
         {colorStyle.colorMode !== "none" && (
           <>
             <ColorField
-              label="Color"
+              label={t("Color")}
               value={colorStyle.tintColor || "#ffffff"}
               onChange={handleTintColorChange}
             />
             <PropertySlider
-              label="Opacity"
+              label={t("Opacity")}
               value={colorStyle.tintOpacity || 1}
               onChange={handleTintOpacityChange}
               min={0}
@@ -201,12 +203,12 @@ export const SVGSection: React.FC<SVGSectionProps> = ({ clipId }) => {
 
       <div className="space-y-3">
         <Selector
-          label="Entry Animation"
+          label={t("Entry Animation")}
           size="sm"
           width="100%"
           value={entryAnimation?.type || "none"}
           options={ANIMATION_PRESETS.map((preset) => ({
-            label: preset.label,
+            label: t(preset.label),
             value: preset.value,
           }))}
           onChange={(value) =>
@@ -216,7 +218,7 @@ export const SVGSection: React.FC<SVGSectionProps> = ({ clipId }) => {
 
         {entryAnimation && entryAnimation.type !== "none" && (
           <PropertySlider
-            label="Duration"
+            label={t("Duration")}
             value={entryAnimation.duration}
             onChange={handleEntryDurationChange}
             min={0.1}
@@ -229,12 +231,12 @@ export const SVGSection: React.FC<SVGSectionProps> = ({ clipId }) => {
 
       <div className="space-y-4">
         <Selector
-          label="Exit Animation"
+          label={t("Exit Animation")}
           size="sm"
           width="100%"
           value={exitAnimation?.type || "none"}
           options={ANIMATION_PRESETS.map((preset) => ({
-            label: preset.label,
+            label: t(preset.label),
             value: preset.value,
           }))}
           onChange={(value) =>
@@ -244,7 +246,7 @@ export const SVGSection: React.FC<SVGSectionProps> = ({ clipId }) => {
 
         {exitAnimation && exitAnimation.type !== "none" && (
           <PropertySlider
-            label="Duration"
+            label={t("Duration")}
             value={exitAnimation.duration}
             onChange={handleExitDurationChange}
             min={0.1}

@@ -28,6 +28,8 @@ import {
   isWhisperModelKey,
   type WhisperModelKey,
 } from "../../../workers/whisper-models";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 const CAPTION_STYLE_PRESETS = ["default", "modern", "bold", "cinematic", "minimal"] as const;
 const WHISPER_LANGUAGES = [
@@ -63,6 +65,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
   clipId,
   maxWordsPerLine = 5,
 }) => {
+  const { t } = useTranslation();
   const getClip = useProjectStore((state) => state.getClip);
   const getMediaItem = useProjectStore((state) => state.getMediaItem);
   const addSubtitle = useProjectStore((state) => state.addSubtitle);
@@ -112,7 +115,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
       audio?: Float32Array,
     ): Promise<{ text?: string; chunks?: WorkerChunk[] }> => {
       const worker = workerRef.current;
-      if (!worker) return Promise.reject(new Error("Caption worker is not ready."));
+      if (!worker) return Promise.reject(new Error(i18nT("Caption worker is not ready.")));
       const requestId = crypto.randomUUID();
       return new Promise((resolve, reject) => {
         const handleMessage = (event: MessageEvent<Record<string, unknown>>) => {
@@ -122,12 +125,16 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
             setWorkerState("loading");
             const rawProgress = Number(event.data.progress ?? 0);
             setProgress(rawProgress > 1 ? rawProgress / 100 : rawProgress);
-            const file = String(event.data.file ?? "caption model").split("/").pop();
-            setProgressMessage(`Downloading ${file || "caption model"}…`);
+            const file = String(event.data.file ?? "").split("/").pop();
+            setProgressMessage(
+              file
+                ? i18nT("Downloading {{file}}…", { file })
+                : i18nT("Downloading caption model…"),
+            );
           } else if (messageType === "transcription-progress") {
             setWorkerState("ready");
             setProgress(Number(event.data.progress ?? 0));
-            setProgressMessage("Transcribing selected clip locally…");
+            setProgressMessage(i18nT("Transcribing selected clip locally…"));
           } else if (messageType === "ready") {
             worker.removeEventListener("message", handleMessage);
             setWorkerState("ready");
@@ -140,7 +147,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
               }));
             }
             setProgress(1);
-            setProgressMessage("Offline caption model is ready");
+            setProgressMessage(i18nT("Offline caption model is ready"));
             resolve({});
           } else if (messageType === "result") {
             worker.removeEventListener("message", handleMessage);
@@ -160,7 +167,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
             });
           } else if (messageType === "error") {
             worker.removeEventListener("message", handleMessage);
-            reject(new Error(String(event.data.message ?? "Local transcription failed.")));
+            reject(new Error(event.data.message ? i18nT(String(event.data.message)) : i18nT("Local transcription failed.")));
           }
         };
         worker.addEventListener("message", handleMessage);
@@ -195,7 +202,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
       setSegments([]);
       setError(null);
       setProgress(readyModels.has(value) ? 1 : 0);
-      setProgressMessage(readyModels.has(value) ? "Offline caption model is ready" : "");
+      setProgressMessage(readyModels.has(value) ? i18nT("Offline caption model is ready") : "");
       setWorkerState(readyModels.has(value) ? "ready" : "idle");
     },
     [readyModels],
@@ -205,12 +212,12 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
     setError(null);
     setWorkerState("loading");
     setProgress(0);
-    setProgressMessage("Preparing offline caption model…");
+    setProgressMessage(i18nT("Preparing offline caption model…"));
     try {
       await runWorker("load");
     } catch (reason) {
       setWorkerState("idle");
-      setError(reason instanceof Error ? reason.message : "Model download failed.");
+      setError(reason instanceof Error ? reason.message : i18nT("Model download failed."));
     }
   }, [runWorker]);
 
@@ -220,7 +227,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
     setSegments([]);
     setIsTranscribing(true);
     setProgress(0);
-    setProgressMessage("Extracting selected clip audio…");
+    setProgressMessage(i18nT("Extracting selected clip audio…"));
 
     let audioContext: AudioContext | null = null;
     try {
@@ -228,17 +235,17 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
         mediaItem.blob ??
         (mediaItem.fileHandle ? await mediaItem.fileHandle.getFile() : null);
       if (!sourceBlob) {
-        throw new Error("Reconnect the source media before creating captions.");
+        throw new Error(i18nT("Reconnect the source media before creating captions."));
       }
       audioContext = new AudioContext();
       const audioBuffer = await loadAudioBuffer(audioContext, sourceBlob, {
         audioTrackIndex: clip.audioTrackIndex,
         onProgress: (next) => {
           setProgress(next.progress * 0.18);
-          setProgressMessage(next.message);
+          setProgressMessage(i18nT(next.message));
         },
       });
-      if (!audioBuffer) throw new Error("The selected clip audio could not be decoded.");
+      if (!audioBuffer) throw new Error(i18nT("The selected clip audio could not be decoded."));
 
       const sourceStart = Math.max(0, clip.inPoint ?? 0);
       const sourceEnd = Math.min(
@@ -251,8 +258,8 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
       setProgress(0.2);
       setProgressMessage(
         workerState === "ready"
-          ? `Transcribing with ${WHISPER_MODELS[selectedModel].shortLabel}…`
-          : `Downloading ${WHISPER_MODELS[selectedModel].shortLabel}, then transcribing…`,
+          ? i18nT("Transcribing with {{model}}…", { model: WHISPER_MODELS[selectedModel].shortLabel })
+          : i18nT("Downloading {{model}}, then transcribing…", { model: WHISPER_MODELS[selectedModel].shortLabel }),
       );
       const result = await runWorker("transcribe", samples);
       const sourceDuration = Math.max(0.1, sourceEnd - sourceStart);
@@ -288,12 +295,12 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
         });
       }
       if (nextSegments.length === 0) {
-        throw new Error("No speech was detected in the selected clip.");
+        throw new Error(i18nT("No speech was detected in the selected clip."));
       }
       setSegments(nextSegments);
-      setProgressMessage("Captions are ready to add");
+      setProgressMessage(i18nT("Captions are ready to add"));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Local transcription failed.");
+      setError(reason instanceof Error ? i18nT(reason.message) : i18nT("Local transcription failed."));
     } finally {
       await audioContext?.close().catch(() => undefined);
       setIsTranscribing(false);
@@ -331,28 +338,38 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
       }
     }
     setSegments([]);
-    setProgressMessage(`${addedCount} single-line caption clips added`);
+    setProgressMessage(
+      i18nT(
+        addedCount === 1
+          ? "{{count}} single-line caption clip added"
+          : "{{count}} single-line caption clips added",
+        { count: addedCount },
+      ),
+    );
   }, [addSubtitle, clip, maxWordsPerLine, segments, selectedModel, selectedStyle]);
 
   const modelStatus = useMemo(() => {
     const model = WHISPER_MODELS[selectedModel];
     if (workerState === "ready") {
       const backend = modelBackends[selectedModel];
-      return `Downloaded and cached${backend ? ` · ${backend === "webgpu" ? "GPU" : "CPU"}` : ""}`;
+      return backend
+        ? t("Downloaded and cached · {{backend}}", {
+            backend: backend === "webgpu" ? "GPU" : "CPU",
+          })
+        : t("Downloaded and cached");
     }
-    if (workerState === "loading") return progressMessage || "Downloading model…";
-    return `${model.downloadSize} · ${model.description}`;
-  }, [modelBackends, progressMessage, selectedModel, workerState]);
+    if (workerState === "loading") return progressMessage || t("Downloading model…");
+    return `${t(model.downloadSize)} · ${t(model.description)}`;
+  }, [modelBackends, progressMessage, selectedModel, t, workerState]);
 
   return (
     <div className="w-full min-w-0 space-y-3">
       <Card variant="muted" padding={3} className="space-y-2 border border-primary/30 bg-primary/5">
         <div className="flex items-center justify-between gap-2">
           <Text type="supporting" color="secondary" className="text-[10px]">
-            Model quality
-          </Text>
+            {t("Model quality")}</Text>
           <Selector
-            label="Local caption model"
+            label={t("Local caption model")}
             isLabelHidden
             size="sm"
             width={176}
@@ -364,7 +381,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
                 [WhisperModelKey, (typeof WHISPER_MODELS)[WhisperModelKey]]
               >
             ).map(([value, model]) => ({
-              label: model.label,
+              label: t(model.label),
               value,
             }))}
           />
@@ -394,7 +411,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
         )}
         {workerState === "idle" && (
           <Button
-            label={`Download ${WHISPER_MODELS[selectedModel].shortLabel}`}
+            label={i18nT("Download {{value1}}", { value1: WHISPER_MODELS[selectedModel].shortLabel })}
             icon={<Download size={13} aria-hidden />}
             variant="secondary"
             size="sm"
@@ -403,18 +420,17 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
           />
         )}
         <Text type="supporting" color="secondary" className="block text-[9px] leading-relaxed">
-          Stored in this browser after the first download. Media never leaves your device.
-        </Text>
+          {t("Stored in this browser after the first download. Media never leaves your device.")}</Text>
       </Card>
 
       <Card variant="muted" padding={3} className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <Languages size={14} className="text-fg-2" aria-hidden />
-            <Text type="supporting" color="secondary" className="text-[10px]">Language</Text>
+            <Text type="supporting" color="secondary" className="text-[10px]">{t("Language")}</Text>
           </div>
           <Selector
-            label="Caption language"
+            label={t("Caption language")}
             isLabelHidden
             size="sm"
             width={132}
@@ -422,15 +438,15 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
             onChange={setSelectedLanguage}
             isDisabled={isTranscribing}
             options={WHISPER_LANGUAGES.map((language) => ({
-              label: language.name,
+              label: t(language.name),
               value: language.code,
             }))}
           />
         </div>
         <div className="flex items-center justify-between gap-2">
-          <Text type="supporting" color="secondary" className="text-[10px]">Caption style</Text>
+          <Text type="supporting" color="secondary" className="text-[10px]">{t("Caption style")}</Text>
           <Selector
-            label="Caption style"
+            label={t("Caption style")}
             isLabelHidden
             size="sm"
             width={132}
@@ -438,7 +454,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
             onChange={setSelectedStyle}
             isDisabled={isTranscribing}
             options={CAPTION_STYLE_PRESETS.map((preset) => ({
-              label: preset[0].toUpperCase() + preset.slice(1),
+              label: t(preset[0].toUpperCase() + preset.slice(1)),
               value: preset,
             }))}
           />
@@ -472,7 +488,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
             ))}
           </div>
           <Button
-            label={`Add ${segments.length} as Editable Text`}
+            label={i18nT("Add {{value1}} as Editable Text", { value1: segments.length })}
             variant="primary"
             size="sm"
             onClick={handleAddToTimeline}
@@ -482,7 +498,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
       )}
 
       <Button
-        label={isTranscribing ? "Transcribing Locally…" : "Transcribe Selected Clip"}
+        label={isTranscribing ? t("Transcribing Locally…") : t("Transcribe Selected Clip")}
         icon={
           isTranscribing ? (
             <Loader2 size={14} className="animate-spin" aria-hidden />
@@ -498,8 +514,7 @@ export const AutoCaptionPanel: React.FC<AutoCaptionPanelProps> = ({
       />
       {!canTranscribe && (
         <Text type="supporting" color="secondary" className="block text-center text-[9px]">
-          Select a connected video or audio clip first.
-        </Text>
+          {t("Select a connected video or audio clip first.")}</Text>
       )}
     </div>
   );

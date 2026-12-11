@@ -2,8 +2,10 @@ import { useState, useRef } from 'react';
 import { Plus, Trash2, Copy, MoreHorizontal, ChevronUp, ChevronDown } from 'lucide-react';
 import { useProjectStore } from '../../../stores/project-store';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@openreel/ui';
+import { useTranslation } from "react-i18next";
 
 export function PagesBar() {
+  const { t } = useTranslation();
   const {
     project,
     selectedArtboardId,
@@ -24,14 +26,14 @@ export function PagesBar() {
   const handleAddPage = () => {
     const currentArtboard = artboards.find((a) => a.id === selectedArtboardId);
     const size = currentArtboard?.size ?? { width: 1080, height: 1080 };
-    const newId = addArtboard(`Page ${artboards.length + 1}`, size);
+    const newId = addArtboard(t('Page {{number}}', { number: artboards.length + 1 }), size);
     selectArtboard(newId);
   };
 
   const handleDuplicatePage = (artboardId: string) => {
     const artboard = artboards.find((a) => a.id === artboardId);
     if (!artboard) return;
-    const newId = addArtboard(`${artboard.name} copy`, artboard.size);
+    const newId = addArtboard(t('{{name}} copy', { name: artboard.name }), artboard.size);
     selectArtboard(newId);
   };
 
@@ -60,7 +62,7 @@ export function PagesBar() {
           className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
           {isExpanded ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-          <span>Pages</span>
+          <span>{t("Pages")}</span>
           <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded-full">
             {artboards.length}
           </span>
@@ -71,7 +73,7 @@ export function PagesBar() {
           className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded transition-colors"
         >
           <Plus size={14} />
-          <span>Add Page</span>
+          <span>{t("Add Page")}</span>
         </button>
       </div>
 
@@ -131,20 +133,17 @@ export function PagesBar() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-40">
                         <DropdownMenuItem onClick={() => handleStartRename(artboard.id)}>
-                          Rename
-                        </DropdownMenuItem>
+                          {t("Rename")}</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleDuplicatePage(artboard.id)}>
                           <Copy size={14} className="mr-2" />
-                          Duplicate
-                        </DropdownMenuItem>
+                          {t("Duplicate")}</DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => handleDeletePage(artboard.id)}
                           disabled={artboards.length <= 1}
                           className="text-destructive focus:text-destructive"
                         >
                           <Trash2 size={14} className="mr-2" />
-                          Delete
-                        </DropdownMenuItem>
+                          {t("Delete")}</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>

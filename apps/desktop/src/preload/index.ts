@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld("openreel", {
     ipcRenderer.on("openreel:menu:action", handler);
     return () => ipcRenderer.removeListener("openreel:menu:action", handler);
   },
+  setLanguage: (language: string) =>
+    ipcRenderer.send(CHANNELS.languageSet, { language }),
   fs: {
     showSaveDialog: (opts: unknown) => ipcRenderer.invoke(CHANNELS.fsShowSaveDialog, opts),
     showOpenDialog: (opts: unknown) => ipcRenderer.invoke(CHANNELS.fsShowOpenDialog, opts),
@@ -149,6 +151,22 @@ contextBridge.exposeInMainWorld("openreel", {
     getStatus: () => ipcRenderer.invoke(CHANNELS.mcpGetStatus, undefined),
     rotateToken: () => ipcRenderer.invoke(CHANNELS.mcpRotateToken, undefined),
     testConnection: () => ipcRenderer.invoke(CHANNELS.mcpTestConnection, undefined),
+  },
+  paths: {
+    get: () => ipcRenderer.invoke(CHANNELS.pathsGet, undefined),
+    update: (patch: {
+      projectDir?: string;
+      exportDir?: string;
+      mcpDir?: string;
+      tempDir?: string;
+    }) => ipcRenderer.invoke(CHANNELS.pathsUpdate, patch),
+    browse: (opts?: { defaultPath?: string; title?: string }) =>
+      ipcRenderer.invoke(CHANNELS.pathsBrowse, opts ?? {}),
+    open: (targetPath: string) => ipcRenderer.invoke(CHANNELS.pathsOpen, { path: targetPath }),
+    reset: () => ipcRenderer.invoke(CHANNELS.pathsReset, undefined),
+  },
+  app: {
+    relaunch: () => ipcRenderer.invoke(CHANNELS.appRelaunch, undefined),
   },
   lifecycle: {
     // The main process asks (on window close / quit) whether there are unsaved

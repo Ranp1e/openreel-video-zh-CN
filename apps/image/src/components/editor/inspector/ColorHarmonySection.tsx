@@ -4,6 +4,7 @@ import { Palette, Copy, Check } from 'lucide-react';
 import { ColorPalettes, QuickColorSwatches } from '../../ui/ColorPalettes';
 import { SavedColorsSection } from '../../ui/SavedColorsSection';
 import { useColorStore } from '../../../stores/color-store';
+import { useTranslation } from "react-i18next";
 
 interface Props {
   baseColor: string;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function ColorHarmonySection({ baseColor, onColorSelect }: Props) {
+  const { t } = useTranslation();
   const [copiedColor, setCopiedColor] = useState<string | null>(null);
   const [selectedHarmony, setSelectedHarmony] = useState<HarmonyType>('complementary');
   const { addRecentColor } = useColorStore();
@@ -41,8 +43,7 @@ export function ColorHarmonySection({ baseColor, onColorSelect }: Props) {
       <div className="flex items-center gap-2">
         <Palette size={14} className="text-muted-foreground" />
         <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Color Harmony
-        </h4>
+          {t("Color Harmony")}</h4>
       </div>
 
       <div className="flex flex-wrap gap-1">
@@ -56,7 +57,7 @@ export function ColorHarmonySection({ baseColor, onColorSelect }: Props) {
                 : 'bg-secondary text-secondary-foreground hover:bg-accent'
             }`}
           >
-            {harmony.name}
+            {t(harmony.name)}
           </button>
         ))}
       </div>
@@ -69,7 +70,7 @@ export function ColorHarmonySection({ baseColor, onColorSelect }: Props) {
                 onClick={() => handleColorSelect(color)}
                 className="w-full aspect-square rounded-lg border border-border hover:ring-2 hover:ring-primary/50 transition-all cursor-pointer"
                 style={{ backgroundColor: color }}
-                title={`Click to apply ${color}`}
+                title={t('Click to apply {{color}}', { color })}
               />
               <button
                 onClick={() => handleCopyColor(color)}
@@ -87,8 +88,7 @@ export function ColorHarmonySection({ baseColor, onColorSelect }: Props) {
         </div>
 
         <p className="text-[9px] text-muted-foreground text-center">
-          Click a color to apply, or copy its hex code
-        </p>
+          {t("Click a color to apply, or copy its hex code")}</p>
       </div>
 
       {onColorSelect && (

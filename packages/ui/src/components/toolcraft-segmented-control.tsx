@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { cn } from "../lib/utils"
+import { useTranslation } from "react-i18next";
 
 export interface ToolcraftSegmentedOption<T extends string = string> {
   icon?: React.ReactNode
@@ -25,9 +26,10 @@ export function ToolcraftSegmentedControl<T extends string = string>({
   options,
   value,
 }: ToolcraftSegmentedControlProps<T>): React.JSX.Element {
+  const { t } = useTranslation();
   return (
     <div
-      aria-label={ariaLabel}
+      aria-label={t(ariaLabel)}
       className={cn(
         "grid min-h-8 min-w-0 rounded-[7px] border border-border bg-bg-1 p-0.5",
         className,
@@ -40,7 +42,7 @@ export function ToolcraftSegmentedControl<T extends string = string>({
     >
       {options.map((option) => {
         const isSelected = option.value === value
-        const label = option.label ?? option.value
+        const label = option.label ? t(option.label) : option.value
 
         return (
           <button
@@ -64,7 +66,7 @@ export function ToolcraftSegmentedControl<T extends string = string>({
                 {option.icon}
               </span>
             ) : null}
-            {option.label ? <span className="truncate">{option.label}</span> : null}
+            {option.label ? <span className="truncate">{t(option.label)}</span> : null}
           </button>
         )
       })}

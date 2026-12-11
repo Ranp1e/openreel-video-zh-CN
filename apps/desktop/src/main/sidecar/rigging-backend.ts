@@ -1,9 +1,9 @@
 import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { ensureConfiguredTempDirAsync } from "../../shared/paths-config";
 import type {
   RigHumanoidModelArgs,
   RigHumanoidModelResult,
@@ -66,7 +66,8 @@ async function availableBlender(): Promise<RiggingBackendProbe> {
 }
 
 async function tempRiggingDir(): Promise<string> {
-  return mkdtemp(path.join(os.tmpdir(), "openreel-rigging-"));
+  const tempDir = await ensureConfiguredTempDirAsync();
+  return mkdtemp(path.join(tempDir, "openreel-rigging-"));
 }
 
 function extensionFromUrl(url: string): string {

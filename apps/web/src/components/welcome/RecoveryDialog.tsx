@@ -7,6 +7,8 @@ import { ToolcraftIconButton as IconButton } from "@openreel/ui";
 import { ToolcraftLayout as Layout, ToolcraftLayoutContent as LayoutContent, ToolcraftLayoutFooter as LayoutFooter } from "@openreel/ui";
 import { ToolcraftText as Text } from "@openreel/ui";
 import type { AutoSaveMetadata } from "../../services/auto-save";
+import { useTranslation } from "react-i18next";
+import { i18n, t as i18nT } from "../../i18n";
 
 interface RecoveryDialogProps {
   saves: AutoSaveMetadata[];
@@ -18,21 +20,21 @@ interface RecoveryDialogProps {
 function formatTimeAgo(timestamp: number): string {
   const seconds = Math.floor((Date.now() - timestamp) / 1000);
 
-  if (seconds < 60) return "just now";
+  if (seconds < 60) return i18nT("just now");
   if (seconds < 3600) {
     const mins = Math.floor(seconds / 60);
-    return `${mins} ${mins === 1 ? "minute" : "minutes"} ago`;
+    return i18nT(mins === 1 ? "{{count}} minute ago" : "{{count}} minutes ago", { count: mins });
   }
   if (seconds < 86400) {
     const hours = Math.floor(seconds / 3600);
-    return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+    return i18nT(hours === 1 ? "{{count}} hour ago" : "{{count}} hours ago", { count: hours });
   }
   const days = Math.floor(seconds / 86400);
-  return `${days} ${days === 1 ? "day" : "days"} ago`;
+  return i18nT(days === 1 ? "{{count}} day ago" : "{{count}} days ago", { count: days });
 }
 
 function formatDate(timestamp: number): string {
-  return new Date(timestamp).toLocaleString(undefined, {
+  return new Date(timestamp).toLocaleString(i18n.language === "zh-CN" ? "zh-CN" : "en", {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -46,6 +48,7 @@ export const RecoveryDialog: React.FC<RecoveryDialogProps> = ({
   onDismiss,
   onClearAll,
 }) => {
+  const { t } = useTranslation();
   const [showOlderSaves, setShowOlderSaves] = useState(false);
   const [selectedSave, setSelectedSave] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
@@ -75,8 +78,8 @@ export const RecoveryDialog: React.FC<RecoveryDialogProps> = ({
       <Layout
         header={
           <DialogHeader
-            title="Recover Your Work"
-            subtitle="We found an unsaved project"
+            title={t("Recover Your Work")}
+            subtitle={t("We found an unsaved project")}
             onOpenChange={(open) => !open && onDismiss()}
             startContent={<RotateCcw className="w-5 h-5 text-primary" aria-hidden />}
           />
@@ -84,7 +87,7 @@ export const RecoveryDialog: React.FC<RecoveryDialogProps> = ({
         content={
           <LayoutContent>
           <ClickableCard
-            label={`Recover ${mostRecent.projectName}`}
+            label={i18nT("Recover {{value1}}", { value1: mostRecent.projectName })}
             isDisabled={selectedSave === mostRecent.id}
             onClick={() => handleRecover(mostRecent.id)}
             padding={4}
@@ -99,7 +102,7 @@ export const RecoveryDialog: React.FC<RecoveryDialogProps> = ({
             </div>
             <div className="flex items-center gap-2 text-sm text-text-muted">
               <Clock className="w-4 h-4 shrink-0" />
-              <Text type="supporting" color="secondary" className="text-sm">Last saved {formatTimeAgo(mostRecent.timestamp)}</Text>
+              <Text type="supporting" color="secondary" className="text-sm">{t("Last saved ")}{formatTimeAgo(mostRecent.timestamp)}</Text>
               <span className="text-text-muted/50">•</span>
               <Text type="supporting" color="secondary" className="text-text-muted/70 truncate">
                 {formatDate(mostRecent.timestamp)}
@@ -111,7 +114,7 @@ export const RecoveryDialog: React.FC<RecoveryDialogProps> = ({
             <div className="mt-4 pt-4 border-t border-border">
               <div className="flex items-center justify-between">
                 <Button
-                  label={`${olderSaves.length} older ${olderSaves.length === 1 ? "save" : "saves"} available`}
+                  label={i18nT(olderSaves.length === 1 ? "{{count}} older save available" : "{{count}} older saves available", { count: olderSaves.length })}
                   variant="ghost"
                   size="sm"
                   icon={
@@ -125,7 +128,7 @@ export const RecoveryDialog: React.FC<RecoveryDialogProps> = ({
                 />
                 {onClearAll && (
                   <IconButton
-                    label="Clear all saved projects"
+                    label={t("Clear all saved projects")}
                     onClick={handleClearAll}
                     isDisabled={isClearing}
                     icon={<Trash2 className="w-4 h-4" aria-hidden />}
@@ -141,7 +144,7 @@ export const RecoveryDialog: React.FC<RecoveryDialogProps> = ({
                 {olderSaves.map((save) => (
                   <ClickableCard
                     key={save.id}
-                    label={`Recover ${save.projectName}`}
+                    label={i18nT("Recover {{value1}}", { value1: save.projectName })}
                     onClick={() => handleRecover(save.id)}
                     isDisabled={selectedSave === save.id}
                     padding={3}
@@ -150,10 +153,10 @@ export const RecoveryDialog: React.FC<RecoveryDialogProps> = ({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <Text type="supporting" color="primary" weight="medium" className="text-sm truncate group-hover:text-primary transition-colors">
+                        <Text type="supporting" color="primary" weight="medium" display="block" className="text-sm truncate group-hover:text-primary transition-colors">
                           {save.projectName}
                         </Text>
-                        <Text type="supporting" color="secondary" className="text-xs text-text-muted mt-1">
+                        <Text type="supporting" color="secondary" display="block" className="text-xs text-text-muted mt-1">
                           {formatDate(save.timestamp)}
                         </Text>
                       </div>
@@ -173,13 +176,13 @@ export const RecoveryDialog: React.FC<RecoveryDialogProps> = ({
           <LayoutFooter>
             <div className="flex w-full gap-2">
               <Button
-                label="Start Fresh"
+                label={t("Start Fresh")}
                 variant="secondary"
                 onClick={onDismiss}
                 className="flex-1"
               />
               <Button
-                label={selectedSave === mostRecent.id ? "Recovering..." : "Recover Project"}
+                label={selectedSave === mostRecent.id ? t("Recovering...") : t("Recover Project")}
                 variant="primary"
                 onClick={() => handleRecover(mostRecent.id)}
                 isDisabled={selectedSave === mostRecent.id}

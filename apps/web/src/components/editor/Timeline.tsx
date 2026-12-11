@@ -79,6 +79,8 @@ import {
   trimLinkedCaptions,
 } from "../../utils/linked-caption-edit";
 import { CaptionBatchSelectButton } from "./timeline/CaptionBatchSelectButton";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 const TRACK_LAYER_FILTERS: readonly {
   id: TrackLayerFilter;
@@ -96,6 +98,7 @@ const ADD_TRACK_ROW_HEIGHT = 36;
 const TIMELINE_SCROLLBAR_SIZE = 10;
 
 export const Timeline: React.FC = () => {
+  const { t: tr } = useTranslation();
   const compact = useCompactEditor();
   const headerWidth = compact ? 108 : 170;
   const containerRef = useRef<HTMLDivElement>(null);
@@ -896,12 +899,12 @@ export const Timeline: React.FC = () => {
   const addTrackItems: DropdownMenuOption[] = useMemo(
     () => [
       {
-        label: "Track",
+        label: tr("Track"),
         icon: <Layers size={16} className="text-foreground" aria-hidden />,
         onClick: () => addTrack("video", undefined, { mode: "standard" }),
       },
       {
-        label: "Dialogue",
+        label: tr("Dialogue"),
         icon: <Music size={16} className="text-clip-audio" aria-hidden />,
         onClick: () =>
           addTrack("video", undefined, {
@@ -911,7 +914,7 @@ export const Timeline: React.FC = () => {
           }),
       },
       {
-        label: "Music",
+        label: tr("Music"),
         icon: <Music size={16} className="text-clip-audio" aria-hidden />,
         onClick: () =>
           addTrack("video", undefined, {
@@ -921,7 +924,7 @@ export const Timeline: React.FC = () => {
           }),
       },
       {
-        label: "Captions",
+        label: tr("Captions"),
         icon: <Type size={16} className="text-clip-text" aria-hidden />,
         onClick: () =>
           addTrack("video", undefined, {
@@ -931,7 +934,7 @@ export const Timeline: React.FC = () => {
           }),
       },
     ],
-    [addTrack],
+    [addTrack, tr],
   );
 
   // Small, mockup-styled timeline tool button
@@ -972,10 +975,10 @@ export const Timeline: React.FC = () => {
     >
       {/* ── Timeline toolbar (mock: 48px line-icon tools + emerald zoom slider) ── */}
       <div className="flex items-center h-12 px-4 gap-4 bg-bg-1 border-b border-border shrink-0 relative z-50">
-        <TLTool onClick={undo} disabled={!canUndo()} title="Undo (⌘Z)">
+        <TLTool onClick={undo} disabled={!canUndo()} title={tr("Undo (⌘Z)")}>
           <Undo2 size={16} aria-hidden />
         </TLTool>
-        <TLTool onClick={redo} disabled={!canRedo()} title="Redo (⇧⌘Z)">
+        <TLTool onClick={redo} disabled={!canRedo()} title={tr("Redo (⇧⌘Z)")}>
           <Redo2 size={16} aria-hidden />
         </TLTool>
 
@@ -984,42 +987,42 @@ export const Timeline: React.FC = () => {
         <TLTool
           onClick={handleSplit}
           disabled={splittableSelectedClipIds.length === 0}
-          title="Split (S)"
+          title={tr("Split (S)")}
         >
           <Scissors size={16} aria-hidden />
         </TLTool>
         <TLTool
           onClick={() => handleTrimToPlayhead(true)}
           disabled={splittableSelectedClipIds.length === 0}
-          title="Trim start to playhead (Q)"
+          title={tr("Trim start to playhead (Q)")}
         >
           <CornerDownLeft size={16} aria-hidden />
         </TLTool>
         <TLTool
           onClick={() => handleTrimToPlayhead(false)}
           disabled={splittableSelectedClipIds.length === 0}
-          title="Trim end to playhead (W)"
+          title={tr("Trim end to playhead (W)")}
         >
           <CornerDownRight size={16} aria-hidden />
         </TLTool>
         <TLTool
           onClick={handleDelete}
           disabled={selectedClipIds.length === 0}
-          title="Delete (Del)"
+          title={tr("Delete (Del)")}
         >
           <Trash2 size={16} aria-hidden />
         </TLTool>
         <TLTool
           onClick={handleDuplicate}
           disabled={selectedClipIds.length === 0}
-          title="Duplicate (⌘D)"
+          title={tr("Duplicate (⌘D)")}
         >
           <Copy size={16} aria-hidden />
         </TLTool>
         <TLTool
           onClick={handleRippleDelete}
           disabled={!canRippleDelete}
-          title="Ripple delete (⇧Del)"
+          title={tr("Ripple delete (⇧Del)")}
         >
           <Delete size={16} aria-hidden />
         </TLTool>
@@ -1032,7 +1035,7 @@ export const Timeline: React.FC = () => {
           menuWidth={192}
           hasChevron
           button={{
-            label: "Add track",
+            label: tr("Add track"),
             size: "sm",
             variant: "ghost",
             icon: <Plus size={16} aria-hidden />,
@@ -1054,11 +1057,11 @@ export const Timeline: React.FC = () => {
           placement="above"
           alignment="start"
           width={340}
-          label="Track layers"
+          label={tr("Track layers")}
           content={
             <>
               <div className="flex items-center justify-between px-3 py-2.5 border-b border-border bg-bg-2">
-                <span className="text-xs font-semibold text-fg">Track Layers</span>
+                <span className="text-xs font-semibold text-fg">{tr("Track Layers")}</span>
                 <span className="text-[10px] tabular-nums text-fg-3">
                   {filteredTrackEntries.length}/{tracks.length}
                 </span>
@@ -1066,23 +1069,21 @@ export const Timeline: React.FC = () => {
               {pendingTrackDelete ? (
                 <div
                   role="alertdialog"
-                  aria-label={`Delete ${pendingTrackDelete.name}`}
+                  aria-label={i18nT("Delete {{value1}}", { value1: pendingTrackDelete.name })}
                   className="border-b border-danger/30 bg-danger/10 px-3 py-2.5"
                 >
                   <p className="text-[11px] font-semibold text-danger">
-                    Delete “{pendingTrackDelete.name}”?
+                    {tr("Delete “")}{pendingTrackDelete.name}”?
                   </p>
                   <p className="mt-0.5 text-[10px] leading-relaxed text-fg-3">
-                    Its clips will be removed. You can undo this action.
-                  </p>
+                    {tr("Its clips will be removed. You can undo this action.")}</p>
                   <div className="mt-2 flex justify-end gap-1.5">
                     <button
                       type="button"
                       onClick={() => setPendingTrackDeleteId(null)}
                       className="h-7 rounded-md border border-border bg-bg-1 px-2.5 text-[10px] font-semibold text-fg-2 hover:bg-hover"
                     >
-                      Cancel
-                    </button>
+                      {tr("Cancel")}</button>
                     <button
                       type="button"
                       onClick={() => {
@@ -1091,8 +1092,7 @@ export const Timeline: React.FC = () => {
                       }}
                       className="h-7 rounded-md bg-danger px-2.5 text-[10px] font-semibold text-white hover:opacity-90"
                     >
-                      Delete track
-                    </button>
+                      {tr("Delete track")}</button>
                   </div>
                 </div>
               ) : null}
@@ -1101,14 +1101,14 @@ export const Timeline: React.FC = () => {
                   type="search"
                   value={trackLayerQuery}
                   onChange={(event) => setTrackLayerQuery(event.currentTarget.value)}
-                  placeholder="Search tracks"
-                  aria-label="Search track layers"
+                  placeholder={tr("Search tracks")}
+                  aria-label={tr("Search track layers")}
                   className="h-8 w-full rounded-md border border-border bg-bg-1 px-2.5 text-[11px] text-fg outline-none placeholder:text-fg-muted focus:border-accent"
                 />
                 <div
                   className="flex gap-1 overflow-x-auto pb-0.5"
                   role="group"
-                  aria-label="Track layer types"
+                  aria-label={tr("Track layer types")}
                 >
                   {TRACK_LAYER_FILTERS.map((filter) => {
                     const count =
@@ -1127,7 +1127,7 @@ export const Timeline: React.FC = () => {
                             : "border-border bg-bg-2 text-fg-3 hover:border-accent/50 hover:text-fg"
                         }`}
                       >
-                        {filter.label} {count}
+                        {tr(filter.label)} {count}
                       </button>
                     );
                   })}
@@ -1136,16 +1136,14 @@ export const Timeline: React.FC = () => {
               <div className="p-2 max-h-60 overflow-y-auto">
                 {tracks.length === 0 ? (
                   <Text type="supporting" color="secondary" className="text-xs text-fg-muted text-center py-6">
-                    No tracks yet
-                  </Text>
+                    {tr("No tracks yet")}</Text>
                 ) : filteredTrackEntries.length === 0 ? (
                   <Text
                     type="supporting"
                     color="secondary"
                     className="block py-6 text-center text-xs text-fg-muted"
                   >
-                    No tracks match your filters
-                  </Text>
+                    {tr("No tracks match your filters")}</Text>
                 ) : (
                   <div className="space-y-0.5">
                     {filteredTrackEntries.map(({ track, index }) => {
@@ -1166,7 +1164,7 @@ export const Timeline: React.FC = () => {
                           {renamingTrackId === track.id ? (
                             <input
                               autoFocus
-                              aria-label={`Rename ${name}`}
+                              aria-label={i18nT("Rename {{value1}}", { value1: name })}
                               value={trackNameDraft}
                               onChange={(event) =>
                                 setTrackNameDraft(event.currentTarget.value)
@@ -1193,21 +1191,21 @@ export const Timeline: React.FC = () => {
                           )}
                           <div className="flex gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                             <IconButton
-                              label={`Rename ${name}`}
+                              label={i18nT("Rename {{value1}}", { value1: name })}
                               icon={<Pencil size={12} aria-hidden />}
                               size="sm"
                               variant="ghost"
                               onClick={() => startTrackRename(track.id, name)}
                             />
                             <IconButton
-                              label={`Duplicate ${name}`}
+                              label={i18nT("Duplicate {{value1}}", { value1: name })}
                               icon={<Copy size={12} aria-hidden />}
                               size="sm"
                               variant="ghost"
                               onClick={() => void duplicateTrack(track.id)}
                             />
                             <IconButton
-                              label={`Delete ${name}`}
+                              label={i18nT("Delete {{value1}}", { value1: name })}
                               icon={<Trash2 size={12} aria-hidden />}
                               size="sm"
                               variant="ghost"
@@ -1215,7 +1213,7 @@ export const Timeline: React.FC = () => {
                             />
                             {isVisual ? (
                               <IconButton
-                                label={`Hide ${name}`}
+                                label={i18nT("Hide {{value1}}", { value1: name })}
                                 icon={
                                   track.hidden ? (
                                     <EyeOff size={12} aria-hidden />
@@ -1232,7 +1230,7 @@ export const Timeline: React.FC = () => {
                             {isAudio ? (
                               <>
                                 <IconButton
-                                  label={`Mute ${name}`}
+                                  label={i18nT("Mute {{value1}}", { value1: name })}
                                   icon={
                                     track.muted ? (
                                       <VolumeX size={12} aria-hidden />
@@ -1247,7 +1245,7 @@ export const Timeline: React.FC = () => {
                                 />
                                 <button
                                   type="button"
-                                  aria-label={`Solo ${name}`}
+                                  aria-label={i18nT("Solo {{value1}}", { value1: name })}
                                   aria-pressed={track.solo}
                                   onClick={() => void soloTrack(track.id, !track.solo)}
                                   className={`flex h-7 min-w-7 items-center justify-center rounded-md px-1 text-[10px] font-black transition-colors ${
@@ -1261,7 +1259,7 @@ export const Timeline: React.FC = () => {
                               </>
                             ) : null}
                             <IconButton
-                              label={`Lock ${name}`}
+                              label={i18nT("Lock {{value1}}", { value1: name })}
                               icon={
                                 track.locked ? (
                                   <Unlock size={12} aria-hidden />
@@ -1275,7 +1273,7 @@ export const Timeline: React.FC = () => {
                               onClick={() => void lockTrack(track.id, !track.locked)}
                             />
                             <IconButton
-                              label={`Move ${name} up`}
+                              label={i18nT("Move {{value1}} up", { value1: name })}
                               icon={<ChevronUp size={12} aria-hidden />}
                               size="sm"
                               variant="ghost"
@@ -1285,7 +1283,7 @@ export const Timeline: React.FC = () => {
                               isDisabled={index === 0}
                             />
                             <IconButton
-                              label={`Move ${name} down`}
+                              label={i18nT("Move {{value1}} down", { value1: name })}
                               icon={<ChevronDown size={12} aria-hidden />}
                               size="sm"
                               variant="ghost"
@@ -1306,7 +1304,7 @@ export const Timeline: React.FC = () => {
           }
         >
           <IconButton
-            label="Manage track layers"
+            label={tr("Manage track layers")}
             icon={<Layers size={16} aria-hidden />}
             size="sm"
             variant={showLayersPanel ? "secondary" : "ghost"}
@@ -1319,7 +1317,7 @@ export const Timeline: React.FC = () => {
         <div className="ml-auto flex items-center gap-3">
           {/* Zoom control (mock: minus / emerald slider track + knob / plus) */}
           <div className="flex items-center gap-2.5">
-            <TLTool onClick={zoomOut} title="Zoom out">
+            <TLTool onClick={zoomOut} title={tr("Zoom out")}>
               <ZoomOut size={16} aria-hidden />
             </TLTool>
             <div className="relative h-5 w-[150px]">
@@ -1359,8 +1357,10 @@ export const Timeline: React.FC = () => {
               />
               <input
                 type="range"
-                aria-label="Timeline zoom"
-                aria-valuetext={`${Math.round(pixelsPerSecond)} pixels per second`}
+                aria-label={tr("Timeline zoom")}
+                aria-valuetext={tr("{{count}} pixels per second", {
+                  count: Math.round(pixelsPerSecond),
+                })}
                 min={ZOOM_PRESETS.MIN}
                 max={ZOOM_PRESETS.MAX}
                 step={1}
@@ -1369,7 +1369,7 @@ export const Timeline: React.FC = () => {
                 className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
               />
             </div>
-            <TLTool onClick={zoomIn} title="Zoom in">
+            <TLTool onClick={zoomIn} title={tr("Zoom in")}>
               <ZoomIn size={16} aria-hidden />
             </TLTool>
           </div>
@@ -1380,7 +1380,7 @@ export const Timeline: React.FC = () => {
             <TLTool
               onClick={toggleSnap}
               active={snapSettings.enabled}
-              title={snapSettings.enabled ? "Snap on (N)" : "Snap off (N)"}
+              title={snapSettings.enabled ? tr("Snap on (N)") : tr("Snap off (N)")}
             >
               <Magnet size={16} />
             </TLTool>
@@ -1391,7 +1391,7 @@ export const Timeline: React.FC = () => {
                 useTimelineStore.setState({ trackHeights: {} });
               }}
               active={trackHeight >= 52}
-              title="Large tracks"
+              title={tr("Large tracks")}
             >
               <Rows3 size={16} />
             </TLTool>
@@ -1401,7 +1401,7 @@ export const Timeline: React.FC = () => {
                 useTimelineStore.setState({ trackHeights: {} });
               }}
               active={trackHeight < 52}
-              title="Compact tracks"
+              title={tr("Compact tracks")}
             >
               <Rows2 size={16} />
             </TLTool>
@@ -1411,8 +1411,8 @@ export const Timeline: React.FC = () => {
               active={timelineMaximized}
               title={
                 timelineMaximized
-                  ? "Restore layout"
-                  : "Maximize timeline (more room)"
+                  ? tr("Restore layout")
+                  : tr("Maximize timeline (more room)")
               }
             >
               {timelineMaximized ? (
@@ -1507,7 +1507,7 @@ export const Timeline: React.FC = () => {
                   addTrack("video", undefined, { mode: "standard" })
                 }
                 className="mx-3 my-1 h-7 flex items-center justify-center gap-1.5 rounded-[7px] border border-dashed border-border-strong text-fg-muted hover:text-fg-2 hover:border-fg-3 transition-colors"
-                aria-label="Add track"
+                aria-label={tr("Add track")}
               >
                 <Plus size={16} aria-hidden />
               </button>
@@ -1617,7 +1617,7 @@ export const Timeline: React.FC = () => {
                             t.clips.some(c => c.mediaId === newItem.id)
                           );
                         if (track) {
-                          toast.success(`Added to ${track.name}`, file.name);
+                          toast.success(i18nT("Added to {{value1}}", { value1: track.name }), file.name);
                         }
                       }
                     }

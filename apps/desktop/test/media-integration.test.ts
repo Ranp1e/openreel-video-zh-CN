@@ -29,7 +29,10 @@ import {
 const run = promisify(execFile);
 const stamp = Date.now();
 const src = path.join(tmpdir(), `openreel-media-src-${stamp}.mp4`);
-const created: string[] = [src];
+const mediaTempDir = path.join(tmpdir(), `openreel-media-temp-${stamp}`);
+const mediaPathsFile = path.join(tmpdir(), `openreel-media-paths-${stamp}.json`);
+const created: string[] = [src, mediaPathsFile];
+let prevPathsFile: string | undefined;
 
 function ffprobePathFor(ffmpeg: string): string {
   return path.join(path.dirname(ffmpeg), process.platform === "win32" ? "ffprobe.exe" : "ffprobe");
@@ -64,6 +67,15 @@ const HAS_FFMPEG = existsSync(ffmpegBin);
 
 describe.skipIf(!HAS_FFMPEG)("native media sidecar integration", () => {
   beforeAll(async () => {
+    prevPathsFile = process.env.OPENREEL_PATHS_FILE;
+    await fs.mkdir(mediaTempDir, { recursive: true });
+    await fs.writeFile(
+      mediaPathsFile,
+      JSON.stringify({ tempDir: mediaTempDir }),
+      "utf8",
+    );
+    process.env.OPENREEL_PATHS_FILE = mediaPathsFile;
+
     const ffmpeg = resolveFfmpegPath();
     // 1s 1280x720 30fps test video + 440Hz tone (stereo)
     await run(ffmpeg, [
@@ -79,7 +91,10 @@ describe.skipIf(!HAS_FFMPEG)("native media sidecar integration", () => {
   }, 60000);
 
   afterAll(async () => {
+    if (prevPathsFile === undefined) delete process.env.OPENREEL_PATHS_FILE;
+    else process.env.OPENREEL_PATHS_FILE = prevPathsFile;
     for (const f of created) await fs.rm(f, { force: true });
+    await fs.rm(mediaTempDir, { recursive: true, force: true });
   });
 
   it("generateProxy scales to the preset height with video+audio", async () => {

@@ -74,6 +74,8 @@ import {
 } from "@openreel/core";
 import { EDITING_FRAME_RATE_OPTIONS } from "./editing-frame-rate";
 import type { ExportDeliveryMode } from "../../services/export-runner";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 const WEB_EXPORT_GUARDRAIL_MESSAGE =
   "ProRes, transparency, and high bit depth require the desktop encoder. You can export an H.264 MP4 without transparency in this browser.";
@@ -120,11 +122,11 @@ function getRecommendedPresetsForAspectRatio(
 function getAspectRatioLabel(aspectType: AspectRatioType): string {
   switch (aspectType) {
     case "vertical":
-      return "Vertical (TikTok, Reels, Shorts)";
+      return i18nT("Vertical (9:16)");
     case "square":
-      return "Square (Instagram Feed)";
+      return i18nT("Square (1:1)");
     case "horizontal":
-      return "Horizontal (YouTube, Twitter)";
+      return i18nT("Horizontal (16:9)");
   }
 }
 
@@ -146,6 +148,15 @@ const PLATFORM_ICONS: Record<string, PlatformIcon> = {
   Custom: Settings,
 };
 
+const CN_HIDDEN_EXPORT_PLATFORMS = new Set([
+  "YouTube",
+  "TikTok",
+  "Instagram",
+  "Twitter",
+  "Facebook",
+  "LinkedIn",
+]);
+
 export const ExportDialog: React.FC<ExportDialogProps> = ({
   isOpen,
   onClose,
@@ -157,6 +168,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
   sourceMatch = null,
   hasAudio = true,
 }) => {
+  const { t, i18n } = useTranslation();
   const isDesktop =
     typeof window !== "undefined" && window.openreel?.platform === "desktop";
   const [delivery, setDelivery] = useState<ExportDeliveryMode>(isDesktop ? "file" : "download");
@@ -212,8 +224,8 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
 
   const projectPreset = useMemo<PlatformExportPreset>(() => ({
     id: "project-settings",
-    name: "Project settings",
-    description: "Keep your canvas size and frame rate",
+    name: t("Project settings"),
+    description: t("Keep your canvas size and frame rate"),
     platform: "Custom",
     category: "custom",
     settings: {
@@ -230,7 +242,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
         format: "aac", sampleRate: 48000, bitDepth: 16, bitrate: 256, channels: 2,
       },
     },
-  }), [projectWidth, projectHeight, frameRate]);
+  }), [projectWidth, projectHeight, frameRate, t]);
 
   const [reduceMode, setReduceMode] = useState<"quality" | "size">("quality");
   const [reduceQuality, setReduceQuality] =
@@ -357,7 +369,9 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      const videoPresets = exportPresetsManager.getAllPresets().filter((preset) => "width" in preset.settings);
+      const videoPresets = exportPresetsManager.getAllPresets()
+        .filter((preset) => "width" in preset.settings)
+        .filter((preset) => i18n.language !== "zh-CN" || !CN_HIDDEN_EXPORT_PLATFORMS.has(preset.platform));
       setPresets(videoPresets);
       setPlatforms(Array.from(new Set(videoPresets.map((preset) => preset.platform))));
       setSelectedPlatform("recommended");
@@ -373,7 +387,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
         );
       });
     }
-  }, [isOpen, projectWidth, projectHeight, projectPreset]);
+  }, [isOpen, projectWidth, projectHeight, projectPreset, i18n.language]);
 
   useEffect(() => {
     if (!deviceProfile || duration <= 0) {
@@ -528,6 +542,22 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
+  const formatEstimate = (seconds: number): string => {
+    if (seconds < 60) {
+      return i18nT("~{{count}} seconds", { count: Math.round(seconds) });
+    }
+    if (seconds < 3600) {
+      return i18nT("~{{minutes}}m {{seconds}}s", {
+        minutes: Math.floor(seconds / 60),
+        seconds: Math.round(seconds % 60),
+      });
+    }
+    return i18nT("~{{hours}}h {{minutes}}m", {
+      hours: Math.floor(seconds / 3600),
+      minutes: Math.round((seconds % 3600) / 60),
+    });
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -542,8 +572,8 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
         className="h-[min(820px,calc(100vh-40px))]"
         header={
           <DialogHeader
-            title="Export Video"
-            subtitle="Choose a ready-made preset or fine-tune every setting."
+            title={t("Export Video")}
+            subtitle={t("Choose a ready-made preset or fine-tune every setting.")}
             onOpenChange={(open) => !open && onClose()}
             startContent={
               <Download size={20} className="text-primary" aria-hidden />
@@ -554,14 +584,14 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
           <LayoutContent className="flex min-h-0 flex-1 flex-col overflow-hidden bg-bg p-0">
             <div className="shrink-0 space-y-3 border-b border-border bg-bg-1 px-5 py-4">
               <ToolcraftSegmentedControl<"presets" | "custom" | "reduce">
-                ariaLabel="Export mode"
+                ariaLabel={t("Export mode")}
                 value={activeTab}
                 onChange={setActiveTab}
                 className="max-w-[440px] bg-bg-2"
                 options={[
-                  { value: "presets", label: "Presets" },
-                  { value: "reduce", label: "Smaller File" },
-                  { value: "custom", label: "Custom Settings" },
+                  { value: "presets", label: t("Presets") },
+                  { value: "reduce", label: t("Smaller File") },
+                  { value: "custom", label: t("Custom Settings") },
                 ]}
               />
 
@@ -576,8 +606,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                     </span>
                     <div className="min-w-0">
                       <div className="text-[13px] font-semibold text-fg">
-                        Match source
-                      </div>
+                        {t("Match source")}</div>
                       <div className="mt-0.5 truncate text-[11px] text-fg-muted">
                         {sourceMatch.width}×{sourceMatch.height}
                         {sourceMatch.frameRate
@@ -593,16 +622,15 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             className="shrink-0"
                             aria-hidden
                           />
-                          Browser limit: exports at{" "}
+                          {t("Browser limit: exports at")}{" "}
                           {matchSourceWebAdjustment.settings.width}×
                           {matchSourceWebAdjustment.settings.height} ·{" "}
-                          {matchSourceWebAdjustment.settings.frameRate} fps
-                        </div>
+                          {matchSourceWebAdjustment.settings.frameRate} {t(" fps")}</div>
                       )}
                     </div>
                   </div>
                   <Button
-                    label="Quick Export"
+                    label={t("Quick Export")}
                     icon={<Download size={14} aria-hidden />}
                     variant="primary"
                     size="sm"
@@ -618,10 +646,9 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
               <div className="flex min-h-0 flex-1 overflow-hidden">
                 <aside className="w-52 shrink-0 overflow-y-auto border-r border-border bg-bg-1 p-3">
                   <div className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
-                    Browse presets
-                  </div>
+                    {t("Browse presets")}</div>
                   <SelectableCard
-                    label="For Your Video"
+                    label={t("For Your Video")}
                     isSelected={selectedPlatform === "recommended"}
                     onClick={() => setSelectedPlatform("recommended")}
                     onChange={() => setSelectedPlatform("recommended")}
@@ -635,7 +662,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   >
                     <div className="flex items-center gap-2">
                       <Zap size={14} className="text-accent" />
-                      <span className="font-semibold">Recommended</span>
+                      <span className="font-semibold">{t("Recommended")}</span>
                     </div>
                     <span className="ml-5 mt-1 text-[10px] leading-4 text-fg-muted">
                       {getAspectRatioLabel(aspectType)}
@@ -647,7 +674,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                     return (
                       <SelectableCard
                         key={platform}
-                        label={platform}
+                        label={t(platform)}
                         isSelected={selectedPlatform === platform}
                         onClick={() => setSelectedPlatform(platform)}
                         onChange={() => setSelectedPlatform(platform)}
@@ -667,7 +694,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                               : "text-fg-muted"
                           }
                         />
-                        {platform}
+                        {t(platform)}
                       </SelectableCard>
                     );
                   })}
@@ -678,17 +705,16 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                     <div>
                       <h3 className="text-[14px] font-semibold text-fg">
                         {selectedPlatform === "recommended"
-                          ? "Recommended for this video"
-                          : selectedPlatform}
+                          ? t("Recommended for this video")
+                          : selectedPlatform
+                            ? t(selectedPlatform)
+                            : ""}
                       </h3>
                       <p className="mt-1 text-[11px] text-fg-muted">
-                        Select a preset to see its estimated size and export
-                        time.
-                      </p>
+                        {t("Select a preset to see its estimated size and export time.")}</p>
                     </div>
                     <span className="shrink-0 rounded-full bg-bg-2 px-2.5 py-1 text-[10px] font-medium text-fg-muted">
-                      {filteredPresets.length} options
-                    </span>
+                      {filteredPresets.length} {t(" options")}</span>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {filteredPresets.map((preset) => {
@@ -698,7 +724,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       return (
                         <SelectableCard
                           key={preset.id}
-                          label={preset.name}
+                          label={preset.id.startsWith("custom-") ? preset.name : t(preset.name)}
                           isSelected={selectedPreset?.id === preset.id}
                           onClick={() => setSelectedPreset(preset)}
                           onChange={() => setSelectedPreset(preset)}
@@ -716,7 +742,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                                 <PlatformIcon size={14} />
                               </span>
                               <span className="truncate text-[12px] font-semibold text-fg">
-                                {preset.name}
+                                {preset.id.startsWith("custom-") ? preset.name : i18nT(preset.name)}
                               </span>
                             </div>
                             {isSelected ? (
@@ -738,7 +764,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             display="block"
                             className="mb-3 line-clamp-2 min-h-8 text-[11px] leading-4"
                           >
-                            {preset.description}
+                            {preset.id.startsWith("custom-") ? preset.description : i18nT(preset.description)}
                           </Text>
                           {"width" in preset.settings && (
                             <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-fg-muted">
@@ -765,7 +791,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           {preset.maxDuration && (
                             <div className="mt-2 flex items-center gap-1 text-[10px] text-status-warning">
                               <Clock size={10} />
-                              Max {preset.maxDuration}s
+                              {t("Max ")}{preset.maxDuration}s
                             </div>
                           )}
                         </SelectableCard>
@@ -790,10 +816,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       display="block"
                       className="text-xs"
                     >
-                      Re-encode your project to a smaller file. Pick a quality
-                      tier, or a target size for sharing on email, WhatsApp, or
-                      Discord.
-                    </Text>
+                      {t("Re-encode your project to a smaller file. Pick a quality tier, or a target size for sharing on email, WhatsApp, or Discord.")}</Text>
                   </div>
 
                   <div>
@@ -804,8 +827,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       display="block"
                       className="mb-2 text-xs"
                     >
-                      Reduce by
-                    </Text>
+                      {t("Reduce by")}</Text>
                     <div className="flex gap-2">
                       {(
                         [
@@ -815,7 +837,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       ).map(([value, label]) => (
                         <SelectableCard
                           key={value}
-                          label={label}
+                          label={t(label)}
                           isSelected={reduceMode === value}
                           onClick={() => setReduceMode(value)}
                           onChange={() => setReduceMode(value)}
@@ -827,7 +849,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                               : "border-border text-text-secondary hover:border-primary/50"
                           }`}
                         >
-                          {label}
+                          {t(label)}
                         </SelectableCard>
                       ))}
                     </div>
@@ -842,8 +864,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         display="block"
                         className="mb-2 text-xs"
                       >
-                        Quality
-                      </Text>
+                        {t("Quality")}</Text>
                       <div className="grid grid-cols-3 gap-2">
                         {(
                           [
@@ -854,7 +875,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         ).map(([value, label, hint]) => (
                           <SelectableCard
                             key={value}
-                            label={label}
+                            label={t(label)}
                             isSelected={reduceQuality === value}
                             onClick={() => setReduceQuality(value)}
                             onChange={() => setReduceQuality(value)}
@@ -875,10 +896,10 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                                   : "text-text-primary"
                               }`}
                             >
-                              {label}
+                              {t(label)}
                             </div>
                             <div className="text-[10px] text-text-muted mt-0.5">
-                              {hint}
+                              {t(hint)}
                             </div>
                           </SelectableCard>
                         ))}
@@ -893,13 +914,12 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         display="block"
                         className="mb-2 text-xs"
                       >
-                        Target size
-                      </Text>
+                        {t("Target size")}</Text>
                       <div className="grid grid-cols-3 gap-2">
                         {COMPRESSION_SIZE_PRESETS.map((preset) => (
                           <SelectableCard
                             key={preset.id}
-                            label={preset.label}
+                            label={t(preset.label)}
                             isSelected={reduceSizePresetId === preset.id}
                             onClick={() => setReduceSizePresetId(preset.id)}
                             onChange={() => setReduceSizePresetId(preset.id)}
@@ -915,7 +935,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                                 : "border-border text-text-secondary hover:border-primary/50"
                             }`}
                           >
-                            {preset.label}
+                            {t(preset.label)}
                           </SelectableCard>
                         ))}
                       </div>
@@ -926,8 +946,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                     <div className="rounded-lg border border-border bg-background-tertiary/40 p-4 space-y-2.5">
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-text-secondary">
-                          Estimated output
-                        </span>
+                          {t("Estimated output")}</span>
                         <span className="text-sm font-semibold text-text-primary">
                           {reducePlan.width}×{reducePlan.height} · ~
                           {formatBytes(reduceEstimatedBytes)}
@@ -935,24 +954,19 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       </div>
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="text-text-muted">
-                          {reducePlan.videoBitrateKbps.toLocaleString()} kbps
-                          video
-                          {reducePlan.audioBitrateKbps > 0
-                            ? ` · ${reducePlan.audioBitrateKbps} kbps audio`
+                          {reducePlan.videoBitrateKbps.toLocaleString()} {t(" kbps video ")}{reducePlan.audioBitrateKbps > 0
+                            ? ` · ${reducePlan.audioBitrateKbps} ${t("kbps audio")}`
                             : ""}{" "}
-                          · {reducePlan.frameRate}fps
-                        </span>
+                          · {reducePlan.frameRate}{t("fps")}</span>
                         {reduceSavingsPercent > 0 && (
                           <span className="font-bold text-primary">
-                            −{reduceSavingsPercent}% vs source
-                          </span>
+                            −{reduceSavingsPercent}{t("% vs source")}</span>
                         )}
                       </div>
                     </div>
                   ) : (
                     <div className="rounded-lg border border-border bg-background-tertiary/40 p-4 text-xs text-text-muted">
-                      Add clips to the timeline to estimate a compressed size.
-                    </div>
+                      {t("Add clips to the timeline to estimate a compressed size.")}</div>
                   )}
                 </div>
               </div>
@@ -963,12 +977,9 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 <div className="mx-auto max-w-[760px] space-y-4">
                   <div>
                     <h3 className="text-[14px] font-semibold text-fg">
-                      Custom export
-                    </h3>
+                      {t("Custom export")}</h3>
                     <p className="mt-1 text-[11px] text-fg-muted">
-                      Control the video, encoding, and audio settings for this
-                      file.
-                    </p>
+                      {t("Control the video, encoding, and audio settings for this file.")}</p>
                   </div>
 
                   <section className="rounded-[10px] border border-border bg-bg-1 p-4">
@@ -978,16 +989,14 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       </span>
                       <div>
                         <h4 className="text-[12px] font-semibold text-fg">
-                          Video
-                        </h4>
+                          {t("Video")}</h4>
                         <p className="text-[10px] text-fg-muted">
-                          Container, codec, resolution, and frame rate
-                        </p>
+                          {t("Container, codec, resolution, and frame rate")}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <Selector
-                        label="Format"
+                        label={t("Format")}
                         value={customSettings.format}
                         onChange={(value) =>
                           setCustomSettings({
@@ -997,15 +1006,15 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           })
                         }
                         options={[
-                          { value: "mp4", label: "MP4" },
-                          { value: "webm", label: "WebM" },
-                          { value: "mov", label: "MOV" },
+                          { value: "mp4", label: t("MP4") },
+                          { value: "webm", label: t("WebM") },
+                          { value: "mov", label: t("MOV") },
                         ]}
                         width="100%"
                       />
 
                       <Selector
-                        label="Codec"
+                        label={t("Codec")}
                         value={customSettings.codec}
                         onChange={(value) =>
                           setCustomSettings({
@@ -1014,17 +1023,17 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           })
                         }
                         options={[
-                          { value: "h264", label: "H.264" },
-                          { value: "h265", label: "H.265 (HEVC)" },
-                          { value: "prores", label: "ProRes" },
-                          { value: "vp9", label: "VP9" },
-                          { value: "av1", label: "AV1" },
+                          { value: "h264", label: t("H.264") },
+                          { value: "h265", label: t("H.265 (HEVC)") },
+                          { value: "prores", label: t("ProRes") },
+                          { value: "vp9", label: t("VP9") },
+                          { value: "av1", label: t("AV1") },
                         ].filter((option) => customSettings.format !== "webm" || ["vp9", "av1"].includes(option.value))}
                         width="100%"
                       />
 
                       <Selector
-                        label="Resolution"
+                        label={t("Resolution")}
                         value={`${customSettings.width}x${customSettings.height}`}
                         onChange={(value) => {
                           const [w, h] = value.split("x").map(Number);
@@ -1050,23 +1059,26 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             ? [
                                 {
                                   value: `${sourceMatch.width}x${sourceMatch.height}`,
-                                  label: `Original (${sourceMatch.width}x${sourceMatch.height})`,
+                                  label: t("Original ({{width}}x{{height}})", {
+                                    width: sourceMatch.width,
+                                    height: sourceMatch.height,
+                                  }),
                                 },
                               ]
                             : []),
-                          { value: "3840x2160", label: "4K (3840x2160)" },
-                          { value: "2560x1440", label: "2K (2560x1440)" },
-                          { value: "1920x1080", label: "1080p (1920x1080)" },
-                          { value: "1280x720", label: "720p (1280x720)" },
-                          { value: "854x480", label: "480p (854x480)" },
-                          { value: "1080x1920", label: "Vertical 1080p" },
-                          { value: "1080x1080", label: "Square 1080" },
+                          { value: "3840x2160", label: t("4K (3840x2160)") },
+                          { value: "2560x1440", label: t("2K (2560x1440)") },
+                          { value: "1920x1080", label: t("1080p (1920x1080)") },
+                          { value: "1280x720", label: t("720p (1280x720)") },
+                          { value: "854x480", label: t("480p (854x480)") },
+                          { value: "1080x1920", label: t("Vertical 1080p") },
+                          { value: "1080x1080", label: t("Square 1080") },
                         ]}
                         width="100%"
                       />
 
                       <Selector
-                        label="Frame rate"
+                        label={t("Frame rate")}
                         value={String(customSettings.frameRate)}
                         onChange={(value) =>
                           setCustomSettings({
@@ -1076,7 +1088,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         }
                         options={EDITING_FRAME_RATE_OPTIONS.map((option) => ({
                           value: String(option.value),
-                          label: option.label,
+                          label: t(option.label),
                         }))}
                         width="100%"
                       />
@@ -1090,16 +1102,14 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       </span>
                       <div>
                         <h4 className="text-[12px] font-semibold text-fg">
-                          Quality & encoding
-                        </h4>
+                          {t("Quality & encoding")}</h4>
                         <p className="text-[10px] text-fg-muted">
-                          Balance output quality, speed, and file size
-                        </p>
+                          {t("Balance output quality, speed, and file size")}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <ToolcraftNumberInputControl
-                        label="Bitrate (kbps)"
+                        label={t("Bitrate (kbps)")}
                         value={customSettings.bitrate}
                         onChange={(value) =>
                           setCustomSettings({
@@ -1115,7 +1125,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
 
                       <div>
                         <ToolcraftSliderControl
-                          label="Quality"
+                          label={t("Quality")}
                           value={customSettings.quality}
                           onChange={(quality: number) =>
                             setCustomSettings({
@@ -1129,11 +1139,11 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           valueDisplay="none"
                         />
                         <div className="mt-1 flex justify-between text-[10px] text-fg-muted">
-                          <span>Smaller</span>
+                          <span>{t("Smaller")}</span>
                           <span className="font-semibold text-fg-2">
                             {customSettings.quality}%
                           </span>
-                          <span>Better</span>
+                          <span>{t("Better")}</span>
                         </div>
                       </div>
 
@@ -1146,8 +1156,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             display="block"
                             className="mb-2 text-[11px]"
                           >
-                            Export mode
-                          </Text>
+                            {t("Export mode")}</Text>
                           <div className="grid grid-cols-3 gap-2">
                             {(
                               [
@@ -1166,7 +1175,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             ).map(([value, label, hint]) => (
                               <SelectableCard
                                 key={value}
-                                label={label}
+                                label={t(label)}
                                 isSelected={customSettings.encodeMode === value}
                                 onChange={() =>
                                   setCustomSettings({
@@ -1179,10 +1188,10 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                                 className="min-h-[58px] px-3 py-2.5 text-left"
                               >
                                 <span className="block text-[11px] font-semibold text-fg">
-                                  {label}
+                                  {t(label)}
                                 </span>
                                 <span className="mt-0.5 block text-[9px] leading-3 text-fg-muted">
-                                  {hint}
+                                  {t(hint)}
                                 </span>
                               </SelectableCard>
                             ))}
@@ -1199,23 +1208,21 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       </span>
                       <div>
                         <h4 className="text-[12px] font-semibold text-fg">
-                          Audio
-                        </h4>
+                          {t("Audio")}</h4>
                         <p className="text-[10px] text-fg-muted">
-                          Format, sample rate, and bitrate
-                        </p>
+                          {t("Format, sample rate, and bitrate")}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                       {!isDesktop ? (
                         <div className="space-y-1 text-[11px]">
-                          <p className="text-fg-muted">Audio format</p>
-                          <p className="min-h-[32px] rounded-md border border-border bg-bg-2 px-2 py-2 text-fg">{!hasAudio ? "No audio" : browserAudioCodec?.toUpperCase() ?? (customSettings.format === "webm" ? "Opus" : "Automatic")}</p>
-                          <p className="text-[10px] text-fg-muted">Compatible with this container</p>
+                          <p className="text-fg-muted">{t("Audio format")}</p>
+                          <p className="min-h-[32px] rounded-md border border-border bg-bg-2 px-2 py-2 text-fg">{!hasAudio ? t("No audio") : browserAudioCodec?.toUpperCase() ?? (customSettings.format === "webm" ? "Opus" : t("Automatic"))}</p>
+                          <p className="text-[10px] text-fg-muted">{t("Compatible with this container")}</p>
                         </div>
                       ) : (
                       <Selector
-                        label="Audio format"
+                        label={t("Audio format")}
                         value={customSettings.audioSettings.format}
                         onChange={(value) =>
                           setCustomSettings({
@@ -1232,16 +1239,16 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           })
                         }
                         options={[
-                          { value: "aac", label: "AAC" },
-                          { value: "mp3", label: "MP3" },
-                          { value: "wav", label: "WAV" },
+                          { value: "aac", label: t("AAC") },
+                          { value: "mp3", label: t("MP3") },
+                          { value: "wav", label: t("WAV") },
                         ]}
                         size="sm"
                         width="100%"
                       />
                       )}
                       <Selector
-                        label="Sample rate"
+                        label={t("Sample rate")}
                         value={String(customSettings.audioSettings.sampleRate)}
                         onChange={(value) =>
                           setCustomSettings({
@@ -1256,15 +1263,15 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           })
                         }
                         options={[
-                          { value: "44100", label: "44.1 kHz" },
-                          { value: "48000", label: "48 kHz" },
-                          { value: "96000", label: "96 kHz" },
+                          { value: "44100", label: t("44.1 kHz") },
+                          { value: "48000", label: t("48 kHz") },
+                          { value: "96000", label: t("96 kHz") },
                         ]}
                         size="sm"
                         width="100%"
                       />
                       <Selector
-                        label="Audio bitrate"
+                        label={t("Audio bitrate")}
                         value={String(customSettings.audioSettings.bitrate)}
                         onChange={(value) =>
                           setCustomSettings({
@@ -1295,15 +1302,13 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         </span>
                         <div>
                           <h4 className="text-[12px] font-semibold text-fg">
-                            Enhance quality
-                          </h4>
+                            {t("Enhance quality")}</h4>
                           <p className="text-[10px] text-fg-muted">
-                            Sharpen exports above the source resolution
-                          </p>
+                            {t("Sharpen exports above the source resolution")}</p>
                         </div>
                       </div>
                       <ToolcraftSwitchControl
-                        ariaLabel="Enhance quality with upscaling"
+                        ariaLabel={t("Enhance quality with upscaling")}
                         checked={customSettings.upscaling?.enabled ?? false}
                         showLabel={false}
                         onCheckedChange={(checked) =>
@@ -1327,14 +1332,18 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             display="block"
                             className="mb-2 text-[10px] font-semibold"
                           >
-                            Quality Mode
-                          </Text>
+                            {t("Quality Mode")}</Text>
                           <div className="grid grid-cols-3 gap-2">
-                            {(["fast", "balanced", "quality"] as const).map(
-                              (mode) => (
+                            {(
+                              [
+                                ["fast", "Fast"],
+                                ["balanced", "Balanced"],
+                                ["quality", "Quality"],
+                              ] as const
+                            ).map(([mode, label]) => (
                                 <SelectableCard
                                   key={mode}
-                                  label={mode}
+                                  label={t(label)}
                                   isSelected={
                                     customSettings.upscaling?.quality === mode
                                   }
@@ -1351,7 +1360,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                                   variant="default"
                                   className="px-3 py-2 text-center text-[10px] font-semibold"
                                 >
-                                  {mode.charAt(0).toUpperCase() + mode.slice(1)}
+                                  {t(label)}
                                 </SelectableCard>
                               ),
                             )}
@@ -1360,7 +1369,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
 
                         <div>
                           <ToolcraftSliderControl
-                            label="Sharpening"
+                            label={t("Sharpening")}
                             value={Math.round(
                               (customSettings.upscaling?.sharpening ?? 0.3) *
                                 100,
@@ -1380,7 +1389,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             valueDisplay="none"
                           />
                           <div className="mt-1 flex justify-between text-[10px] text-fg-muted">
-                            <span>None</span>
+                            <span>{t("None")}</span>
                             <span className="font-semibold text-fg-2">
                               {Math.round(
                                 (customSettings.upscaling?.sharpening ?? 0.3) *
@@ -1388,14 +1397,12 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                               )}
                               %
                             </span>
-                            <span>Max</span>
+                            <span>{t("Max")}</span>
                           </div>
                         </div>
 
                         <p className="rounded-md bg-bg-2 px-3 py-2 text-[10px] leading-4 text-fg-muted">
-                          Best used when exporting above the project resolution.
-                          It adds processing time.
-                        </p>
+                          {t("Best used when exporting above the project resolution. It adds processing time.")}</p>
                       </div>
                     )}
                   </section>
@@ -1407,14 +1414,19 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
               <div className="shrink-0 border-t border-border bg-bg-1 px-5 py-2.5">
                 <div className="flex items-center justify-between gap-4">
                   <Button
-                    label="Show device export estimate details"
+                    label={t("Show device export estimate details")}
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowDeviceInfo(!showDeviceInfo)}
                     className="-ml-2 text-[11px] text-fg-muted"
                   >
                     <Cpu size={12} />
-                    <span>{formatDeviceSummary(deviceProfile)}</span>
+                    <span>
+                      {formatDeviceSummary(deviceProfile).replace(
+                        /(\d+)\s+cores\b/,
+                        (_, count) => t("{{count}} cores", { count: Number(count) }),
+                      )}
+                    </span>
                     <Info size={10} className="text-fg-muted" />
                   </Button>
 
@@ -1429,24 +1441,23 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         ) : (
                           <Gauge size={12} className="text-status-warning" />
                         )}
-                        <span className="text-fg-muted">Estimate</span>
+                        <span className="text-fg-muted">{t("Estimate")}</span>
                         <span className="font-semibold text-fg">
-                          {timeEstimate.formatted}
+                          {formatEstimate(timeEstimate.seconds)}
                         </span>
                       </div>
 
                       {shouldRecommendBenchmark(deviceProfile) &&
                         !isBenchmarking && (
                           <Button
-                            label="Get accurate estimate"
+                            label={t("Get accurate estimate")}
                             variant="ghost"
                             size="sm"
                             onClick={handleRunBenchmark}
                             className="text-[10px] text-accent"
                           >
                             <Zap size={10} />
-                            Get accurate estimate
-                          </Button>
+                            {t("Get accurate estimate")}</Button>
                         )}
 
                       {isBenchmarking && benchmarkProgress && (
@@ -1459,7 +1470,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                               }}
                             />
                           </div>
-                          <span>Testing...</span>
+                          <span>{t("Testing...")}</span>
                         </div>
                       )}
                     </div>
@@ -1469,18 +1480,17 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 {showDeviceInfo && (
                   <div className="mt-2 grid grid-cols-3 gap-4 rounded-lg bg-bg-2 px-3 py-2.5 text-[10px]">
                     <div>
-                      <span className="text-fg-muted">CPU</span>
+                      <span className="text-fg-muted">{t("CPU")}</span>
                       <Text
                         type="supporting"
                         weight="bold"
                         display="block"
                         className="text-fg"
                       >
-                        {deviceProfile.cpu.cores} cores
-                      </Text>
+                        {deviceProfile.cpu.cores} {t(" cores")}</Text>
                     </div>
                     <div>
-                      <span className="text-fg-muted">GPU</span>
+                      <span className="text-fg-muted">{t("GPU")}</span>
                       <Text
                         type="supporting"
                         weight="bold"
@@ -1492,7 +1502,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                               .replace(/ANGLE \(|, .*\)/g, "")
                               .replace(/Direct3D11.*$/g, "")
                               .trim()
-                          : "Unknown"}
+                          : t("Unknown")}
                       </Text>
                       <Text
                         type="supporting"
@@ -1501,12 +1511,12 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         className="text-[9px]"
                       >
                         {deviceProfile.gpu.hasHardwareEncoding
-                          ? "HW Encode"
-                          : "Software only"}
+                          ? t("HW Encode")
+                          : t("Software only")}
                       </Text>
                     </div>
                     <div>
-                      <span className="text-fg-muted">Codecs</span>
+                      <span className="text-fg-muted">{t("Codecs")}</span>
                       <div className="flex flex-wrap gap-1">
                         {codecRecommendations.slice(0, 3).map((rec) => (
                           <span
@@ -1537,20 +1547,20 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
           >
             {!isDesktop && (
               <div className="space-y-1.5">
-                <Selector label="Save video" value={delivery} onChange={(value) => setDelivery(value as ExportDeliveryMode)} options={[
-                  { value: "download", label: "Download to this device" },
-                  { value: "file", label: "Choose a file location" },
+                <Selector label={t("Save video")} value={delivery} onChange={(value) => setDelivery(value as ExportDeliveryMode)} options={[
+                  { value: "download", label: t("Download to this device") },
+                  { value: "file", label: t("Choose a file location") },
                 ]} width="100%" />
-                <p className="text-[11px] text-fg-muted">Export uses your original media at the selected quality. Choose a file location to stream large exports directly to disk.</p>
+                <p className="text-[11px] text-fg-muted">{t("Export uses your original media at the selected quality. Choose a file location to stream large exports directly to disk.")}</p>
               </div>
             )}
             {!isDesktop && (
-              <p role="status" className="text-[11px] text-fg-muted">{checkingCapability ? "Checking this browser’s encoder support…" : capabilityError ? "Choose another format to export in this browser." : "Codec availability depends on this browser. Try H.264 / MP4 or VP9 / WebM with Opus audio."}</p>
+              <p role="status" className="text-[11px] text-fg-muted">{checkingCapability ? t("Checking this browser’s encoder support…") : capabilityError ? t("Choose another format to export in this browser.") : t("Codec availability depends on this browser. Try H.264 / MP4 or VP9 / WebM with Opus audio.")}</p>
             )}
             {capabilityError && <div role="alert" className="rounded-md border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[11px] text-status-warning">{capabilityError}</div>}
             {validationError && (
               <div role="alert" className="rounded-md border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[11px] text-status-warning">
-                {validationError}
+                {t(validationError)}
               </div>
             )}
             {webExportAdjustment?.wasAdjusted && (
@@ -1563,11 +1573,10 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   className="mt-0.5 shrink-0"
                   aria-hidden
                 />
-                Browser safety limits will export this video at{" "}
+                {t("Browser safety limits will export this video at")}{" "}
                 {webExportAdjustment.settings.width}×
                 {webExportAdjustment.settings.height} •{" "}
-                {webExportAdjustment.settings.frameRate}fps.
-              </div>
+                {webExportAdjustment.settings.frameRate}{t("fps.")}</div>
             )}
             {guardrailActive && (
               <div
@@ -1580,16 +1589,15 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                     className="mt-0.5 shrink-0"
                     aria-hidden
                   />
-                  {WEB_EXPORT_GUARDRAIL_MESSAGE}
+                  {t(WEB_EXPORT_GUARDRAIL_MESSAGE)}
                 </span>
                 {h264FallbackAcknowledged ? (
                   <span className="text-[11px] text-fg-muted">
-                    Will encode H.264 without transparency.
-                  </span>
+                    {t("Will encode H.264 without transparency.")}</span>
                 ) : (
                   <div>
                     <Button
-                      label="Export as H.264 anyway"
+                      label={t("Export as H.264 anyway")}
                       variant="secondary"
                       onClick={() => setH264FallbackAcknowledged(true)}
                     />
@@ -1623,19 +1631,18 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       ]?.hardware && (
                         <div className="flex items-center gap-1 text-green-500">
                           <Zap size={12} />
-                          Hardware accelerated
-                        </div>
+                          {t("Hardware accelerated")}</div>
                       )}
                   </>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <Button label="Cancel" variant="ghost" onClick={onClose} />
+                <Button label={t("Cancel")} variant="ghost" onClick={onClose} />
                 <Button
                   label={
                     activeTab === "reduce"
-                      ? "Compress & Export"
-                      : "Export Video"
+                      ? t("Compress & Export")
+                      : t("Export Video")
                   }
                   icon={
                     activeTab === "reduce" ? (

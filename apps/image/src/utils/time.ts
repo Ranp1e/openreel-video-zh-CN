@@ -1,3 +1,5 @@
+import { i18n } from '@openreel/i18n';
+
 export function formatDistanceToNow(timestamp: number): string {
   const now = Date.now();
   const diff = now - timestamp;
@@ -7,12 +9,12 @@ export function formatDistanceToNow(timestamp: number): string {
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
-  if (seconds < 5) return 'just now';
-  if (seconds < 60) return `${seconds}s ago`;
-  if (minutes < 60) return `${minutes}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  if (days === 1) return 'yesterday';
-  return `${days}d ago`;
+  if (seconds < 5) return i18n.t('just now');
+  if (seconds < 60) return i18n.t('{{count}}s ago', { count: seconds });
+  if (minutes < 60) return i18n.t('{{count}}m ago', { count: minutes });
+  if (hours < 24) return i18n.t('{{count}}h ago', { count: hours });
+  if (days === 1) return i18n.t('yesterday');
+  return i18n.t('{{count}}d ago', { count: days });
 }
 
 export function formatDuration(ms: number): string {

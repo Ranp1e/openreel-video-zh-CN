@@ -3,8 +3,10 @@ import { useScene } from "./store";
 import { PreviewEngine, type PerfSample, type Quality } from "./preview/PreviewEngine";
 import { VideoSource } from "./preview/VideoSource";
 import { SampleClipSelector } from "./SampleClipSelector";
+import { useTranslation } from "react-i18next";
 
 export function Preview({ onPerf }: { onPerf?: (p: PerfSample) => void }) {
+  const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<PreviewEngine | null>(null);
   const { state } = useScene();
@@ -47,8 +49,7 @@ export function Preview({ onPerf }: { onPerf?: (p: PerfSample) => void }) {
           onClick={() => setShowMask((v) => !v)}
           className={`rounded border px-2 py-1 ${showMask ? "border-blue-500 text-white" : "border-zinc-800 text-zinc-400"}`}
         >
-          Mask
-        </button>
+          {t("Mask")}</button>
         {(["perf", "balanced", "full"] as Quality[]).map((q) => (
           <button
             key={q}
@@ -56,7 +57,7 @@ export function Preview({ onPerf }: { onPerf?: (p: PerfSample) => void }) {
             onClick={() => setQuality(q)}
             className={`rounded border px-2 py-1 capitalize ${quality === q ? "border-blue-500 text-white" : "border-zinc-800 text-zinc-400"}`}
           >
-            {q}
+            {t(q)}
           </button>
         ))}
       </div>

@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Pipette, Check } from 'lucide-react';
+import { useTranslation } from "react-i18next";
 
 interface ColorPickerProps {
   color: string;
@@ -97,6 +98,7 @@ export function ColorPicker({
   recentColors = [],
   onRecentColorAdd,
 }: ColorPickerProps) {
+  const { t: tr } = useTranslation();
   const [isPickingColor, setIsPickingColor] = useState(false);
   const svPanelRef = useRef<HTMLDivElement>(null);
   const hueSliderRef = useRef<HTMLDivElement>(null);
@@ -351,16 +353,14 @@ export function ColorPicker({
                 inputMode === 'hex' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              HEX
-            </button>
+              {tr("HEX")}</button>
             <button
               onClick={() => setInputMode('rgb')}
               className={`px-2 py-0.5 text-[9px] font-medium rounded transition-colors ${
                 inputMode === 'rgb' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              RGB
-            </button>
+              {tr("RGB")}</button>
           </div>
 
           {inputMode === 'hex' ? (
@@ -404,7 +404,7 @@ export function ColorPicker({
 
       {recentColors.length > 0 && (
         <div className="space-y-1">
-          <label className="text-[9px] text-muted-foreground uppercase tracking-wide">Recent</label>
+          <label className="text-[9px] text-muted-foreground uppercase tracking-wide">{tr("Recent")}</label>
           <div className="flex gap-1 flex-wrap">
             {recentColors.slice(0, 10).map((c, i) => (
               <button

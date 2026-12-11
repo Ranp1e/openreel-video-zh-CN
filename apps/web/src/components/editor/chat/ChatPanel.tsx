@@ -18,6 +18,8 @@ import {
   isMasterPasswordSet,
   isSessionUnlocked,
 } from "../../../services/secure-storage";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 const SUGGESTIONS: ReadonlyArray<string> = [
   "Add a title that says 'Welcome' for the first 3 seconds",
@@ -31,6 +33,7 @@ function EmptyState({
 }: {
   hasOpenProject: boolean;
 }): JSX.Element {
+  const { t } = useTranslation();
   const send = useChatStore((s) => s.send);
   const provider = useSettingsStore((s) => s.defaultLlmProvider);
   const openSettings = useSettingsStore((s) => s.openSettings);
@@ -74,37 +77,37 @@ function EmptyState({
 
   const setupMessage =
     setup === "endpoint"
-      ? "Choose an API format, then enter your endpoint URL and model ID."
+      ? t("Choose an API format, then enter your endpoint URL and model ID.")
       : setup === "setup"
-      ? "Set a master password, then add your provider API key."
+      ? t("Set a master password, then add your provider API key.")
       : setup === "locked"
-        ? "Unlock your encrypted API keys to start the AI editor."
-        : "Add the optional endpoint API key to start editing.";
+        ? t("Unlock your encrypted API keys to start the AI editor.")
+        : t("Add the optional endpoint API key to start editing.");
 
   return (
     <div className="flex h-full flex-col items-center justify-center px-2 text-center">
       <div className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-accent-soft text-accent">
         <Sparkles size={18} />
       </div>
-      <div className="text-[13px] font-medium text-fg">Edit by chatting</div>
+      <div className="text-[13px] font-medium text-fg">{t("Edit by chatting")}</div>
       <Text type="supporting" color="secondary" className="mt-1 max-w-[14rem] text-[11px] leading-relaxed text-fg-muted">
         {hasOpenProject
-          ? "Describe an edit in plain language and the AI will perform it on your timeline."
-          : "Open or create a project, then describe edits in plain language."}
+          ? t("Describe an edit in plain language and the AI will perform it on your timeline.")
+          : t("Open or create a project, then describe edits in plain language.")}
       </Text>
       {hasOpenProject && setup !== "loading" && setup !== "ready" && (
         <div className="mt-4 w-full rounded-lg border border-accent/30 bg-accent-soft/50 p-3 text-left">
-          <div className="text-[11px] font-medium text-fg">Connect your model</div>
+          <div className="text-[11px] font-medium text-fg">{t("Connect your model")}</div>
           <Text type="supporting" color="secondary" className="mt-1 block text-[10px] leading-relaxed">
             {setupMessage}
           </Text>
           <Button
             label={
               setup === "locked"
-                ? "Unlock API keys"
+                ? t("Unlock API keys")
                 : setup === "endpoint"
-                  ? "Configure endpoint"
-                  : "Set up AI chat"
+                  ? t("Configure endpoint")
+                  : t("Set up AI chat")
             }
             variant="primary"
             size="sm"
@@ -118,7 +121,7 @@ function EmptyState({
           {SUGGESTIONS.map((s) => (
             <Button
               key={s}
-              label={s}
+              label={t(s)}
               variant="ghost"
               size="sm"
               onClick={() => void send(s)}
@@ -136,6 +139,7 @@ export function ChatPanel({
 }: {
   onClose?: () => void;
 }): JSX.Element {
+  const { t } = useTranslation();
   const messages = useChatStore((s) => s.messages);
   const status = useChatStore((s) => s.status);
   const error = useChatStore((s) => s.error);
@@ -178,19 +182,17 @@ export function ChatPanel({
       <header className="flex items-center gap-2 border-b border-border px-3 py-2">
         <Bot size={15} className="shrink-0 text-accent" />
         <span className="shrink-0 text-[13px] font-medium text-fg">
-          AI Editor
-        </span>
+          {t("AI Editor")}</span>
         {totalTokens > 0 && (
           <span
-            title={`${usage.inputTokens} in · ${usage.outputTokens} out`}
+            title={i18nT("{{value1}} in · {{value2}} out", { value1: usage.inputTokens, value2: usage.outputTokens })}
             className="shrink-0 rounded bg-bg-2 px-1.5 py-0.5 text-[10px] tabular-nums text-fg-muted"
           >
-            {tokenLabel} tok
-          </span>
+            {tokenLabel} {t(" tok")}</span>
         )}
         <div className="ml-auto flex items-center gap-1">
           <IconButton
-            label={dryRun ? "Dry-run on: plans without applying edits" : "Dry-run off"}
+            label={dryRun ? t("Dry-run on: plans without applying edits") : t("Dry-run off")}
             icon={<FlaskConical size={14} aria-hidden />}
             size="sm"
             variant={dryRun ? "secondary" : "ghost"}
@@ -203,8 +205,8 @@ export function ChatPanel({
           <IconButton
             label={
               autoConfirm
-                ? "Auto-approve on: destructive actions run without confirmation"
-                : "Auto-approve off: destructive actions ask first"
+                ? t("Auto-approve on: destructive actions run without confirmation")
+                : t("Auto-approve off: destructive actions ask first")
             }
             icon={<ShieldCheck size={14} aria-hidden />}
             size="sm"
@@ -218,7 +220,7 @@ export function ChatPanel({
           <ProviderModelPicker disabled={busy} />
           {lastTurnCommitted && (
             <IconButton
-              label="Undo last AI turn"
+              label={t("Undo last AI turn")}
               icon={<Undo2 size={14} aria-hidden />}
               size="sm"
               variant="ghost"
@@ -227,7 +229,7 @@ export function ChatPanel({
             />
           )}
           <IconButton
-            label="Conversation history"
+            label={t("Conversation history")}
             icon={<History size={14} aria-hidden />}
             size="sm"
             variant={historyOpen ? "secondary" : "ghost"}
@@ -237,7 +239,7 @@ export function ChatPanel({
             className="grid h-7 w-7 place-items-center rounded-md text-fg-2 transition-colors hover:bg-hover hover:text-fg disabled:opacity-40"
           />
           <Button
-            label="New chat"
+            label={t("New chat")}
             size="sm"
             variant="secondary"
             onClick={() => {
@@ -251,7 +253,7 @@ export function ChatPanel({
           </Button>
           {onClose && (
             <IconButton
-              label="Close"
+              label={t("Close")}
               icon={<X size={14} aria-hidden />}
               size="sm"
               variant="ghost"

@@ -10,6 +10,7 @@ import { useProjectRecovery } from "./hooks/useProjectRecovery";
 import { useKieAIPoller } from "./hooks/useKieAIPoller";
 import { SOCIAL_MEDIA_PRESETS, type SocialMediaCategory } from "@openreel/core";
 import { ToolcraftText as Text } from "@openreel/ui";
+import { useTranslation } from "react-i18next";
 
 const EditorInterface = lazy(() =>
   import("./components/editor/EditorInterface").then((m) => ({
@@ -25,12 +26,15 @@ const SearchModal = lazy(() =>
 const SharePage = lazy(() =>
   import("./pages/SharePage").then((m) => ({ default: m.SharePage })),
 );
-const LoadingSpinner: React.FC<{ message: string }> = ({ message }) => (
-  <div className="h-screen w-screen bg-background flex flex-col items-center justify-center">
-    <div className="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin mb-3" />
-    <Text type="supporting" color="secondary" className="text-sm text-text-secondary">{message}</Text>
-  </div>
-);
+const LoadingSpinner: React.FC<{ message: string }> = ({ message }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="h-screen w-screen bg-background flex flex-col items-center justify-center">
+      <div className="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin mb-3" />
+      <Text type="supporting" color="secondary" className="text-sm text-text-secondary">{t(message)}</Text>
+    </div>
+  );
+};
 
 const PRESET_DIMENSIONS: Record<string, SocialMediaCategory> = {
   "1080x1920": "tiktok",

@@ -1,4 +1,5 @@
-/**
+import { t } from "../i18n";
+import { t as i18nT } from "../i18n";/**
  * Secure storage service for encrypting/decrypting sensitive data (API keys)
  * using Web Crypto API with PBKDF2 key derivation and AES-GCM encryption.
  *
@@ -207,13 +208,13 @@ export function isSessionUnlocked(): boolean {
  */
 export async function setupMasterPassword(password: string): Promise<void> {
   if (password.length < 8) {
-    throw new Error("Master password must be at least 8 characters");
+    throw new Error(i18nT("Master password must be at least 8 characters"));
   }
 
   const alreadySet = await isMasterPasswordSet();
   if (alreadySet) {
     throw new Error(
-      "Master password already configured. Use changeMasterPassword instead.",
+      i18nT("Master password already configured. Use changeMasterPassword instead."),
     );
   }
 
@@ -253,7 +254,7 @@ export function getUnlockBackoffMs(): number {
 export async function unlockSession(password: string): Promise<boolean> {
   if (failedAttempts >= MAX_UNLOCK_ATTEMPTS) {
     throw new Error(
-      "Account locked after too many failed attempts. Reset secure storage to regain access.",
+      i18nT("Account locked after too many failed attempts. Reset secure storage to regain access."),
     );
   }
 
@@ -285,7 +286,7 @@ export async function unlockSession(password: string): Promise<boolean> {
   );
 
   if (!saltMeta || !verificationMeta || !verificationIvMeta) {
-    throw new Error("Master password not configured");
+    throw new Error(i18nT("Master password not configured"));
   }
 
   const salt = saltMeta.value instanceof Uint8Array
@@ -342,7 +343,7 @@ export async function changeMasterPassword(
   newPassword: string,
 ): Promise<boolean> {
   if (newPassword.length < 8) {
-    throw new Error("New password must be at least 8 characters");
+    throw new Error(i18nT("New password must be at least 8 characters"));
   }
 
   // Verify current password
@@ -371,7 +372,7 @@ export async function changeMasterPassword(
     const value = await decrypt(record.encryptedData, iv, oldKey);
     decryptedSecrets.push({
       id: record.id,
-      label: record.label,
+      label: t(record.label),
       value,
       createdAt: record.createdAt,
     });
@@ -400,7 +401,7 @@ export async function changeMasterPassword(
     const { encrypted, iv } = await encrypt(secret.value, newKey);
     const record: SecureRecord = {
       id: secret.id,
-      label: secret.label,
+      label: t(secret.label),
       encryptedData: encrypted,
       iv,
       createdAt: secret.createdAt,
@@ -427,7 +428,7 @@ export async function saveSecret(id: string, label: string, value: string): Prom
     return;
   }
   if (!derivedKey) {
-    throw new Error("Session is locked. Unlock with master password first.");
+    throw new Error(i18nT("Session is locked. Unlock with master password first."));
   }
 
   resetInactivityTimer();
@@ -467,7 +468,7 @@ export async function getSecret(id: string): Promise<string | null> {
     return (await kc.get(id)) ?? null;
   }
   if (!derivedKey) {
-    throw new Error("Session is locked. Unlock with master password first.");
+    throw new Error(i18nT("Session is locked. Unlock with master password first."));
   }
 
   resetInactivityTimer();
@@ -516,7 +517,7 @@ export async function deleteSecret(id: string): Promise<void> {
     return;
   }
   if (!derivedKey) {
-    throw new Error("Session is locked");
+    throw new Error(i18nT("Session is locked"));
   }
 
   const db = await getDatabase();
@@ -540,7 +541,7 @@ export async function listSecrets(): Promise<Array<{ id: string; label: string; 
 
   return records.map((r) => ({
     id: r.id,
-    label: r.label,
+    label: t(r.label),
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
   }));

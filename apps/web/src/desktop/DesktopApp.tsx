@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { DesktopTitleBar } from "./shell/DesktopTitleBar";
 import { Workspace } from "./shell/Workspace";
 import { DesktopStartScreen } from "./start/DesktopStartScreen";
@@ -19,6 +19,7 @@ import { SettingsDialog } from "../components/editor/settings/SettingsDialog";
 import { ToolcraftButton as Button } from "@openreel/ui";
 import { Settings, Sparkles } from "@/icons/lucide-compat";
 import "./theme/desktop-theme.css";
+import { useTranslation } from "react-i18next";
 
 function detectPlatform(): string {
   if (typeof navigator !== "undefined" && /Mac/i.test(navigator.platform)) return "darwin";
@@ -27,12 +28,31 @@ function detectPlatform(): string {
 }
 
 export function DesktopApp(): JSX.Element {
+  const { t } = useTranslation();
   const platform = detectPlatform();
   const hasProject = useProjectStore((state) => state.hasOpenProject);
   const agentChatVisible = useUIStore(
     (state) => state.panels.agentChat?.visible ?? false,
   );
   const togglePanel = useUIStore((state) => state.togglePanel);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const prevTheme = root.dataset.theme;
+    const hadDesktopClass = root.classList.contains("openreel-desktop");
+    const hadDarkClass = root.classList.contains("dark");
+    root.classList.add("openreel-desktop", "dark");
+    root.dataset.theme = "dark";
+    return () => {
+      if (!hadDesktopClass) root.classList.remove("openreel-desktop");
+      if (!hadDarkClass) root.classList.remove("dark");
+      if (prevTheme === undefined) {
+        delete root.dataset.theme;
+      } else {
+        root.dataset.theme = prevTheme;
+      }
+    };
+  }, []);
 
   // Drive native-menu actions into the app: undo/redo hit the project store
   // directly; new/open/export are broadcast as events for the relevant UI to
@@ -95,7 +115,7 @@ export function DesktopApp(): JSX.Element {
       <DesktopTitleBar platform={platform}>
         {hasProject ? (
           <Button
-            label="AI Editor"
+            label={t("AI Editor")}
             variant={agentChatVisible ? "primary" : "secondary"}
             size="sm"
             icon={<Sparkles size={15} aria-hidden />}
@@ -106,7 +126,7 @@ export function DesktopApp(): JSX.Element {
         ) : null}
         {hasProject ? <DesktopExportButton /> : null}
         <Button
-          label="Settings"
+          label={t("Settings")}
           variant="secondary"
           size="sm"
           icon={<Settings size={15} aria-hidden />}

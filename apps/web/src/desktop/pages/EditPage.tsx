@@ -9,6 +9,7 @@ import { PanelErrorBoundary } from "../../components/ErrorBoundary";
 import { Icon } from "@/icons/Icon";
 import { useUIStore } from "../../stores/ui-store";
 import { useResizable } from "../editor/useResizable";
+import { useTranslation } from "react-i18next";
 
 const Preview = lazy(() =>
   import("../../components/editor/Preview").then((m) => ({ default: m.Preview })),
@@ -23,11 +24,11 @@ const ChatPanel = lazy(() =>
 );
 
 function PanelLoading(): JSX.Element {
+  const { t } = useTranslation();
   return (
     <div className="grid h-full place-items-center">
       <Text type="supporting" color="secondary" className="text-xs">
-        Loading…
-      </Text>
+        {t("Loading…")}</Text>
     </div>
   );
 }
@@ -99,6 +100,7 @@ function RowHandle({
 }
 
 export function EditPage(): JSX.Element {
+  const { t } = useTranslation();
   const chatVisible = useUIStore(
     (state) => state.panels.agentChat?.visible ?? false,
   );
@@ -156,18 +158,18 @@ export function EditPage(): JSX.Element {
       style={gridStyle}
       data-testid="desktop-edit-page"
     >
-      <DockRegion label="Media" name="Media" area="media" icon="photo.on.rectangle">
+      <DockRegion label={t("Media")} name="Media" area="media" icon="photo.on.rectangle">
         <AssetsPanel />
         <ColumnHandle edge="right" onPointerDown={mediaW.onHandlePointerDown} />
       </DockRegion>
 
-      <DockRegion label="Viewer" name="Viewer" area="stage" icon="play.fill" className="bg-stage-bg">
+      <DockRegion label={t("Viewer")} name="Viewer" area="stage" icon="play.fill" className="bg-stage-bg">
         <Suspense fallback={<PanelLoading />}>
           <Preview />
         </Suspense>
       </DockRegion>
 
-      <DockRegion label="Inspector" name="Inspector" area="inspector" icon="slider.horizontal.3">
+      <DockRegion label={t("Inspector")} name="Inspector" area="inspector" icon="slider.horizontal.3">
         <InspectorPanel />
         <ColumnHandle edge="left" onPointerDown={inspectorW.onHandlePointerDown} />
       </DockRegion>
@@ -188,7 +190,7 @@ export function EditPage(): JSX.Element {
         </div>
       ) : null}
 
-      <DockRegion label="Timeline" name="Timeline" area="timeline" icon="rectangle.split.3x1" className="bg-tl-bg">
+      <DockRegion label={t("Timeline")} name="Timeline" area="timeline" icon="rectangle.split.3x1" className="bg-tl-bg">
         <Suspense fallback={<PanelLoading />}>
           <Timeline />
         </Suspense>

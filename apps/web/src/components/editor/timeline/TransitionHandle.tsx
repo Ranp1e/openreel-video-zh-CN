@@ -5,6 +5,8 @@ import type { ResolvedTransitionHandle } from "./transition-handles";
 import { useProjectStore } from "../../../stores/project-store";
 import { getTransitionBridge } from "../../../bridges/transition-bridge";
 import { toast } from "../../../stores/notification-store";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 const BADGE_SIZE = 18;
 const MENU_WIDTH = 200;
@@ -22,6 +24,7 @@ export const TransitionHandle: React.FC<TransitionHandleProps> = ({
   isSelected,
   onSelect,
 }) => {
+  const { t: tr } = useTranslation();
   const { centerX, transition, clipA, clipB, edge } = handle;
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{
@@ -58,11 +61,11 @@ export const TransitionHandle: React.FC<TransitionHandleProps> = ({
       setOpen(false);
       if (transition) {
         await updateClipTransition(transition.id, { type });
-        toast.success("Transition updated", type);
+        toast.success(i18nT("Transition updated"), type);
         return;
       }
       if (!bridge.isInitialized()) {
-        toast.error("Transition engine not ready", "Try again in a moment.");
+        toast.error(i18nT("Transition engine not ready"), i18nT("Try again in a moment."));
         return;
       }
       const params = bridge.getDefaultParams(type);
@@ -73,12 +76,12 @@ export const TransitionHandle: React.FC<TransitionHandleProps> = ({
         const created = bridge.getTransition(result.transitionId);
         if (created) {
           await addClipTransition(created);
-          toast.success("Transition added", `${type} · 1.0s`);
+          toast.success(i18nT("Transition added"), i18nT("{{value1}} · 1.0s", { value1: type }));
           return;
         }
       }
       toast.error(
-        "Transition failed",
+        i18nT("Transition failed"),
         result.error || "Could not create transition",
       );
     },
@@ -97,19 +100,21 @@ export const TransitionHandle: React.FC<TransitionHandleProps> = ({
     setOpen(false);
     if (!transition) return;
     await removeClipTransition(transition.id);
-    toast.success("Transition removed", "Hard cut restored");
+    toast.success(i18nT("Transition removed"), i18nT("Hard cut restored"));
   }, [transition, removeClipTransition]);
 
   const label = transition
-    ? `${transition.type} · ${transition.duration.toFixed(1)}s`
+    ? `${tr(transition.type)} · ${transition.duration.toFixed(1)}s`
     : edge === "in"
-      ? "Add intro transition"
+      ? tr("Add intro transition")
       : edge === "out"
-        ? "Add outro transition"
-        : "Add transition";
-  const ariaLabel = edge
-    ? `Edit ${edge === "in" ? "intro" : "outro"} transition: ${label}`
-    : `Edit transition between clips: ${label}`;
+        ? tr("Add outro transition")
+        : tr("Add transition");
+  const ariaLabel = edge === "in"
+    ? tr("Edit intro transition: {{label}}", { label })
+    : edge === "out"
+      ? tr("Edit outro transition: {{label}}", { label })
+      : tr("Edit transition between clips: {{label}}", { label });
   const isActive = Boolean(transition) || isSelected || open;
 
   const menu =
@@ -137,16 +142,14 @@ export const TransitionHandle: React.FC<TransitionHandleProps> = ({
             >
               <div className="py-1 max-h-72 overflow-y-auto">
                 <div className="px-3 py-1.5 text-[11px] font-semibold text-fg-muted uppercase tracking-wide">
-                  Transition
-                </div>
+                  {tr("Transition")}</div>
                 {transition && (
                   <button
                     type="button"
                     onClick={handleRemove}
                     className="w-full flex items-center px-3 py-2 text-[12px] font-medium text-destructive hover:bg-hover transition-colors text-left"
                   >
-                    Remove transition
-                  </button>
+                    {tr("Remove transition")}</button>
                 )}
                 {types.map((t) => (
                   <button

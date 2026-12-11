@@ -41,4 +41,26 @@ describe("GeneralPanel project frame rate", () => {
 
     expect(updateSettings).toHaveBeenCalledWith({ frameRate: 60 });
   });
+
+  it("omits social platform branding and keeps preset cards and Apply button layout intact", () => {
+    const { container } = render(<GeneralPanel />);
+
+    expect(container.textContent).not.toMatch(/TikTok|Reels|YouTube/i);
+
+    const presetCard = screen.getByRole("button", { name: "9:16 Vertical" });
+    expect(presetCard.className).toContain("flex-col");
+    const presetTexts = presetCard.querySelectorAll("span");
+    expect(presetTexts.length).toBeGreaterThanOrEqual(2);
+    expect(presetTexts[0].className).toContain("block");
+    expect(presetTexts[1].className).toContain("block");
+
+    const applyButton = screen.getByRole("button", { name: "Apply" });
+    expect(applyButton.className).toContain("shrink-0");
+    expect(applyButton.className).toContain("whitespace-nowrap");
+
+    const widthField = screen
+      .getByRole("spinbutton", { name: "Width" })
+      .closest('[data-slot="toolcraft-number-input-control"]');
+    expect(widthField?.className).toContain("flex-1");
+  });
 });

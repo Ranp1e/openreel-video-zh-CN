@@ -9,6 +9,8 @@ import {
 } from "../../services/auto-save";
 import { useProjectStore } from "../../stores/project-store";
 import { useAnalytics, AnalyticsEvents } from "../../hooks/useAnalytics";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 interface RecentProject {
   id: string;
@@ -24,6 +26,7 @@ interface RecentProjectsProps {
 export const RecentProjects: React.FC<RecentProjectsProps> = ({
   onProjectSelected,
 }) => {
+  const { t } = useTranslation();
   const [recentProjects, setRecentProjects] = useState<RecentProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadingProjectId, setLoadingProjectId] = useState<string | null>(null);
@@ -100,10 +103,19 @@ export const RecentProjects: React.FC<RecentProjectsProps> = ({
       (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24),
     );
 
-    if (diffDays === 0) return "Today";
-    if (diffDays === 1) return "Yesterday";
-    if (diffDays < 7) return `${diffDays} days ago`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    if (diffDays === 0) return t("Today");
+    if (diffDays === 1) return t("Yesterday");
+    if (diffDays < 7) {
+      return t(diffDays === 1 ? "{{count}} day ago" : "{{count}} days ago", {
+        count: diffDays,
+      });
+    }
+    if (diffDays < 30) {
+      const weeks = Math.max(1, Math.floor(diffDays / 7));
+      return t(weeks === 1 ? "{{count}} week ago" : "{{count}} weeks ago", {
+        count: weeks,
+      });
+    }
 
     return date.toLocaleDateString();
   };
@@ -113,8 +125,7 @@ export const RecentProjects: React.FC<RecentProjectsProps> = ({
       <div className="flex flex-col items-center justify-center py-20">
         <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mb-4" />
         <Text type="supporting" color="secondary" className="text-sm text-text-secondary">
-          Loading recent projects...
-        </Text>
+          {t("Loading recent projects...")}</Text>
       </div>
     );
   }
@@ -126,12 +137,9 @@ export const RecentProjects: React.FC<RecentProjectsProps> = ({
           <Clock size={24} className="text-text-muted" />
         </div>
         <Text type="body" color="primary" weight="medium" className="text-base text-text-primary mb-2">
-          No Recent Projects
-        </Text>
+          {t("No Recent Projects")}</Text>
         <Text type="supporting" color="secondary" className="text-sm text-text-muted text-center max-w-md">
-          Your recently opened projects will appear here. Start a new project or
-          use a template to get started.
-        </Text>
+          {t("Your recently opened projects will appear here. Start a new project or use a template to get started.")}</Text>
       </div>
     );
   }
@@ -140,7 +148,7 @@ export const RecentProjects: React.FC<RecentProjectsProps> = ({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <Text type="label" color="primary" weight="medium" className="text-sm text-text-primary">
-          Recent Projects ({recentProjects.length})
+          {t("Recent Projects ({{count}})", { count: recentProjects.length })}
         </Text>
       </div>
 
@@ -153,7 +161,7 @@ export const RecentProjects: React.FC<RecentProjectsProps> = ({
               className="group relative flex flex-col bg-background-tertiary rounded-xl border border-border hover:border-primary/40 hover:bg-background-elevated transition-all overflow-hidden"
             >
               <ClickableCard
-                label={`Open ${project.name}`}
+                label={i18nT("Open {{value1}}", { value1: project.name })}
                 onClick={() => handleSelectProject(project)}
                 isDisabled={isLoadingThis}
                 padding={0}
@@ -180,7 +188,7 @@ export const RecentProjects: React.FC<RecentProjectsProps> = ({
               </ClickableCard>
 
               <IconButton
-                label="Remove from recent"
+                label={t("Remove from recent")}
                 onClick={(e) => handleRemoveProject(project.id, e)}
                 icon={<Trash2 size={14} aria-hidden />}
                 size="sm"
@@ -193,8 +201,7 @@ export const RecentProjects: React.FC<RecentProjectsProps> = ({
       </div>
 
       <Text type="supporting" color="secondary" className="text-xs text-text-muted text-center">
-        Recent projects are stored locally in your browser
-      </Text>
+        {t("Recent projects are stored locally in your browser")}</Text>
     </div>
   );
 };

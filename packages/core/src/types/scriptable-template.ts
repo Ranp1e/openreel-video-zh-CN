@@ -330,31 +330,6 @@ export const SOCIAL_MEDIA_CATEGORY_INFO: Array<{
   icon: string;
   platform: string;
 }> = [
-  { id: "tiktok", name: "TikTok", icon: "smartphone", platform: "TikTok" },
-  { id: "instagram-reels", name: "Reels", icon: "film", platform: "Instagram" },
-  {
-    id: "instagram-stories",
-    name: "Stories",
-    icon: "clock",
-    platform: "Instagram",
-  },
-  { id: "instagram-post", name: "Post", icon: "square", platform: "Instagram" },
-  {
-    id: "youtube-shorts",
-    name: "Shorts",
-    icon: "smartphone",
-    platform: "YouTube",
-  },
-  { id: "youtube-video", name: "Video", icon: "monitor", platform: "YouTube" },
-  { id: "facebook", name: "Facebook", icon: "users", platform: "Facebook" },
-  { id: "twitter", name: "Twitter/X", icon: "at-sign", platform: "Twitter" },
-  { id: "linkedin", name: "LinkedIn", icon: "briefcase", platform: "LinkedIn" },
-  {
-    id: "pinterest",
-    name: "Pinterest",
-    icon: "bookmark",
-    platform: "Pinterest",
-  },
   { id: "intro", name: "Intro", icon: "play", platform: "General" },
   { id: "outro", name: "Outro", icon: "square", platform: "General" },
   { id: "promo", name: "Promo", icon: "megaphone", platform: "General" },

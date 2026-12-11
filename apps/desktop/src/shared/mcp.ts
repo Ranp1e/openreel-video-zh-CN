@@ -1,5 +1,5 @@
-import os from "node:os";
 import path from "node:path";
+import { resolveConfiguredPaths } from "./paths-config";
 
 export interface McpEndpoint {
   readonly url: string;
@@ -14,9 +14,9 @@ export interface McpEndpoint {
  * app.getPath. Overridable for tests / non-standard setups.
  */
 export function endpointFilePath(): string {
-  const override = process.env.OPENREEL_MCP_ENDPOINT_FILE;
+  const override = process.env.OPENREEL_MCP_ENDPOINT_FILE?.trim();
   if (override && override.length > 0) return override;
-  return path.join(os.homedir(), ".openreel", "mcp-endpoint.json");
+  return path.join(resolveConfiguredPaths().mcpDir, "mcp-endpoint.json");
 }
 
 export const MCP_PROTOCOL_PATH = "/mcp";

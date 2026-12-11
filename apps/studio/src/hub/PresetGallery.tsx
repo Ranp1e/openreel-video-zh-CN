@@ -1,14 +1,21 @@
 import { useMemo, useState } from "react";
 import { Icon } from "../icons";
 import { listBehaviors, registerAllBehaviors } from "../effect/behaviors/registry";
+import { useTranslation } from "react-i18next";
 
 registerAllBehaviors();
 
 type Filter = "all" | "subject" | "filter";
 
 export function PresetGallery({ onOpen }: { onOpen: (id: string) => void }) {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState<Filter>("all");
   const presets = useMemo(() => listBehaviors().filter((b) => b.kind === "preset"), []);
+  const filterLabels: Record<Filter, string> = {
+    all: t("All"),
+    subject: t("Subject"),
+    filter: t("Filter"),
+  };
   const visible = presets.filter((p) => {
     if (filter === "all") return true;
     if (filter === "subject") return p.acceptsSubjects.some((k) => k !== "full_frame");
@@ -25,7 +32,7 @@ export function PresetGallery({ onOpen }: { onOpen: (id: string) => void }) {
             onClick={() => setFilter(f)}
             className={`rounded border px-3 py-1 capitalize ${filter === f ? "border-blue-500 text-white" : "border-zinc-800 text-zinc-400 hover:border-zinc-700"}`}
           >
-            {f}
+            {filterLabels[f]}
           </button>
         ))}
       </div>
@@ -40,7 +47,7 @@ export function PresetGallery({ onOpen }: { onOpen: (id: string) => void }) {
             <div className="mb-2 flex aspect-video w-full items-center justify-center rounded bg-zinc-950 text-zinc-700">
               <Icon name={preset.iconName} size={20} />
             </div>
-            <span className="text-xs text-zinc-200">{preset.label}</span>
+            <span className="text-xs text-zinc-200">{t(preset.label)}</span>
           </button>
         ))}
       </div>

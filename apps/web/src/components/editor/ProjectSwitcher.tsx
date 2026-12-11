@@ -16,23 +16,26 @@ import { ToolcraftText as Text } from "@openreel/ui";
 import { ToolcraftTextInputControl } from "@openreel/ui";
 import { useProjectStore } from "../../stores/project-store";
 import { autoSaveManager, type AutoSaveMetadata } from "../../services/auto-save";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 function formatTimeAgo(timestamp: number): string {
   const seconds = Math.floor((Date.now() - timestamp) / 1000);
-  if (seconds < 60) return "just now";
+  if (seconds < 60) return i18nT("just now");
   if (seconds < 3600) {
     const mins = Math.floor(seconds / 60);
-    return `${mins}m ago`;
+    return i18nT("{{count}}m ago", { count: mins });
   }
   if (seconds < 86400) {
     const hours = Math.floor(seconds / 3600);
-    return `${hours}h ago`;
+    return i18nT("{{count}}h ago", { count: hours });
   }
   const days = Math.floor(seconds / 86400);
-  return `${days}d ago`;
+  return i18nT("{{count}}d ago", { count: days });
 }
 
 export const ProjectSwitcher: React.FC = () => {
+  const { t } = useTranslation();
   const { project, createNewProject, recoverFromAutoSave, renameProject } = useProjectStore();
   const [isOpen, setIsOpen] = useState(false);
   const [savedProjects, setSavedProjects] = useState<AutoSaveMetadata[]>([]);
@@ -159,15 +162,15 @@ export const ProjectSwitcher: React.FC = () => {
             <Text
               type="supporting"
               color="secondary"
+              display="block"
               className="mb-2 text-xs font-medium uppercase tracking-wider"
             >
-              Current Project
-            </Text>
+              {t("Current Project")}</Text>
             {isEditing ? (
               <div className="flex items-center gap-2">
                 <ToolcraftTextInputControl
                   ref={inputRef}
-                  label="Project name"
+                  label={t("Project name")}
                   isLabelHidden
                   size="sm"
                   width="100%"
@@ -178,7 +181,7 @@ export const ProjectSwitcher: React.FC = () => {
                   className="flex-1 bg-background-secondary border-primary text-text-primary"
                 />
                 <IconButton
-                  label="Save project name"
+                  label={t("Save project name")}
                   onClick={handleSaveName}
                   variant="secondary"
                   size="sm"
@@ -201,7 +204,7 @@ export const ProjectSwitcher: React.FC = () => {
                   {project.name}
                 </Text>
                 <IconButton
-                  label="Rename project"
+                  label={t("Rename project")}
                   onClick={() => setIsEditing(true)}
                   variant="ghost"
                   size="sm"
@@ -214,7 +217,7 @@ export const ProjectSwitcher: React.FC = () => {
 
           <div className="p-2">
             <ClickableCard
-              label="New Project"
+              label={t("New Project")}
               onClick={handleNewProject}
               padding={3}
               variant="transparent"
@@ -224,12 +227,10 @@ export const ProjectSwitcher: React.FC = () => {
                 <Plus className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <Text type="supporting" color="primary" className="text-sm font-medium">
-                  New Project
-                </Text>
-                <Text type="supporting" color="secondary" className="text-xs">
-                  Start fresh with a new canvas
-                </Text>
+                <Text type="supporting" color="primary" display="block" className="text-sm font-medium">
+                  {t("New Project")}</Text>
+                <Text type="supporting" color="secondary" display="block" className="text-xs">
+                  {t("Start fresh with a new canvas")}</Text>
               </div>
             </ClickableCard>
           </div>
@@ -244,15 +245,14 @@ export const ProjectSwitcher: React.FC = () => {
                     color="secondary"
                     className="text-xs font-medium uppercase tracking-wider"
                   >
-                  Recent Projects
-                  </Text>
+                  {t("Recent Projects")}</Text>
                 </div>
               </div>
               <div className="max-h-64 overflow-y-auto px-2 pb-2">
                 {otherProjects.map((save) => (
                   <ClickableCard
                     key={save.id}
-                    label={`Open ${save.projectName}`}
+                    label={i18nT("Open {{value1}}", { value1: save.projectName })}
                     onClick={() => handleSwitchProject(save.id)}
                     isDisabled={isLoading}
                     padding={3}
@@ -266,11 +266,12 @@ export const ProjectSwitcher: React.FC = () => {
                       <Text
                         type="supporting"
                         color="primary"
+                        display="block"
                         className="truncate text-sm font-medium group-hover:text-primary"
                       >
                         {save.projectName}
                       </Text>
-                      <Text type="supporting" color="secondary" className="text-xs">
+                      <Text type="supporting" color="secondary" display="block" className="text-xs">
                         {formatTimeAgo(save.timestamp)}
                       </Text>
                     </div>

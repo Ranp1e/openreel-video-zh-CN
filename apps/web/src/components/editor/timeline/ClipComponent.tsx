@@ -21,6 +21,8 @@ import {
 } from "../panels/EffectsTransitionsPanel";
 import { parseEditorEffectDropPayload } from "./effect-drop";
 import { getVisibleRepeatRange } from "./visible-repeat-range";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 interface ClipComponentProps {
   clip: Clip;
@@ -65,6 +67,7 @@ export const ClipComponent: React.FC<ClipComponentProps> = ({
   onSnapIndicator,
   onTrimClip,
 }) => {
+  useTranslation();
   const mediaItem = useProjectStore((state) => state.getMediaItem(clip.mediaId));
   const snapSettings = useUIStore((state) => state.snapSettings);
   const effectApplicationClipId = useUIStore(
@@ -284,7 +287,7 @@ export const ClipComponent: React.FC<ClipComponentProps> = ({
 
       const bridge = getTransitionBridge();
       if (!bridge.isInitialized()) {
-        toast.error("Transition engine not ready", "Try again in a moment.");
+        toast.error(i18nT("Transition engine not ready"), i18nT("Try again in a moment."));
         return;
       }
       const defaultParams = {
@@ -317,13 +320,13 @@ export const ClipComponent: React.FC<ClipComponentProps> = ({
               : transition.edge === "out"
                 ? "Outro transition applied"
                 : "Transition applied",
-            `${transitionType} • ${transition.duration.toFixed(1)}s`,
+            i18nT("{{value1}} • {{value2}}s", { value1: transitionType, value2: transition.duration.toFixed(1) }),
           );
           return;
         }
       }
       toast.error(
-        "Transition failed",
+        i18nT("Transition failed"),
         result.error || "Could not create transition",
       );
     },
@@ -374,12 +377,12 @@ export const ClipComponent: React.FC<ClipComponentProps> = ({
           .getState()
           .addVideoEffect(clip.id, effectType, effectPayload?.effectParams);
         if (result) {
-          toast.success("Effect applied", `${effectType} added`);
+          toast.success(i18nT("Effect applied"), i18nT("{{value1}} added", { value1: effectType }));
           // Auto-select the clip so the user sees the new effect in
           // the inspector.
           useUIStore.getState().select({ id: clip.id, type: "clip" });
         } else {
-          toast.error("Effect failed", "Could not apply effect");
+          toast.error(i18nT("Effect failed"), i18nT("Could not apply effect"));
         }
         return;
       }
@@ -781,7 +784,7 @@ export const ClipComponent: React.FC<ClipComponentProps> = ({
           ref={clipRef}
           role="button"
           tabIndex={track.locked ? -1 : 0}
-          aria-label={`Select clip ${clipName}`}
+          aria-label={i18nT("Select clip {{value1}}", { value1: clipName })}
           aria-pressed={isSelected}
           onClick={handleClick}
           data-timeline-clip
@@ -819,7 +822,7 @@ export const ClipComponent: React.FC<ClipComponentProps> = ({
             pointerEvents: isDragging ? 'none' : 'auto',
           }}
         >
-      {isSelected && !track.locked && <TimelineTouchMoveHandle label={`Move ${clipName}`} onPointerDown={(event) => touchGesture.start(event, handleMouseDown)} />}
+      {isSelected && !track.locked && <TimelineTouchMoveHandle label={i18nT("Move {{value1}}", { value1: clipName })} onPointerDown={(event) => touchGesture.start(event, handleMouseDown)} />}
       {isApplyingEffect && (
         <>
           <div className="absolute -inset-px rounded-lg border border-amber-300/80 shadow-[0_0_18px_rgba(251,191,36,0.55)] pointer-events-none animate-pulse" />
@@ -977,7 +980,7 @@ export const ClipComponent: React.FC<ClipComponentProps> = ({
                 key={kf.id}
                 className="absolute w-2 h-2 bg-yellow-400 rotate-45 border border-yellow-600"
                 style={{ left: `${posPercent}%`, marginLeft: "-4px" }}
-                title={`${kf.property} @ ${kf.time.toFixed(2)}s`}
+                title={i18nT("{{value1}} @ {{value2}}s", { value1: kf.property, value2: kf.time.toFixed(2) })}
               />
             );
           })}
@@ -988,7 +991,7 @@ export const ClipComponent: React.FC<ClipComponentProps> = ({
         <>
           <div
             data-timeline-trim="left"
-            aria-label={`Trim start of ${clipName}`}
+            aria-label={i18nT("Trim start of {{value1}}", { value1: clipName })}
             onPointerDown={(event) => touchGesture.start(event, handleTrimMouseDown("left"))}
             onMouseDown={handleTrimMouseDown("left")}
             className={`absolute left-0 top-0 bottom-0 w-2 cursor-ew-resize z-20 flex items-center justify-center transition-opacity ${
@@ -1003,7 +1006,7 @@ export const ClipComponent: React.FC<ClipComponentProps> = ({
           </div>
           <div
             data-timeline-trim="right"
-            aria-label={`Trim end of ${clipName}`}
+            aria-label={i18nT("Trim end of {{value1}}", { value1: clipName })}
             onPointerDown={(event) => touchGesture.start(event, handleTrimMouseDown("right"))}
             onMouseDown={handleTrimMouseDown("right")}
             className={`absolute right-0 top-0 bottom-0 w-2 cursor-ew-resize z-20 flex items-center justify-center transition-opacity ${

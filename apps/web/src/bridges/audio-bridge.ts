@@ -7,6 +7,7 @@ import type {
 import { AudioEffectsEngine, getAudioEffectsEngine } from "@openreel/core";
 import { useEngineStore } from "../stores/engine-store";
 import { useProjectStore } from "../stores/project-store";
+import { t as i18nT } from "../i18n";
 
 export const VOLUME_MIN = 0;
 export const VOLUME_MAX = 4;
@@ -230,13 +231,13 @@ export class AudioBridge {
     const engineState = useEngineStore.getState();
 
     if (!engineState.initialized) {
-      throw new Error("EngineStore must be initialized before AudioBridge");
+      throw new Error(i18nT("EngineStore must be initialized before AudioBridge"));
     }
 
     this.audioEngine = engineState.audioEngine;
 
     if (!this.audioEngine) {
-      throw new Error("AudioEngine not available in EngineStore");
+      throw new Error(i18nT("AudioEngine not available in EngineStore"));
     }
 
     this.initialized = true;

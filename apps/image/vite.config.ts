@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   assetsInclude: ["**/*.wasm"],
   resolve: {
+    dedupe: ["react", "react-dom"],
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
@@ -16,26 +17,17 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: (id) => {
-          if (id.includes("node_modules/react") || id.includes("node_modules/react-dom") || id.includes("node_modules/scheduler")) {
+          if (/[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/.test(id)) {
             return "vendor-react";
           }
-          if (id.includes("node_modules/zustand")) {
+          if (/[\\/]node_modules[\\/]zustand[\\/]/.test(id)) {
             return "vendor-zustand";
           }
-          if (id.includes("node_modules/@radix-ui")) {
+          if (/[\\/]node_modules[\\/]@radix-ui[\\/]/.test(id)) {
             return "vendor-radix";
           }
-          if (id.includes("node_modules/lucide-react")) {
+          if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) {
             return "vendor-icons";
-          }
-          if (id.includes("components/editor/canvas/Canvas")) {
-            return "editor-canvas";
-          }
-          if (id.includes("components/editor/ExportDialog")) {
-            return "editor-export";
-          }
-          if (id.includes("components/editor/inspector")) {
-            return "editor-inspector";
           }
         },
       },

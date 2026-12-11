@@ -14,6 +14,7 @@ import type {
   MulticamVadTrack,
   MulticamCalibrationRange,
 } from "@openreel/core";
+import { t as i18nT } from "../../../i18n";
 
 export interface MulticamSyncAnalysis {
   results: Map<string, SyncResult>;
@@ -166,7 +167,7 @@ export async function analyzeMulticamSyncInWorker(
   referenceAngleId: string,
 ): Promise<MulticamSyncAnalysis> {
   const referenceBuffer = buffers.get(referenceAngleId);
-  if (!referenceBuffer) throw new Error("The multicam reference audio is missing.");
+  if (!referenceBuffer) throw new Error(i18nT("The multicam reference audio is missing."));
   const reference = prepareMulticamAnalysisAudio(referenceBuffer, 1_000);
   const results = new Map<string, SyncResult>();
   const drift: Record<string, MulticamDriftModel> = {};
@@ -184,19 +185,19 @@ export async function analyzeMulticamSyncInWorker(
     const model = await new Promise<MulticamDriftModel>((resolve, reject) => {
       const timeout = setTimeout(() => {
         worker.terminate();
-        reject(new Error("Audio synchronization timed out. Try shorter source clips or set offsets manually."));
+        reject(new Error(i18nT("Audio synchronization timed out. Try shorter source clips or set offsets manually.")));
       }, 60_000);
       worker.onmessage = (event: MessageEvent<{ requestId: string; type: string; model?: MulticamDriftModel; message?: string }>) => {
         if (event.data.requestId !== requestId) return;
         clearTimeout(timeout);
         worker.terminate();
         if (event.data.type === "result" && event.data.model) resolve(event.data.model);
-        else reject(new Error(event.data.message ?? "Audio synchronization failed."));
+        else reject(new Error(event.data.message ? i18nT(event.data.message) : i18nT("Audio synchronization failed.")));
       };
       worker.onerror = (event) => {
         clearTimeout(timeout);
         worker.terminate();
-        reject(new Error(event.message || "Audio synchronization worker failed."));
+        reject(new Error(event.message ? i18nT(event.message) : i18nT("Audio synchronization worker failed.")));
       };
       worker.postMessage({
         requestId,

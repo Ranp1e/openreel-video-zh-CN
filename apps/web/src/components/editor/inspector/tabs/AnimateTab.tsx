@@ -8,6 +8,7 @@ import {
   TextAnimationSection,
 } from "../";
 import { InspectorSection } from "../shell/InspectorSection";
+import { useTranslation } from "react-i18next";
 
 export interface AnimateTabProps {
   clipId: string;
@@ -20,9 +21,10 @@ export const AnimateTab: React.FC<AnimateTabProps> = ({
   clipType,
   showTextSection,
 }) => {
+  const { t } = useTranslation();
   return (
     <>
-      <InspectorSection title="Keyframes" sectionId="keyframes">
+      <InspectorSection title={t("Keyframes")} sectionId="keyframes">
         <KeyframesSection clipId={clipId} />
       </InspectorSection>
       {(clipType === "video" ||
@@ -32,7 +34,7 @@ export const AnimateTab: React.FC<AnimateTabProps> = ({
         clipType === "svg" ||
         clipType === "sticker") && (
         <InspectorSection
-          title="Transitions"
+          title={t("Transitions")}
           sectionId="transitions"
           defaultOpen={false}
         >
@@ -45,7 +47,7 @@ export const AnimateTab: React.FC<AnimateTabProps> = ({
         clipType === "svg" ||
         clipType === "sticker") && (
         <InspectorSection
-          title="Motion Presets"
+          title={t("Motion Presets")}
           sectionId="motion-presets"
           defaultOpen={false}
         >
@@ -59,7 +61,7 @@ export const AnimateTab: React.FC<AnimateTabProps> = ({
         clipType === "svg" ||
         clipType === "sticker") && (
         <InspectorSection
-          title="Motion Path"
+          title={t("Motion Path")}
           sectionId="motion-path"
           defaultOpen={false}
         >
@@ -73,7 +75,7 @@ export const AnimateTab: React.FC<AnimateTabProps> = ({
         clipType === "svg" ||
         clipType === "sticker") && (
         <InspectorSection
-          title="Emphasis Animation"
+          title={t("Emphasis Animation")}
           sectionId="emphasis-animation"
           defaultOpen={false}
         >
@@ -82,7 +84,7 @@ export const AnimateTab: React.FC<AnimateTabProps> = ({
       )}
       {showTextSection && (
         <InspectorSection
-          title="Text Animation"
+          title={t("Text Animation")}
           sectionId="text-animation"
           defaultOpen={false}
         >

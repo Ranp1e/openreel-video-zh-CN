@@ -118,6 +118,23 @@ export async function rotateMcpToken(): Promise<McpStatus> {
   return getMcpStatus();
 }
 
+export function relocateMcpEndpointFile(previousFilePath: string): void {
+  const nextFilePath = endpointFilePath();
+  if (previousFilePath && previousFilePath !== nextFilePath) {
+    try {
+      rmSync(previousFilePath, { force: true });
+    } catch {
+      // best-effort cleanup
+    }
+  }
+  if (!state) return;
+  writeEndpointFile({
+    url: endpointUrl(state.running.port),
+    port: state.running.port,
+    token: state.tokenHolder.value,
+  });
+}
+
 function loopbackRpc(
   port: number,
   token: string,

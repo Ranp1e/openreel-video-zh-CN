@@ -1,5 +1,6 @@
 import * as React from "react"
 import { ChevronRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "../lib/utils"
 
@@ -32,13 +33,14 @@ export function ToolcraftPanelSection({
   sectionId,
   title,
 }: ToolcraftPanelSectionProps): React.JSX.Element {
+  const { t } = useTranslation()
   const [uncontrolledCollapsed, setUncontrolledCollapsed] =
     React.useState(defaultCollapsed)
   const collapsed = controlledCollapsed ?? uncontrolledCollapsed
-  const titleText = getReactNodeText(title).trim() || "section"
+  const titleText = getReactNodeText(title).trim() || t("section")
   const collapseLabel = collapsed
-    ? `Expand ${titleText} section`
-    : `Collapse ${titleText} section`
+    ? t("Expand {{title}} section", { title: titleText })
+    : t("Collapse {{title}} section", { title: titleText })
 
   const toggleCollapsed = React.useCallback(() => {
     if (!collapsible) return

@@ -1,4 +1,4 @@
-export type VideoResolution = "720p" | "1080p" | "1440p" | "4k";
+import { t as i18nT } from "../i18n";export type VideoResolution = "720p" | "1080p" | "1440p" | "4k";
 export type FrameRate = 30 | 60;
 export type WebcamResolution = "480p" | "720p" | "1080p";
 export type RecordingStatus =
@@ -152,7 +152,7 @@ export class ScreenRecorderService {
   async startRecording(options: RecordingOptions): Promise<void> {
     if (!this.screenStream) {
       throw new Error(
-        "Screen stream not initialized. Call requestPermissions first.",
+        i18nT("Screen stream not initialized. Call requestPermissions first."),
       );
     }
 

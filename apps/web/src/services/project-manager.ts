@@ -1,6 +1,8 @@
 import type { Project, ProjectSettings } from "@openreel/core";
 import { normalizeProjectStoredFields } from "@openreel/core";
 import { v4 as uuidv4 } from "uuid";
+import { t as ti } from "../i18n";
+import { t as i18nT } from "../i18n";
 
 interface FilePickerAcceptType {
   description: string;
@@ -81,60 +83,6 @@ const DEFAULT_TEMPLATES: ProjectTemplate[] = [
     settings: { width: 1920, height: 1080, frameRate: 30 },
   },
   {
-    id: "youtube-landscape",
-    name: "YouTube Landscape",
-    description: "1920x1080 at 30fps - Standard YouTube format",
-    category: "Social Media",
-    settings: { width: 1920, height: 1080, frameRate: 30 },
-    tracks: [
-      { type: "video", name: "Main Video" },
-      { type: "audio", name: "Background Music" },
-      { type: "audio", name: "Voiceover" },
-    ],
-  },
-  {
-    id: "youtube-short",
-    name: "YouTube Shorts",
-    description: "1080x1920 at 60fps - Vertical short-form content",
-    category: "Social Media",
-    settings: { width: 1080, height: 1920, frameRate: 60 },
-    tracks: [
-      { type: "video", name: "Main Video" },
-      { type: "audio", name: "Audio" },
-      { type: "text", name: "Captions" },
-    ],
-  },
-  {
-    id: "tiktok",
-    name: "TikTok",
-    description: "1080x1920 at 60fps - Optimized for TikTok",
-    category: "Social Media",
-    settings: { width: 1080, height: 1920, frameRate: 60 },
-    tracks: [
-      { type: "video", name: "Main" },
-      { type: "audio", name: "Sound" },
-    ],
-  },
-  {
-    id: "instagram-reel",
-    name: "Instagram Reel",
-    description: "1080x1920 at 30fps - Instagram Reels format",
-    category: "Social Media",
-    settings: { width: 1080, height: 1920, frameRate: 30 },
-    tracks: [
-      { type: "video", name: "Video" },
-      { type: "audio", name: "Audio" },
-    ],
-  },
-  {
-    id: "instagram-post",
-    name: "Instagram Post",
-    description: "1080x1080 at 30fps - Square format for posts",
-    category: "Social Media",
-    settings: { width: 1080, height: 1080, frameRate: 30 },
-    tracks: [{ type: "video", name: "Video" }],
-  },
-  {
     id: "cinematic-4k",
     name: "Cinematic 4K",
     description: "3840x2160 at 24fps - Film-like quality",
@@ -187,7 +135,7 @@ class ProjectManager {
   private parseProjectContent(content: string): Project {
     const trimmed = content.trim();
     if (!trimmed) {
-      throw new Error("Project file is empty");
+      throw new Error(i18nT("Project file is empty"));
     }
 
     let parsed: unknown;
@@ -200,7 +148,7 @@ class ProjectManager {
     }
 
     if (!parsed || typeof parsed !== "object") {
-      throw new Error("Invalid project file: expected a JSON object");
+      throw new Error(i18nT("Invalid project file: expected a JSON object"));
     }
 
     const candidate = parsed as Record<string, unknown>;
@@ -211,7 +159,7 @@ class ProjectManager {
 
     const rawProject = (isWrapped ? candidate.project : parsed) as Project;
     if (typeof rawProject.id !== "string" || typeof rawProject.name !== "string") {
-      throw new Error("Invalid project file: missing project id or name");
+      throw new Error(i18nT("Invalid project file: missing project id or name"));
     }
 
     return normalizeProjectStoredFields(rawProject);
@@ -319,7 +267,7 @@ class ProjectManager {
     if (isDesktopFs()) {
       const filePath = await window.openreel!.fs.showSaveDialog({
         defaultPath: `${project.name}.oreel`,
-        filters: [{ name: "OpenReel Project", extensions: ["oreel", "json"] }],
+        filters: [{ name: "OpenReel Project", extensions: ["oreel", "openreel", "json"] }],
       });
       if (!filePath) return false;
       await window.openreel!.fs.writeFile(
@@ -343,8 +291,8 @@ class ProjectManager {
         suggestedName: `${project.name}.oreel`,
         types: [
           {
-            description: "OpenReel Project",
-            accept: { "application/json": [".oreel", ".json"] },
+            description: ti("OpenReel Project"),
+            accept: { "application/json": [".oreel", ".openreel", ".json"] },
           },
         ],
       });
@@ -415,7 +363,7 @@ class ProjectManager {
   async openProject(): Promise<Project | null> {
     if (isDesktopFs()) {
       const filePath = await window.openreel!.fs.showOpenDialog({
-        filters: [{ name: "OpenReel Project", extensions: ["oreel", "json"] }],
+        filters: [{ name: "OpenReel Project", extensions: ["oreel", "openreel", "json"] }],
       });
       if (!filePath) return null;
       const content = await window.openreel!.fs.readFile(filePath);
@@ -438,8 +386,8 @@ class ProjectManager {
         const [handle] = await win.showOpenFilePicker!({
           types: [
             {
-              description: "OpenReel Project",
-              accept: { "application/json": [".oreel", ".json"] },
+              description: ti("OpenReel Project"),
+              accept: { "application/json": [".oreel", ".openreel", ".json"] },
             },
           ],
           multiple: false,
@@ -470,7 +418,7 @@ class ProjectManager {
     return new Promise((resolve) => {
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = ".oreel,.json";
+      input.accept = ".oreel,.openreel,.json";
 
       input.onchange = async () => {
         const file = input.files?.[0];

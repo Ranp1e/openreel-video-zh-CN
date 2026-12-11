@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Loader2, UploadCloud } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "../lib/utils"
 
@@ -54,6 +55,7 @@ export const ToolcraftFileDropControl = React.forwardRef<
     },
     ref,
   ) => {
+    const { t } = useTranslation()
     const localInputRef = React.useRef<HTMLInputElement>(null)
     const [dragOver, setDragOver] = React.useState(false)
     const resolvedDisabled = disabled || isDisabled || isLoading
@@ -61,8 +63,8 @@ export const ToolcraftFileDropControl = React.forwardRef<
 
     React.useImperativeHandle(ref, () => localInputRef.current as HTMLInputElement)
 
-    const displayLabel = getDisplayLabel({ label, placeholder, value })
-    const labelText = getReactNodeText(label).trim() || getReactNodeText(displayLabel).trim() || "Import file"
+    const displayLabel = getDisplayLabel({ label, placeholder, value, t })
+    const labelText = getReactNodeText(label).trim() || getReactNodeText(displayLabel).trim() || t("Import file")
 
     const handleFiles = React.useCallback(
       (fileList: FileList | readonly File[] | null | undefined) => {
@@ -199,17 +201,19 @@ function getDisplayLabel({
   label,
   placeholder,
   value,
+  t,
 }: {
   label: React.ReactNode
   placeholder?: React.ReactNode
   value?: File | File[] | null
+  t: (key: string, options?: Record<string, unknown>) => string
 }) {
   if (value instanceof File) {
     return value.name
   }
 
   if (Array.isArray(value) && value.length > 0) {
-    return value.length === 1 ? value[0].name : `${value.length} files selected`
+    return value.length === 1 ? value[0].name : t("{{count}} files selected", { count: value.length })
   }
 
   return placeholder ?? label

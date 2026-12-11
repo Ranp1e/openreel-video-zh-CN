@@ -22,6 +22,7 @@ import {
 } from "@openreel/core";
 import type { Effect } from "@openreel/core";
 import { v4 as uuidv4 } from "uuid";
+import { t as i18nT } from "../i18n";
 
 export type EffectsChangeCallback = (clipId: string, effects: Effect[]) => void;
 
@@ -185,7 +186,7 @@ export class EffectsBridge {
       await videoEffectsEngine.initialize();
 
       if (generation !== this.initializationGeneration) {
-        throw new Error("EffectsBridge was disposed during initialization");
+        throw new Error(i18nT("EffectsBridge was disposed during initialization"));
       }
 
       colorGradingEngine = new ColorGradingEngine(width, height);
@@ -1363,7 +1364,7 @@ export async function getEffectsBridgeAsync(
   const bridge = effectsBridgeInstance ?? (effectsBridgeInstance = new EffectsBridge());
   await bridge.initialize(width, height);
   if (effectsBridgeInstance !== bridge || !bridge.isInitialized()) {
-    throw new Error("EffectsBridge was disposed during initialization");
+    throw new Error(i18nT("EffectsBridge was disposed during initialization"));
   }
   lastInitWidth = width;
   lastInitHeight = height;

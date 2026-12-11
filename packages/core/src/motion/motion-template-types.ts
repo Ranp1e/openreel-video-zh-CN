@@ -5,7 +5,6 @@ export type MotionTemplateCategory =
   | "app-ui-demos"
   | "lower-thirds"
   | "product-shots"
-  | "social-hooks"
   | "kinetic-typography"
   | "logo-reveals"
   | "end-screens";

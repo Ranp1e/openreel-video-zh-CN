@@ -4,6 +4,7 @@ import type { Layer } from '../../../types/project';
 import type { ChannelMixerAdjustment, ChannelMixerChannel } from '../../../types/adjustments';
 import { DEFAULT_CHANNEL_MIXER } from '../../../types/adjustments';
 import { Blend, RotateCcw } from 'lucide-react';
+import { useTranslation } from "react-i18next";
 
 interface Props {
   layer: Layer;
@@ -52,6 +53,7 @@ function ChannelSlider({ label, color, value, onChange }: { label: string; color
 }
 
 export function ChannelMixerSection({ layer }: Props) {
+  const { t } = useTranslation();
   const { updateLayer } = useProjectStore();
   const [activeChannel, setActiveChannel] = useState<OutputChannel>('red');
   const [isExpanded, setIsExpanded] = useState(false);
@@ -103,7 +105,7 @@ export function ChannelMixerSection({ layer }: Props) {
       >
         <div className="flex items-center gap-2">
           <Blend size={14} className="text-muted-foreground" />
-          <span className="text-xs font-medium">Channel Mixer</span>
+          <span className="text-xs font-medium">{t("Channel Mixer")}</span>
           {channelMixer.enabled && (
             <span className="w-1.5 h-1.5 rounded-full bg-primary" />
           )}
@@ -123,35 +125,39 @@ export function ChannelMixerSection({ layer }: Props) {
         <div className="px-3 pb-3 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex gap-1">
-              {(['red', 'green', 'blue'] as OutputChannel[]).map((channel) => (
+              {([
+                { id: 'red' as OutputChannel, label: t('Red') },
+                { id: 'green' as OutputChannel, label: t('Green') },
+                { id: 'blue' as OutputChannel, label: t('Blue') },
+              ]).map((channel) => (
                 <button
-                  key={channel}
-                  onClick={() => setActiveChannel(channel)}
+                  key={channel.id}
+                  onClick={() => setActiveChannel(channel.id)}
                   className={`px-2 py-1 text-[10px] rounded transition-colors ${
-                    activeChannel === channel
+                    activeChannel === channel.id
                       ? 'bg-secondary text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  <span className={`inline-block w-2 h-2 rounded-full mr-1 ${CHANNEL_COLORS[channel]}`} />
-                  {channel.charAt(0).toUpperCase() + channel.slice(1)}
+                  <span className={`inline-block w-2 h-2 rounded-full mr-1 ${CHANNEL_COLORS[channel.id]}`} />
+                  {channel.label}
                 </button>
               ))}
             </div>
             <button
               onClick={resetChannelMixer}
               className="p-1 text-muted-foreground hover:text-foreground rounded hover:bg-secondary transition-colors"
-              title="Reset"
+              title={t("Reset")}
             >
               <RotateCcw size={12} />
             </button>
           </div>
 
           <div className="space-y-2">
-            <ChannelSlider label="Red" color="bg-red-500" value={currentChannel.red} onChange={(v) => handleValueChange('red', v)} />
-            <ChannelSlider label="Green" color="bg-green-500" value={currentChannel.green} onChange={(v) => handleValueChange('green', v)} />
-            <ChannelSlider label="Blue" color="bg-blue-500" value={currentChannel.blue} onChange={(v) => handleValueChange('blue', v)} />
-            <ChannelSlider label="Constant" color="bg-gray-500" value={currentChannel.constant} onChange={(v) => handleValueChange('constant', v)} />
+            <ChannelSlider label={t("Red")} color="bg-red-500" value={currentChannel.red} onChange={(v) => handleValueChange('red', v)} />
+            <ChannelSlider label={t("Green")} color="bg-green-500" value={currentChannel.green} onChange={(v) => handleValueChange('green', v)} />
+            <ChannelSlider label={t("Blue")} color="bg-blue-500" value={currentChannel.blue} onChange={(v) => handleValueChange('blue', v)} />
+            <ChannelSlider label={t("Constant")} color="bg-gray-500" value={currentChannel.constant} onChange={(v) => handleValueChange('constant', v)} />
           </div>
 
           <label className="flex items-center gap-2 text-[10px] text-muted-foreground pt-1 border-t border-border/50">
@@ -161,8 +167,7 @@ export function ChannelMixerSection({ layer }: Props) {
               onChange={(e) => handleMonochromeChange(e.target.checked)}
               className="w-3 h-3 rounded border-border"
             />
-            Monochrome
-          </label>
+            {t("Monochrome")}</label>
         </div>
       )}
     </div>

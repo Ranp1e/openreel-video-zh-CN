@@ -8,12 +8,14 @@ import {
   BackgroundMode,
   DEFAULT_OPTIONS,
 } from '../../../services/background-removal-service';
+import { useTranslation } from "react-i18next";
 
 interface Props {
   layer: ImageLayer;
 }
 
 export function BackgroundRemovalSection({ layer }: Props) {
+  const { t } = useTranslation();
   const { project, addAsset, updateLayer } = useProjectStore();
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -68,24 +70,27 @@ export function BackgroundRemovalSection({ layer }: Props) {
   return (
     <div className="space-y-3">
       <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-        Background Removal
-      </h4>
+        {t("Background Removal")}</h4>
 
       <div className="p-3 space-y-4 bg-secondary/50 rounded-lg">
         <div className="space-y-2">
-          <label className="text-[10px] text-muted-foreground">Mode</label>
+          <label className="text-[10px] text-muted-foreground">{t("Mode")}</label>
           <div className="grid grid-cols-3 gap-1">
-            {(['transparent', 'color', 'blur'] as BackgroundMode[]).map((m) => (
+            {([
+              { id: 'transparent' as BackgroundMode, label: t('Transparent') },
+              { id: 'color' as BackgroundMode, label: t('Color') },
+              { id: 'blur' as BackgroundMode, label: t('Blur') },
+            ]).map(({ id, label }) => (
               <button
-                key={m}
-                onClick={() => setMode(m)}
+                key={id}
+                onClick={() => setMode(id)}
                 className={`px-2 py-1.5 text-[10px] font-medium rounded transition-colors ${
-                  mode === m
+                  mode === id
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-background text-muted-foreground hover:text-foreground hover:bg-accent'
                 }`}
               >
-                {m.charAt(0).toUpperCase() + m.slice(1)}
+                {label}
               </button>
             ))}
           </div>
@@ -93,7 +98,7 @@ export function BackgroundRemovalSection({ layer }: Props) {
 
         {mode === 'color' && (
           <div className="flex items-center gap-2">
-            <label className="text-[10px] text-muted-foreground">Background</label>
+            <label className="text-[10px] text-muted-foreground">{t("Background")}</label>
             <input
               type="color"
               value={backgroundColor}
@@ -112,7 +117,7 @@ export function BackgroundRemovalSection({ layer }: Props) {
         {mode === 'blur' && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[10px] text-muted-foreground">Blur Amount</label>
+              <label className="text-[10px] text-muted-foreground">{t("Blur Amount")}</label>
               <span className="text-[10px] text-muted-foreground">{blurAmount}px</span>
             </div>
             <Slider
@@ -134,9 +139,9 @@ export function BackgroundRemovalSection({ layer }: Props) {
               />
             </div>
             <p className="text-[10px] text-muted-foreground text-center">
-              {progress < 15 ? 'Loading AI model...' :
-               progress < 90 ? 'Analyzing image...' :
-               'Finalizing...'}
+              {progress < 15 ? t('Loading AI model...') :
+               progress < 90 ? t('Analyzing image...') :
+               t('Finalizing...')}
               {' '}{Math.round(progress)}%
             </p>
           </div>
@@ -150,19 +155,16 @@ export function BackgroundRemovalSection({ layer }: Props) {
           {isProcessing ? (
             <>
               <Loader2 size={16} className="animate-spin" />
-              Processing...
-            </>
+              {t("Processing...")}</>
           ) : (
             <>
               <Wand2 size={16} />
-              Remove Background
-            </>
+              {t("Remove Background")}</>
           )}
         </button>
 
         <p className="text-[9px] text-muted-foreground text-center">
-          AI-powered background removal for any image
-        </p>
+          {t("AI-powered background removal for any image")}</p>
       </div>
     </div>
   );

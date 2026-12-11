@@ -15,6 +15,8 @@ import {
   type EmojiItem,
   type StickerItem,
 } from "@openreel/core";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 type TabType = "emojis" | "stickers";
 
@@ -25,7 +27,7 @@ interface EmojiButtonProps {
 
 const EmojiButton: React.FC<EmojiButtonProps> = ({ emoji, onAdd }) => (
   <ClickableCard
-    label={`Add ${emoji.name}`}
+    label={i18nT("Add {{value1}}", { value1: emoji.name })}
     onClick={onAdd}
     width={40}
     height={40}
@@ -42,9 +44,10 @@ interface StickerCardProps {
   onAdd: () => void;
 }
 
-const StickerCard: React.FC<StickerCardProps> = ({ sticker, onAdd }) => (
+const StickerCard: React.FC<StickerCardProps> = ({ sticker, onAdd }) => {
+  return (
   <ClickableCard
-    label={`Add ${sticker.name}`}
+    label={i18nT("Add {{value1}}", { value1: sticker.name })}
     onClick={onAdd}
     padding={2}
     variant="muted"
@@ -66,8 +69,10 @@ const StickerCard: React.FC<StickerCardProps> = ({ sticker, onAdd }) => (
     </Text>
   </ClickableCard>
 );
+};
 
 export const StickerPickerPanel: React.FC = () => {
+  const { t } = useTranslation();
   const project = useProjectStore((state) => state.project);
   const createStickerClip = useProjectStore((state) => state.createStickerClip);
   const playheadPosition = useTimelineStore((state) => state.playheadPosition);
@@ -204,17 +209,15 @@ export const StickerPickerPanel: React.FC = () => {
         <Smile size={16} className="text-primary" aria-hidden />
         <div className="flex flex-col gap-0.5 min-w-0">
           <Text type="body" color="primary" weight="bold" display="block" className="text-[11px]">
-            Stickers & Emojis
-          </Text>
+            {t("Stickers & Emojis")}</Text>
           <Text type="supporting" color="secondary" display="block" className="text-[9px]">
-            Add fun elements to your video
-          </Text>
+            {t("Add fun elements to your video")}</Text>
         </div>
       </Card>
 
       <div className="flex gap-1">
         <Button
-          label="Emojis"
+          label={t("Emojis")}
           icon={<Smile size={12} aria-hidden />}
           variant={activeTab === "emojis" ? "primary" : "secondary"}
           size="sm"
@@ -222,7 +225,7 @@ export const StickerPickerPanel: React.FC = () => {
           className="flex-1"
         />
         <Button
-          label="Stickers"
+          label={t("Stickers")}
           icon={<Sticker size={12} aria-hidden />}
           variant={activeTab === "stickers" ? "primary" : "secondary"}
           size="sm"
@@ -233,12 +236,12 @@ export const StickerPickerPanel: React.FC = () => {
 
       <div className="relative">
         <ToolcraftTextInputControl
-          label={activeTab === "emojis" ? "Search emojis" : "Search stickers"}
+          label={activeTab === "emojis" ? t("Search emojis") : t("Search stickers")}
           isLabelHidden
           size="sm"
           width="100%"
           placeholder={
-            activeTab === "emojis" ? "Search emojis..." : "Search stickers..."
+            activeTab === "emojis" ? t("Search emojis...") : t("Search stickers...")
           }
           value={searchQuery}
           onChange={setSearchQuery}
@@ -251,7 +254,7 @@ export const StickerPickerPanel: React.FC = () => {
           {emojiCategories.map((cat) => (
             <Button
               key={cat.id}
-              label={`${cat.emojis[0]?.emoji || "😀"} ${cat.name}`}
+              label={i18nT("{{value1}} {{value2}}", { value1: cat.emojis[0]?.emoji || "😀", value2: t(cat.name) })}
               onClick={() => setSelectedCategory(cat.id)}
               variant={selectedCategory === cat.id ? "primary" : "secondary"}
               size="sm"
@@ -268,7 +271,7 @@ export const StickerPickerPanel: React.FC = () => {
             {stickerCategories.map((cat) => (
               <Button
                 key={cat.id}
-                label={`${cat.icon ? `${cat.icon} ` : ""}${cat.name}`}
+                label={`${cat.icon ? `${cat.icon} ` : ""}${t(cat.name)}`}
                 onClick={() => setSelectedCategory(cat.id)}
                 variant={selectedCategory === cat.id ? "primary" : "secondary"}
                 size="sm"
@@ -288,8 +291,7 @@ export const StickerPickerPanel: React.FC = () => {
                 aria-hidden
               />
               <Text type="supporting" color="secondary" className="text-[10px]">
-                No emojis found
-              </Text>
+                {t("No emojis found")}</Text>
             </div>
           ) : (
             currentEmojis.map((emoji) => (
@@ -313,11 +315,9 @@ export const StickerPickerPanel: React.FC = () => {
                 aria-hidden
               />
               <Text type="supporting" color="secondary" className="text-[10px]">
-                No stickers yet
-              </Text>
+                {t("No stickers yet")}</Text>
               <Text type="supporting" color="secondary" className="text-[9px] mt-1">
-                Import custom stickers below
-              </Text>
+                {t("Import custom stickers below")}</Text>
             </div>
           ) : (
             <div className="grid grid-cols-4 gap-2">
@@ -338,14 +338,14 @@ export const StickerPickerPanel: React.FC = () => {
           ref={fileInputRef}
           type="file"
           accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
-          aria-label="Choose custom sticker image"
+          aria-label={t("Choose custom sticker image")}
           className="sr-only"
           onChange={(event) =>
             void handleImportSticker(event.currentTarget.files?.[0])
           }
         />
         <Button
-          label={isImporting ? "Importing sticker…" : "Import & Add Sticker"}
+          label={isImporting ? t("Importing sticker…") : t("Import & Add Sticker")}
           icon={<Plus size={12} aria-hidden />}
           variant="secondary"
           size="sm"

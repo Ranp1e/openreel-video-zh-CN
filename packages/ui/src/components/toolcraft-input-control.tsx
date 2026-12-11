@@ -2,6 +2,8 @@ import * as React from "react"
 import { ChevronDown, X } from "lucide-react"
 
 import { cn } from "../lib/utils"
+import { t } from "@openreel/i18n";
+import { useTranslation } from "react-i18next";
 
 interface ToolcraftOption<T extends string = string> {
   disabled?: boolean
@@ -133,6 +135,7 @@ export const ToolcraftTextInputControl = React.forwardRef<
     },
     ref,
   ): React.JSX.Element => {
+  const { t } = useTranslation();
   const generatedId = React.useId()
   const inputId = id ?? generatedId
   const fieldLabel = isLabelHidden ? undefined : label
@@ -140,7 +143,7 @@ export const ToolcraftTextInputControl = React.forwardRef<
   const resolvedLeading = leading ?? startIcon
   const resolvedDisabled = disabled || isDisabled
   const inputAriaLabel =
-    ariaLabel ?? (hiddenLabel !== "" ? hiddenLabel : undefined) ?? placeholder ?? "Text input"
+    ariaLabel ?? (hiddenLabel !== "" ? hiddenLabel : undefined) ?? placeholder ?? t("Text input")
   const fieldStyle = width
     ? { width: typeof width === "number" ? `${width}px` : width }
     : undefined
@@ -183,7 +186,7 @@ export const ToolcraftTextInputControl = React.forwardRef<
         {clearable && value !== "" ? (
           <button
             type="button"
-            aria-label="Clear text"
+            aria-label={t("Clear text")}
             disabled={resolvedDisabled}
             onClick={() => onChange?.("")}
             className="absolute right-1.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-fg-muted transition-colors hover:bg-bg-3 hover:text-fg disabled:pointer-events-none"
@@ -227,12 +230,13 @@ export const ToolcraftTextAreaControl = React.forwardRef<
     },
     ref,
   ): React.JSX.Element => {
+  const { t } = useTranslation();
   const generatedId = React.useId()
   const inputId = id ?? generatedId
   const fieldLabel = isLabelHidden ? undefined : label
   const hiddenLabel = isLabelHidden ? getReactNodeText(label).trim() : ""
   const inputAriaLabel =
-    ariaLabel ?? (hiddenLabel !== "" ? hiddenLabel : undefined) ?? placeholder ?? "Text area"
+    ariaLabel ?? (hiddenLabel !== "" ? hiddenLabel : undefined) ?? placeholder ?? t("Text area")
   const resolvedDisabled = disabled || isDisabled
   const fieldStyle = width
     ? { width: typeof width === "number" ? `${width}px` : width }
@@ -299,12 +303,13 @@ export function ToolcraftNumberInputControl({
   width,
   ...inputProps
 }: ToolcraftNumberInputControlProps): React.JSX.Element {
+  const { t } = useTranslation();
   const generatedId = React.useId()
   const inputId = id ?? generatedId
   const fieldLabel = isLabelHidden ? undefined : label
   const hiddenLabel = isLabelHidden ? getReactNodeText(label).trim() : ""
   const inputAriaLabel =
-    ariaLabel ?? (hiddenLabel !== "" ? hiddenLabel : undefined) ?? "Number value"
+    ariaLabel ?? (hiddenLabel !== "" ? hiddenLabel : undefined) ?? t("Number value")
   const resolvedDisabled = disabled || isDisabled
   const resolvedUnit = unit ?? units ?? undefined
   const fieldStyle = width
@@ -441,12 +446,13 @@ export function ToolcraftSelectControl<T extends string = string>({
   value,
   width,
 }: ToolcraftSelectControlProps<T>): React.JSX.Element {
+  const { t } = useTranslation();
   const generatedId = React.useId()
   const inputId = id ?? generatedId
   const fieldLabel = isLabelHidden ? undefined : label
   const hiddenLabel = isLabelHidden ? getReactNodeText(label).trim() : ""
   const inputAriaLabel =
-    ariaLabel ?? (hiddenLabel !== "" ? hiddenLabel : undefined) ?? placeholder ?? "Select option"
+    ariaLabel ?? (hiddenLabel !== "" ? hiddenLabel : undefined) ?? placeholder ?? t("Select option")
   const resolvedDisabled = disabled || isDisabled
   const fieldStyle = width
     ? { width: typeof width === "number" ? `${width}px` : width }
@@ -484,7 +490,7 @@ export function ToolcraftSelectControl<T extends string = string>({
           ) : null}
           {options.map((option, index) =>
             isSelectSection(option) ? (
-              <optgroup key={`section-${option.title}-${index}`} label={option.title}>
+              <optgroup key={`section-${option.title}-${index}`} label={t(option.title)}>
                 {option.options.map((sectionOption) =>
                   renderSelectOption(sectionOption, `${option.title}-`, onChange),
                 )}
@@ -497,7 +503,7 @@ export function ToolcraftSelectControl<T extends string = string>({
         {sectionTitles.length > 0 ? (
           <div aria-hidden className="sr-only">
             {sectionTitles.map((title) => (
-              <span key={title}>{title}</span>
+              <span key={title}>{t(title)}</span>
             ))}
           </div>
         ) : null}
@@ -536,7 +542,7 @@ function renderSelectOption<T extends string>(
       onClick={() => onSelect?.(option.value)}
       value={option.value}
     >
-      {option.label}
+      {t(option.label)}
     </option>
   )
 }

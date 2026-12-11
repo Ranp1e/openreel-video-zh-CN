@@ -5,6 +5,7 @@ import type { ProjectState } from "../project-store";
 import { getMediaBridge, initializeMediaBridge } from "../../bridges/media-bridge";
 import { saveMediaBlob, deleteMediaBlob } from "../../services/media-storage";
 import { toast } from "../notification-store";
+import { t as i18nT } from "../../i18n";
 
 type Get = StoreApi<ProjectState>["getState"];
 type Set = StoreApi<ProjectState>["setState"];
@@ -173,8 +174,8 @@ export function createMediaSlice(set: Set, get: Get): MediaSlice {
         } catch (err) {
           console.error("[ProjectStore] Failed to persist media blob:", err);
           toast.warning(
-            "Media could not be saved in browser storage",
-            `Keep the original ${file.name} so you can relink it after reloading.`,
+            i18nT("Media could not be saved in browser storage"),
+            i18nT("Keep the original {{value1}} so you can relink it after reloading.", { value1: file.name }),
           );
         }
 
@@ -409,8 +410,8 @@ export function createMediaSlice(set: Set, get: Get): MediaSlice {
         } catch (error) {
           console.error("[ProjectStore] Failed to persist replacement media:", error);
           toast.warning(
-            "Replacement media could not be saved in browser storage",
-            `Keep the original ${file.name} so you can relink it after reloading.`,
+            i18nT("Replacement media could not be saved in browser storage"),
+            i18nT("Keep the original {{value1}} so you can relink it after reloading.", { value1: file.name }),
           );
         }
 

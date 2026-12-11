@@ -6,6 +6,7 @@ import { Check, Slash } from "lucide-react"
 import { cn } from "@openreel/ui/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
 import { Slider } from "./slider"
+import { useTranslation } from "react-i18next";
 
 interface ParsedColor {
   hex: string
@@ -189,6 +190,7 @@ export const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const parsed = React.useMemo(() => parseColor(value), [value])
     const [isOpen, setIsOpen] = React.useState(false)
     const [textValue, setTextValue] = React.useState(value || "")
@@ -293,16 +295,14 @@ export const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-medium uppercase tracking-wide text-text-secondary">
-                Color
-              </span>
+                {t("Color")}</span>
               {allowTransparent && (
                 <button
                   type="button"
                   onClick={() => commit(parsed.hex, 0, true)}
                   className="text-[10px] text-text-muted transition-colors hover:text-text-primary"
                 >
-                  Clear
-                </button>
+                  {t("Clear")}</button>
               )}
             </div>
 
@@ -334,7 +334,7 @@ export const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>
           {showAlpha && (
             <div className="space-y-2">
               <div className="flex items-center justify-between text-[10px] text-text-secondary">
-                <span className="font-medium uppercase tracking-wide">Opacity</span>
+                <span className="font-medium uppercase tracking-wide">{t("Opacity")}</span>
                 <span className="font-mono text-text-muted">
                   {Math.round(parsed.alpha * 100)}%
                 </span>
@@ -351,13 +351,12 @@ export const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>
 
           <div className="space-y-2">
             <label className="block text-[10px] font-medium uppercase tracking-wide text-text-secondary">
-              Value
-            </label>
+              {t("Value")}</label>
             <input
               type="text"
               value={textValue}
               onChange={handleTextChange}
-              placeholder={allowTransparent ? "#000000 or transparent" : "#000000"}
+              placeholder={allowTransparent ? t("#000000 or transparent") : "#000000"}
               className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-[11px] font-mono text-text-primary outline-none transition-colors focus:border-primary"
             />
           </div>
@@ -365,8 +364,7 @@ export const ColorPicker = React.forwardRef<HTMLButtonElement, ColorPickerProps>
           {allowTransparent && parsed.isTransparent && (
             <div className="flex items-center gap-1 text-[10px] text-text-muted">
               <Check className="h-3 w-3" />
-              Transparent background is active
-            </div>
+              {t("Transparent background is active")}</div>
           )}
         </PopoverContent>
       </Popover>

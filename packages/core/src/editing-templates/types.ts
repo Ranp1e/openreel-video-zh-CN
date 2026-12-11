@@ -12,7 +12,6 @@ export type EditingTemplateCategory =
   | "cinema"
   | "glitch"
   | "retro"
-  | "social"
   | "branding"
   | "color"
   | "overlay"

@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { useTranslation } from "react-i18next";
 
 export interface ParamFieldProps {
   id: string;
@@ -21,6 +22,7 @@ function resolveSchema(schema: z.ZodTypeAny): SchemaDef {
 }
 
 export function ParamField({ id, label, value, schema, onChange }: ParamFieldProps) {
+  const { t } = useTranslation();
   const def = resolveSchema(schema);
   const typeName = (def.type ?? def.typeName) as string | undefined;
 
@@ -69,7 +71,7 @@ export function ParamField({ id, label, value, schema, onChange }: ParamFieldPro
                     : "border-zinc-800 text-zinc-400 hover:border-zinc-700"
                 }`}
               >
-                {v}
+                {t(v)}
               </button>
             ))}
           </div>
@@ -88,7 +90,7 @@ export function ParamField({ id, label, value, schema, onChange }: ParamFieldPro
         >
           {options.map((v) => (
             <option key={v} value={v}>
-              {v}
+              {t(v)}
             </option>
           ))}
         </select>

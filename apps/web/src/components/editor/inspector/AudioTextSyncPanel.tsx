@@ -13,6 +13,8 @@ import {
 } from "../../../bridges/audio-text-sync-bridge";
 import { useProjectStore } from "../../../stores/project-store";
 import type { SyncMode } from "@openreel/core";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 interface BeatSyncPanelProps {
   clipId: string;
@@ -26,6 +28,7 @@ const TRACK_ICONS: Record<string, React.ReactNode> = {
 };
 
 export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => {
+  const { t } = useTranslation();
   const project = useProjectStore((store) => store.project);
   const [state, setState] = useState<BeatSyncState | null>(null);
   const [showSettings, setShowSettings] = useState(false);
@@ -90,8 +93,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
       <div className="flex items-center gap-2 text-fg-2">
         <Music size={14} aria-hidden />
         <Text type="supporting" color="secondary" className="text-[10px]">
-          Trim and arrange video clips in order so each cut lands on a music beat.
-        </Text>
+          {t("Trim and arrange video clips in order so each cut lands on a music beat.")}</Text>
       </div>
 
       {error && (
@@ -118,7 +120,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                 </Text>
               </div>
               <ProgressBar
-                label="Beat detection progress"
+                label={t("Beat detection progress")}
                 isLabelHidden
                 value={progress.percent}
                 max={100}
@@ -127,7 +129,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
             </div>
           ) : (
             <Button
-              label="Detect Beats"
+              label={t("Detect Beats")}
               icon={<Music size={14} aria-hidden />}
               variant="primary"
               size="sm"
@@ -145,16 +147,14 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
           >
             <div>
               <Text type="supporting" color="secondary" className="block text-[10px]">
-                BPM Detected
-              </Text>
+                {t("BPM Detected")}</Text>
               <Text type="body" color="primary" weight="bold" className="text-lg">
                 {beatAnalysis.bpm}
               </Text>
             </div>
             <div className="text-right">
               <Text type="supporting" color="secondary" className="block text-[10px]">
-                Beats
-              </Text>
+                {t("Beats")}</Text>
               <Text type="body" color="primary" weight="bold" className="text-sm">
                 {beatAnalysis.beats.length}
               </Text>
@@ -163,21 +163,23 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
 
           <div className="space-y-2">
             <Text type="supporting" color="secondary" className="block text-[10px]">
-              Select tracks to sync to beats:
-            </Text>
+              {t("Select tracks to sync to beats:")}</Text>
 
             {availableTracks.length === 0 ? (
               <Card variant="muted" padding={3}>
                 <Text type="supporting" color="secondary" className="text-[10px]">
-                  No unlocked tracks with eligible clips found. Add video clips to the timeline first.
-                </Text>
+                  {t("No unlocked tracks with eligible clips found. Add video clips to the timeline first.")}</Text>
               </Card>
             ) : (
               <div className="space-y-1">
                 {availableTracks.map((track) => (
                   <ClickableCard
                     key={track.id}
-                    label={`${selectedTrackIds.includes(track.id) ? "Deselect" : "Select"} ${track.name}`}
+                    label={
+                      selectedTrackIds.includes(track.id)
+                        ? t("Deselect {{name}}", { name: track.name })
+                        : t("Select {{name}}", { name: track.name })
+                    }
                     onClick={() => handleToggleTrack(track.id)}
                     padding={2}
                     variant={selectedTrackIds.includes(track.id) ? "green" : "muted"}
@@ -195,7 +197,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                         </Text>
                       </div>
                       <Text type="supporting" color="secondary" className="text-[9px]">
-                        {track.clipCount} {track.clipCount === 1 ? "clip" : "clips"}
+                        {t(track.clipCount === 1 ? "{{count}} clip" : "{{count}} clips", { count: track.clipCount })}
                       </Text>
                     </div>
                   </ClickableCard>
@@ -207,34 +209,30 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
           {config.syncMode === "cut-to-beats" && (
             <div className="space-y-2">
               <Text type="supporting" color="secondary" className="block text-[10px]">
-                Cut every
-              </Text>
+                {t("Cut every")}</Text>
               <div className="flex gap-1">
                 {([1, 2, 4, 8] as const).map((beats) => (
-                  <Button key={beats} label={`${beats} ${beats === 1 ? "beat" : "beats"}`}
+                  <Button key={beats} label={t(beats === 1 ? "{{count}} beat" : "{{count}} beats", { count: beats })}
                     variant={(config.beatsPerClip ?? 4) === beats ? "primary" : "secondary"}
                     size="sm" isDisabled={isProcessing}
                     onClick={() => handleUpdateConfig({ beatsPerClip: beats })} />
                 ))}
               </div>
               <Text type="supporting" color="secondary" className="block text-[10px]">
-                Uses each video clip once, starting at its current in point. Music stays in place.
-                Choose at least two video clips for a sequence. Undo restores the original timing.
-              </Text>
+                {t("Uses each video clip once, starting at its current in point. Music stays in place. Choose at least two video clips for a sequence. Undo restores the original timing.")}</Text>
             </div>
           )}
 
           {clipsToSync.length > 0 && (
             <Card variant="muted" padding={2}>
               <Text type="supporting" color="secondary" className="text-[9px]">
-                {clipsToSync.length} clips will be synced to {beatAnalysis.beats.length} beats
-              </Text>
+                {clipsToSync.length} {t(" clips will be synced to ")}{beatAnalysis.beats.length} {t(" beats")}</Text>
             </Card>
           )}
 
           <div className="border-t border-border pt-3">
             <Button
-              label="Sync Settings"
+              label={t("Sync Settings")}
               icon={<Settings2 size={12} aria-hidden />}
               variant="ghost"
               size="sm"
@@ -246,8 +244,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
               <Card variant="muted" padding={3} className="space-y-3">
                 <div>
                   <Text type="supporting" color="secondary" className="block mb-2 text-[10px]">
-                    Sync Mode
-                  </Text>
+                    {t("Sync Mode")}</Text>
                   <div className="space-y-1">
                     {([
                       { value: "cut-to-beats", label: "Cut Video to Beats", desc: "Arrange video clips with a cut every 1, 2, 4, or 8 beats" },
@@ -257,7 +254,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                     ] as const).map((mode) => (
                       <ClickableCard
                         key={mode.value}
-                        label={`Use ${mode.label} sync mode`}
+                        label={i18nT("Use {{value1}} sync mode", { value1: i18nT(mode.label) })}
                         onClick={() => handleUpdateConfig({ syncMode: mode.value as SyncMode })}
                         padding={2}
                         variant={config.syncMode === mode.value ? "green" : "default"}
@@ -268,10 +265,10 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                         }`}
                       >
                         <Text type="supporting" color="primary" className="block text-[10px]">
-                          {mode.label}
+                          {t(mode.label)}
                         </Text>
                         <Text type="supporting" color="secondary" className="text-[9px]">
-                          {mode.desc}
+                          {t(mode.desc)}
                         </Text>
                       </ClickableCard>
                     ))}
@@ -280,13 +277,12 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
 
                 {config.syncMode !== "cut-to-beats" && <div className="flex items-center justify-between gap-2">
                   <Text type="supporting" color="secondary" className="text-[10px]">
-                    Beat Subdivision
-                  </Text>
+                    {t("Beat Subdivision")}</Text>
                   <div className="flex gap-1">
                     {([1, 2, 4] as const).map((sub) => (
                       <Button
                         key={sub}
-                        label={`1/${sub}`}
+                        label={i18nT("1/{{value1}}", { value1: sub })}
                         variant={config.beatSubdivision === sub ? "primary" : "secondary"}
                         size="sm"
                         onClick={() => handleUpdateConfig({ beatSubdivision: sub })}
@@ -296,7 +292,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                 </div>}
 
                 <PropertySlider
-                  label="Offset"
+                  label={t("Offset")}
                   value={config.offsetMs}
                   onChange={(value: number) => handleUpdateConfig({ offsetMs: value })}
                   min={-500}
@@ -307,17 +303,16 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
 
                 {config.syncMode !== "cut-to-beats" && <div className="flex items-center justify-between gap-2">
                   <Text type="supporting" color="secondary" className="text-[10px]">
-                    Downbeats Only
-                  </Text>
+                    {t("Downbeats Only")}</Text>
                   <div className="flex gap-1">
                     <Button
-                      label="All Beats"
+                      label={t("All Beats")}
                       variant={!config.snapToDownbeats ? "primary" : "secondary"}
                       size="sm"
                       onClick={() => handleUpdateConfig({ snapToDownbeats: false })}
                     />
                     <Button
-                      label="Downbeats"
+                      label={t("Downbeats")}
                       variant={config.snapToDownbeats ? "primary" : "secondary"}
                       size="sm"
                       onClick={() => handleUpdateConfig({ snapToDownbeats: true })}
@@ -331,8 +326,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
           {previewTimings.length > 0 && (
             <div className="space-y-2">
               <Text type="supporting" color="secondary" className="text-[9px]">
-                Preview:
-              </Text>
+                {t("Preview:")}</Text>
               <Card variant="muted" padding={2} className="max-h-24 overflow-y-auto space-y-1">
                 {previewTimings.slice(0, 5).map((timing, idx) => (
                   <div
@@ -340,17 +334,16 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                     className="flex items-center justify-between text-[9px]"
                   >
                     <Text type="supporting" color="secondary" className="text-[9px]">
-                      Clip {idx + 1}
+                      {t("Clip ")}{idx + 1}
                     </Text>
                     <Text type="supporting" color="primary" className="text-[9px]">
-                      {timing.newStartTime.toFixed(2)}s – {(timing.newStartTime + timing.newDuration).toFixed(2)}s
+                      {timing.newStartTime.toFixed(2)}{t("s – ")}{(timing.newStartTime + timing.newDuration).toFixed(2)}s
                     </Text>
                   </div>
                 ))}
                 {previewTimings.length > 5 && (
                   <Text type="supporting" color="secondary" className="text-[9px]">
-                    ...and {previewTimings.length - 5} more
-                  </Text>
+                    {t("...and ")}{previewTimings.length - 5} {t(" more")}</Text>
                 )}
               </Card>
             </div>
@@ -372,7 +365,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
           <Button
             label={
               isProcessing
-                ? "Syncing..."
+                ? t("Syncing...")
                 : config.syncMode === "cut-to-beats"
                   ? `Apply Beat Cuts to ${previewTimings.length} Clips`
                   : `Sync ${previewTimings.length} Clips to Beats`
@@ -392,7 +385,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
 
           <Button
             isDisabled={isProcessing}
-            label="Re-analyze Beats"
+            label={t("Re-analyze Beats")}
             variant="secondary"
             size="sm"
             onClick={handleAnalyzeBeats}

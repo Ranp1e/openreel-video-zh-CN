@@ -26,6 +26,8 @@ import {
 import { useProjectStore } from "../../stores/project-store";
 import { toast } from "../../stores/notification-store";
 import { useMotionStore } from "../stores/motion-store";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 interface AssetPanelProps {
   composition: MotionComposition;
@@ -63,6 +65,7 @@ const SOLID_ASSET_TYPES: ReadonlyArray<MotionAsset["type"]> = [
 ];
 
 export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
+  const { t } = useTranslation();
   const mediaItems = useProjectStore((state) => state.project.mediaLibrary.items);
   const motionCompositions = useProjectStore(
     (state) => state.project.motionCompositions,
@@ -108,13 +111,13 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
       const result = await upsertMotionComposition(nextComposition);
       if (!result.success) {
         toast.error(
-          "Could not add asset",
+          i18nT("Could not add asset"),
           result.error?.message ?? "The motion scene could not be updated.",
         );
         return false;
       }
       selectLayer(layerId);
-      toast.success("Layer added", `${name} added at the playhead.`);
+      toast.success(i18nT("Layer added"), i18nT("{{value1}} added at the playhead.", { value1: name }));
       return true;
     },
     [selectLayer, upsertMotionComposition],
@@ -237,10 +240,10 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
       if (result.success) {
         selectAudioClip(audioClip.id);
         setRightTab("sync");
-        toast.success("Audio added", `${item.name} added at the playhead.`);
+        toast.success(i18nT("Audio added"), i18nT("{{value1}} added at the playhead.", { value1: item.name }));
       } else {
         toast.error(
-          "Could not add audio",
+          i18nT("Could not add audio"),
           result.error?.message ?? "The motion scene could not be updated.",
         );
       }
@@ -287,11 +290,11 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
         name: file.name.replace(/\.svg$/i, "") || "Imported SVG",
       });
       await saveImportedComposition(imported);
-      toast.success("SVG imported", imported.name);
+      toast.success(i18nT("SVG imported"), imported.name);
     } catch (error) {
       console.error("[MotionCreator] SVG import failed:", error);
       toast.error(
-        "SVG import failed",
+        i18nT("SVG import failed"),
         error instanceof Error ? error.message : "Could not read this SVG.",
       );
     }
@@ -305,11 +308,11 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
         nm: lottie.nm || file.name.replace(/\.(json|lottie)$/i, ""),
       });
       await saveImportedComposition(imported);
-      toast.success("Lottie imported", imported.name);
+      toast.success(i18nT("Lottie imported"), imported.name);
     } catch (error) {
       console.error("[MotionCreator] Lottie import failed:", error);
       toast.error(
-        "Lottie import failed",
+        i18nT("Lottie import failed"),
         error instanceof Error ? error.message : "Could not read this Lottie file.",
       );
     }
@@ -342,7 +345,7 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
           if (result.success) imported += 1;
           else {
             toast.error(
-              "Media import failed",
+              i18nT("Media import failed"),
               result.error?.message ?? `Could not import ${file.name}.`,
             );
           }
@@ -350,7 +353,7 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
         if (imported > 0) {
           toast.success(
             imported === 1 ? "Media imported" : `${imported} files imported`,
-            "Select the asset to add it at the playhead.",
+            i18nT("Select the asset to add it at the playhead."),
           );
         }
       } finally {
@@ -451,11 +454,11 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
   return (
     <div className="flex h-full min-h-0 flex-col p-[18px_16px]">
       <div className="mb-[14px] flex items-center justify-between">
-        <span className="text-[18px] font-bold text-fg">Assets</span>
+        <span className="text-[18px] font-bold text-fg">{t("Assets")}</span>
         <div className="flex items-center gap-1">
           <ToolcraftFileDropControl
             accept="image/*,video/*,audio/*"
-            label={isImportingMedia ? "Importing…" : "Import Media"}
+            label={isImportingMedia ? t("Importing…") : t("Import Media")}
             icon={<Upload size={14} aria-hidden />}
             onChange={handleMediaInputChange}
             variant="button"
@@ -463,14 +466,14 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
           />
           <ToolcraftFileDropControl
             accept=".svg,image/svg+xml"
-            label="Import SVG"
+            label={t("Import SVG")}
             icon={<FileCode2 size={14} aria-hidden />}
             onChange={handleSvgInputChange}
             variant="button"
           />
           <ToolcraftFileDropControl
             accept=".json,.lottie,application/json"
-            label="Import Lottie"
+            label={t("Import Lottie")}
             icon={<FileJson size={14} aria-hidden />}
             onChange={handleLottieInputChange}
             variant="button"
@@ -482,17 +485,17 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
         <ToolcraftTextInputControl
           value={query}
           onChange={setQuery}
-          placeholder="Search assets..."
-          ariaLabel="Search assets"
+          placeholder={t("Search assets...")}
+          ariaLabel={t("Search assets")}
           leading={<Search size={15} aria-hidden />}
           className="flex-1"
           inputClassName="h-10 rounded-[9px] bg-bg"
         />
         <button
           type="button"
-          aria-label="Show scene assets only"
+          aria-label={t("Show scene assets only")}
           aria-pressed={sceneAssetsOnly}
-          title="Show scene assets only"
+          title={t("Show scene assets only")}
           onClick={() => setSceneAssetsOnly((value) => !value)}
           className={`flex w-[42px] items-center justify-center rounded-[9px] border transition-colors ${
             sceneAssetsOnly
@@ -518,7 +521,7 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
                   : "shrink-0 pb-[9px] text-[13px] font-medium text-fg-muted"
               }
             >
-              {tab.label}
+              {t(tab.label)}
             </button>
           );
         })}
@@ -547,11 +550,10 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
 
         <div className="mb-2.5 mt-4 flex items-center justify-between">
           <span className="text-[12px] font-semibold text-fg-3">
-            Compositions
-          </span>
+            {t("Compositions")}</span>
           <button
             type="button"
-            aria-label="Create motion scene"
+            aria-label={t("Create motion scene")}
             onClick={() => void createMotionComposition("Motion Scene")}
             className="flex h-6 w-6 items-center justify-center rounded-md text-[#a0a0a5] transition-colors hover:bg-bg hover:text-accent"
           >
@@ -582,8 +584,7 @@ export function AssetPanel({ composition }: AssetPanelProps): JSX.Element {
                   {comp.name}
                 </span>
                 <span className="text-[11px] font-medium text-fg-muted">
-                  {comp.width}×{comp.height} · {comp.frameRate}fps
-                </span>
+                  {comp.width}×{comp.height} · {comp.frameRate}{t("fps")}</span>
               </span>
               <svg
                 width="16"
@@ -610,7 +611,11 @@ function ThumbnailCell({ entry }: { entry: GridEntry }): JSX.Element {
       type="button"
       onClick={entry.onActivate}
       disabled={!entry.onActivate}
-      title={entry.onActivate ? `Add ${entry.name} to the scene` : entry.name}
+      title={
+        entry.onActivate
+          ? i18nT("Add {{name}} to the scene", { name: entry.name })
+          : entry.name
+      }
       className="group flex flex-col text-left disabled:cursor-default"
     >
       <span className="block h-[70px] overflow-hidden rounded-lg border border-border bg-bg-2">

@@ -14,6 +14,8 @@ import {
   MockSlider,
   NumberField,
 } from "../shell/InspectorControls";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../../i18n";
 
 interface TransformTabClip {
   id: string;
@@ -56,6 +58,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
   canvasHeight,
   handleTransformChange,
 }) => {
+  const { t } = useTranslation();
   const usesNormalizedPosition =
     clipType === "text" ||
     clipType === "shape" ||
@@ -96,13 +99,13 @@ export const TransformTab: React.FC<TransformTabProps> = ({
       {showTransformControls && (
         <>
           <InspectorSection
-            title="Transform"
+            title={t("Transform")}
             sectionId="transform"
             defaultOpen
           >
             <div className="space-y-3">
               <NumberField
-                label="Position"
+                label={t("Position")}
                 fields={[
                   {
                     axis: "X",
@@ -126,9 +129,9 @@ export const TransformTab: React.FC<TransformTabProps> = ({
               />
               <div className="flex items-center gap-2">
                 <span className="w-[90px] flex-none text-[11px] font-medium text-fg-muted">
-                  {usesNormalizedPosition ? "Canvas pixels" : "Offset pixels"}
+                  {t(usesNormalizedPosition ? "Canvas pixels" : "Offset pixels")}
                 </span>
-                <div className="grid flex-1 grid-cols-4 gap-1" role="group" aria-label="Nudge position by one pixel">
+                <div className="grid flex-1 grid-cols-4 gap-1" role="group" aria-label={t("Nudge position by one pixel")}>
                   {([
                     ["Nudge left 1 pixel", ArrowLeft, -1, 0],
                     ["Nudge up 1 pixel", ArrowUp, 0, -1],
@@ -138,8 +141,8 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                     <button
                       key={label}
                       type="button"
-                      aria-label={label}
-                      title={label}
+                      aria-label={t(label)}
+                      title={t(label)}
                       onClick={() => nudgePosition(x, y)}
                       className="flex h-7 items-center justify-center rounded-[6px] border border-border bg-bg-2 text-fg-muted transition-colors hover:border-accent/50 hover:text-accent"
                     >
@@ -151,8 +154,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
 
               <div className="flex items-center">
                 <span className="w-[90px] flex-none text-[13px] font-medium text-fg-3">
-                  Scale
-                </span>
+                  {t("Scale")}</span>
                 <MockSlider
                   className="flex-1"
                   value={transform.scale.x * 100}
@@ -170,8 +172,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
 
               <div className="flex items-center">
                 <span className="w-[90px] flex-none text-[13px] font-medium text-fg-3">
-                  Rotation
-                </span>
+                  {t("Rotation")}</span>
                 <div className="flex flex-1 items-center justify-between rounded-[7px] border border-border px-[10px] py-[7px] focus-within:border-accent">
                   <input
                     type="text"
@@ -190,7 +191,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                   <div className="flex flex-none flex-col">
                     <button
                       type="button"
-                      aria-label="Increase rotation"
+                      aria-label={t("Increase rotation")}
                       onClick={() =>
                         handleTransformChange({
                           rotation: stepRotation(transform.rotation, 1),
@@ -211,7 +212,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                     </button>
                     <button
                       type="button"
-                      aria-label="Decrease rotation"
+                      aria-label={t("Decrease rotation")}
                       onClick={() =>
                         handleTransformChange({
                           rotation: stepRotation(transform.rotation, -1),
@@ -235,7 +236,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
               </div>
 
               <NumberField
-                label="Anchor Point"
+                label={t("Anchor Point")}
                 fields={[
                   {
                     axis: "X",
@@ -266,8 +267,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
 
               <div className="flex items-center">
                 <span className="w-[90px] flex-none text-[13px] font-medium text-fg-3">
-                  Opacity
-                </span>
+                  {t("Opacity")}</span>
                 <MockSlider
                   className="flex-1"
                   value={transform.opacity * 100}
@@ -283,8 +283,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
 
               <div className="flex items-center">
                 <span className="w-[90px] flex-none text-[13px] font-medium text-fg-3">
-                  Radius
-                </span>
+                  {t("Radius")}</span>
                 <MockSlider
                   className="flex-1"
                   value={transform.borderRadius || 0}
@@ -305,8 +304,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                     color="secondary"
                     className="text-[11px] text-fg-3"
                   >
-                    Fit Mode
-                  </Text>
+                    {t("Fit Mode")}</Text>
                   <div className="grid grid-cols-3 gap-1.5">
                     {(["contain", "cover", "stretch"] as FitMode[]).map(
                       (mode) => {
@@ -317,7 +315,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                         return (
                           <ClickableCard
                             key={mode}
-                            label={`Set fit mode to ${mode}`}
+                            label={i18nT("Set fit mode to {{value1}}", { value1: mode })}
                             onClick={() =>
                               handleTransformChange({ fitMode: mode })
                             }
@@ -350,7 +348,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
         !selectedClip.mediaId.startsWith("shape-") &&
         !selectedClip.mediaId.startsWith("svg-") &&
         !selectedClip.mediaId.startsWith("sticker-") && (
-          <InspectorSection title="Crop" sectionId="crop" defaultOpen={false}>
+          <InspectorSection title={t("Crop")} sectionId="crop" defaultOpen={false}>
             <CropSection clip={selectedClip as Clip} />
           </InspectorSection>
         )}
@@ -362,7 +360,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
         clipType === "svg" ||
         clipType === "sticker") && (
         <InspectorSection
-          title="Alignment"
+          title={t("Alignment")}
           sectionId="alignment"
           defaultOpen={false}
         >
@@ -394,7 +392,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
         clipType === "svg" ||
         clipType === "sticker") && (
         <InspectorSection
-          title="3D Transforms"
+          title={t("3D Transforms")}
           sectionId="transform-3d"
           defaultOpen={false}
         >

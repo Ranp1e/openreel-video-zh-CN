@@ -35,6 +35,8 @@ import {
   loadAudioBuffer,
   type AudioLoadProgress,
 } from "../../../utils/load-audio-buffer";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../../i18n";
 
 /**
  * NoiseReductionSection Props
@@ -266,6 +268,7 @@ export const buildRecommendationProfile = (
 export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
   clipId,
 }) => {
+  const { t } = useTranslation();
   const defaultFocus = DEFAULT_NOISE_REDUCTION.focus ?? "balanced";
   const project = useProjectStore((state) => state.project);
   const audioTargetClip = React.useMemo(() => {
@@ -567,7 +570,9 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
         setActivePresetId(presetId);
         setConfig(nextConfig);
         const nextEffectId = applyNoiseReductionConfig(nextConfig);
-        let message = `${getNoiseReductionPreset(presetId).label} applied to this clip.`;
+        let message = i18nT("{{preset}} applied to this clip.", {
+          preset: i18nT(getNoiseReductionPreset(presetId).label),
+        });
 
         try {
           const { learnedProfile } = await analyzeNoiseForClip();
@@ -586,9 +591,13 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
           };
           setConfig(profiledConfig);
           applyNoiseReductionConfig(profiledConfig, nextEffectId);
-          message = `${getNoiseReductionPreset(presetId).label} learned and applied to this clip.`;
+          message = i18nT("{{preset}} learned and applied to this clip.", {
+            preset: i18nT(getNoiseReductionPreset(presetId).label),
+          });
         } catch {
-          message = `${getNoiseReductionPreset(presetId).label} applied to this clip.`;
+          message = i18nT("{{preset}} applied to this clip.", {
+            preset: i18nT(getNoiseReductionPreset(presetId).label),
+          });
         }
 
         setAnalysisProgress(null);
@@ -677,7 +686,9 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
       applyNoiseReductionConfig(recommendation.config);
       setRecommendation(null);
       setAppliedMessage(
-        `${getNoiseReductionPreset(recommendation.presetId).label} applied to this clip.`,
+        i18nT("{{preset}} applied to this clip.", {
+          preset: i18nT(getNoiseReductionPreset(recommendation.presetId).label),
+        }),
       );
       setLearningState("success");
       setTimeout(() => {
@@ -702,37 +713,37 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
     switch (learningState) {
       case "learning":
         return {
-          label: "Analyzing...",
+          label: t("Analyzing..."),
           icon: <Wand2 size={12} aria-hidden />,
           isLoading: true,
         };
       case "applying":
         return {
-          label: "Applying cleanup...",
+          label: t("Applying cleanup..."),
           icon: <Wand2 size={12} aria-hidden />,
           isLoading: true,
         };
       case "ready":
         return {
-          label: "Recommendation Ready",
+          label: t("Recommendation Ready"),
           icon: <Check size={12} aria-hidden />,
           isLoading: false,
         };
       case "success":
         return {
-          label: "Cleanup Applied",
+          label: t("Cleanup Applied"),
           icon: <Check size={12} aria-hidden />,
           isLoading: false,
         };
       case "error":
         return {
-          label: "Analysis Failed",
+          label: t("Analysis Failed"),
           icon: <AlertCircle size={12} aria-hidden />,
           isLoading: false,
         };
       default:
         return {
-          label: "Analyze & Recommend",
+          label: t("Analyze & Recommend"),
           icon: <Wand2 size={12} aria-hidden />,
           isLoading: false,
         };
@@ -749,7 +760,7 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
     >
       <div className="flex items-center gap-2 p-2 bg-bg-2">
         <ClickableCard
-          label={`${isOpen ? "Collapse" : "Expand"} noise reduction`}
+          label={isOpen ? t("Collapse noise reduction") : t("Expand noise reduction")}
           onClick={() => setIsOpen(!isOpen)}
           padding={0}
           variant="transparent"
@@ -770,12 +781,11 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
               weight="bold"
               className="text-[10px]"
             >
-              Noise Reduction
-            </Text>
+              {t("Noise Reduction")}</Text>
           </div>
         </ClickableCard>
         <MockToggle
-          ariaLabel="Enable noise reduction"
+          ariaLabel={t("Enable noise reduction")}
           checked={enabled}
           onChange={handleToggle}
         />
@@ -788,9 +798,7 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
             color="secondary"
             className="text-[9px] leading-relaxed"
           >
-            Reduce white noise, wind, hum, room tone, and background music while
-            keeping speech or the wanted audio in front.
-          </Text>
+            {t("Reduce white noise, wind, hum, room tone, and background music while keeping speech or the wanted audio in front.")}</Text>
 
           <div className="grid grid-cols-2 gap-2">
             {NOISE_REDUCTION_PRESETS.map((preset) => {
@@ -799,7 +807,7 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
               return (
                 <ClickableCard
                   key={preset.id}
-                  label={`Use ${preset.label} noise reduction`}
+                  label={i18nT("Use {{value1}} noise reduction", { value1: i18nT(preset.label) })}
                   onClick={() => handleApplyPreset(preset.id)}
                   isDisabled={isBusy}
                   padding={2}
@@ -814,14 +822,14 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
                     weight="bold"
                     className="block text-[10px]"
                   >
-                    {preset.label}
+                    {t(preset.label)}
                   </Text>
                   <Text
                     type="supporting"
                     color="secondary"
                     className="block mt-1 text-[9px] leading-relaxed"
                   >
-                    {preset.description}
+                    {i18nT(preset.description)}
                   </Text>
                 </ClickableCard>
               );
@@ -835,7 +843,7 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
           >
             <div className="flex items-center justify-between gap-2">
               <Text type="supporting" color="secondary" className="text-[9px]">
-                Current mode: {activePreset.label}
+                {t("Current mode: ")}{t(activePreset.label)}
               </Text>
               <Text
                 type="supporting"
@@ -845,11 +853,11 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
                     : "bg-bg-2 text-fg-3"
                 }`}
               >
-                {enabled ? "Applied" : "Off"}
+                {enabled ? t("Applied") : t("Off")}
               </Text>
             </div>
             <Text type="supporting" color="secondary" className="mt-1 text-[9px]">
-              {activePreset.description}
+              {t(activePreset.description)}
             </Text>
             {appliedMessage && (
               <Text
@@ -875,24 +883,29 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
                   weight="bold"
                   className="text-[10px]"
                 >
-                  Recommendation ready
-                </Text>
+                  {t("Recommendation ready")}</Text>
               </div>
               <Text
                 type="supporting"
                 color="secondary"
                 className="text-[9px] leading-relaxed"
               >
-                Detected noise best matches {recommendationPreset.label.toLowerCase()}.
-                {recommendation.hasLearnedProfile
-                  ? ` Apply ${Math.round(recommendation.config.reduction * 100)}% cleanup at ${recommendation.config.threshold.toFixed(0)} dB to save this profile on the clip.`
-                  : ` Apply ${Math.round(recommendation.config.reduction * 100)}% cleanup at ${recommendation.config.threshold.toFixed(0)} dB. A custom profile could not be isolated, so this recommendation uses the best preset match for the clip.`}
+                {t(
+                  recommendation.hasLearnedProfile
+                    ? "Detected noise best matches {{preset}}. Apply {{reduction}}% cleanup at {{threshold}} dB to save this profile on the clip."
+                    : "Detected noise best matches {{preset}}. Apply {{reduction}}% cleanup at {{threshold}} dB. A custom profile could not be isolated, so this recommendation uses the best preset match for the clip.",
+                  {
+                    preset: t(recommendationPreset.label),
+                    reduction: Math.round(recommendation.config.reduction * 100),
+                    threshold: recommendation.config.threshold.toFixed(0),
+                  },
+                )}
               </Text>
               <Button
                 label={
                   learningState === "applying"
-                    ? "Applying..."
-                    : "Apply Recommended Cleanup"
+                    ? t("Applying...")
+                    : t("Apply Recommended Cleanup")
                 }
                 variant="primary"
                 size="sm"
@@ -910,18 +923,17 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
             className="space-y-2 border border-border/70 bg-bg-1/60"
           >
             <Text type="supporting" color="primary" weight="bold" className="text-[9px]">
-              A/B Preview
-            </Text>
+              {t("A/B Preview")}</Text>
             <div className="grid grid-cols-2 gap-2">
               <Button
-                label="Hear Original"
+                label={t("Hear Original")}
                 variant={previewingOriginal ? "primary" : "secondary"}
                 size="sm"
                 onClick={() => handleSetPreviewMode("original")}
                 isDisabled={!effectId}
               />
               <Button
-                label="Hear Cleaned"
+                label={t("Hear Cleaned")}
                 variant={!previewingOriginal ? "primary" : "secondary"}
                 size="sm"
                 onClick={() => handleSetPreviewMode("cleaned")}
@@ -933,12 +945,11 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
               color="secondary"
               className="text-[9px] leading-relaxed"
             >
-              Preview only. Export still uses the cleaned audio effect chain.
-            </Text>
+              {t("Preview only. Export still uses the cleaned audio effect chain.")}</Text>
           </Card>
 
           <PropertySlider
-            label="Threshold"
+            label={t("Threshold")}
             value={config.threshold}
             onChange={(value: number) => handleConfigChange("threshold", value)}
             min={-80}
@@ -947,7 +958,7 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
           />
 
           <PropertySlider
-            label="Reduction"
+            label={t("Reduction")}
             value={config.reduction * 100}
             onChange={(value: number) =>
               handleConfigChange("reduction", value / 100)
@@ -958,7 +969,7 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
           />
 
           <PropertySlider
-            label="Attack"
+            label={t("Attack")}
             value={config.attack ?? 10}
             onChange={(value: number) => handleConfigChange("attack", value)}
             min={0}
@@ -967,7 +978,7 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
           />
 
           <PropertySlider
-            label="Release"
+            label={t("Release")}
             value={config.release ?? 100}
             onChange={(value: number) => handleConfigChange("release", value)}
             min={0}
@@ -976,7 +987,7 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
           />
 
           <Button
-            label={learnButtonState.label}
+            label={t(learnButtonState.label)}
             icon={learnButtonState.icon}
             variant="primary"
             size="sm"
@@ -989,10 +1000,10 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
           {analysisProgress && (learningState === "learning" || learningState === "applying") && (
             <Card variant="green" padding={2} className="border border-primary/20">
               <Text type="supporting" color="secondary" className="block text-[9px]">
-                {analysisProgress.message}
+                {t(analysisProgress.message)}
               </Text>
               <ProgressBar
-                label="Noise analysis progress"
+                label={t("Noise analysis progress")}
                 isLabelHidden
                 value={Math.round(analysisProgress.progress * 100)}
                 max={100}
@@ -1007,7 +1018,7 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
               type="supporting"
               className="block text-[9px] text-red-500 text-center"
             >
-              {errorMessage}
+              {t(errorMessage)}
             </Text>
           )}
 
@@ -1017,9 +1028,10 @@ export const NoiseReductionSection: React.FC<NoiseReductionSectionProps> = ({
               color="secondary"
               className="block text-[9px] text-center"
             >
-              Learned noise profile is active on this clip.
-              <br />
-              Auto-tuned with {activePreset.label.toLowerCase()} and reused for export cleanup.
+              {t("Learned noise profile is active on this clip. ")}<br />
+              {t("Auto-tuned with {{preset}} and reused for export cleanup.", {
+                preset: t(activePreset.label),
+              })}
             </Text>
           )}
         </div>

@@ -1,11 +1,13 @@
 /* ============================================================
    OpenReel Desktop — DaVinci-Resolve-style charcoal/emerald tokens
-   Scoped under .openreel-desktop. Overrides the same CSS variable
-   names index.css defines so desktop components reuse the existing
-   Tailwind utilities and inherit the Resolve look.
+   Scoped under :root.openreel-desktop and .openreel-desktop so both the
+   desktop shell and Portal-mounted dialogs/menus inherit these tokens.
+   Overrides the same CSS variable names index.css defines so desktop
+   components reuse the existing Tailwind utilities and inherit the Resolve look.
    Surfaces: charcoal-neutral (hue ~250, low chroma).
    Accent: emerald (hue ~162).
    ============================================================ */
+:root.openreel-desktop,
 .openreel-desktop {
   color-scheme: dark;
 
@@ -64,4 +66,5 @@
   --destructive-foreground: 0 0% 95%;
   --input: 220 6% 25%;
   --ring: 158 64% 52%;
+  --radius: 0.625rem;
 }

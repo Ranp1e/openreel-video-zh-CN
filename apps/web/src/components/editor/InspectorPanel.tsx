@@ -55,6 +55,8 @@ import { TransitionInspector } from "./inspector/TransitionInspector";
 import { MultiClipInspector } from "./inspector/MultiClipInspector";
 import { QuickEditBar } from "./QuickEditBar";
 import { useInspectorNavigationStore } from "../../stores/inspector-navigation-store";
+import { useTranslation } from "react-i18next";
+import { t as i18nT } from "../../i18n";
 
 const MultiCameraPanel = React.lazy(() => import("./inspector/MultiCameraPanel"));
 
@@ -108,18 +110,20 @@ const rgbaFromHex = (hex: string, alpha: string): string => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
-const EmptyState: React.FC = () => (
+const EmptyState: React.FC = () => {
+  const { t } = useTranslation();
+  return (
   <div className="flex-1 flex flex-col items-center justify-center p-10 text-center">
     <Text type="body" weight="semibold" display="block" className="mb-1.5 text-sm text-fg">
-      No selection
-    </Text>
+      {t("No selection")}</Text>
     <Text type="supporting" display="block" className="text-xs text-fg-muted">
-      Select a clip to view its properties
-    </Text>
+      {t("Select a clip to view its properties")}</Text>
   </div>
 );
+};
 
 export const InspectorPanel: React.FC = () => {
+  const { t } = useTranslation();
   // Stores
   const {
     getClip,
@@ -534,8 +538,8 @@ export const InspectorPanel: React.FC = () => {
           setAudioEnhanced(true);
           setTimeout(() => setAudioEnhanced(false), 2000);
           toast.success(
-            "Noise cleanup applied",
-            "Fine-tune or switch presets in Background Noise Removal.",
+            i18nT("Noise cleanup applied"),
+            i18nT("Fine-tune or switch presets in Background Noise Removal."),
           );
 
           forceUpdate();
@@ -544,7 +548,7 @@ export const InspectorPanel: React.FC = () => {
     } catch (error) {
       console.error("Failed to enhance audio:", error);
       toast.error(
-        "Could not clean up audio",
+        i18nT("Could not clean up audio"),
         error instanceof Error
           ? error.message
           : "Noise cleanup could not be applied to this clip.",
@@ -612,20 +616,20 @@ export const InspectorPanel: React.FC = () => {
         if (result.success) {
           if (result.errors.length > 0) {
             toast.warning(
-              "Captions imported with warnings",
-              `${result.errors.length} subtitle segment(s) were skipped.`,
+              i18nT("Captions imported with warnings"),
+              i18nT("{{value1}} subtitle segment(s) were skipped.", { value1: result.errors.length }),
             );
           } else {
             toast.success(
-              "Captions imported",
-              "Each cue is now an editable text clip on the Captions track.",
+              i18nT("Captions imported"),
+              i18nT("Each cue is now an editable text clip on the Captions track."),
             );
           }
         } else {
-          toast.error("Caption import failed", result.errors[0] || "No valid captions found.");
+          toast.error(i18nT("Caption import failed"), result.errors[0] || "No valid captions found.");
         }
       } catch {
-        toast.error("Caption import failed", "Could not read the selected subtitle file.");
+        toast.error(i18nT("Caption import failed"), i18nT("Could not read the selected subtitle file."));
       } finally {
         event.target.value = "";
       }
@@ -639,7 +643,7 @@ export const InspectorPanel: React.FC = () => {
 
       const result = await registerCustomFont(file);
       if (!result.success) {
-        toast.error("Font upload failed", result.error ?? "Unknown error.");
+        toast.error(i18nT("Font upload failed"), result.error ?? "Unknown error.");
       } else {
         updateSubtitle(selectedSubtitle.id, {
           style: {
@@ -647,7 +651,7 @@ export const InspectorPanel: React.FC = () => {
             fontFamily: result.fontFamily,
           } as typeof selectedSubtitle.style,
         });
-        toast.success("Custom font uploaded", `${result.fontFamily} is ready to use.`);
+        toast.success(i18nT("Custom font uploaded"), i18nT("{{value1}} is ready to use.", { value1: result.fontFamily }));
       }
     },
     [selectedSubtitle, updateSubtitle],
@@ -811,7 +815,7 @@ export const InspectorPanel: React.FC = () => {
 
       const template = getEditingTemplate(templateId);
       if (!template) {
-        toast.error("Recipe unavailable", "This recipe definition is no longer available.");
+        toast.error(i18nT("Recipe unavailable"), i18nT("This recipe definition is no longer available."));
         return;
       }
 
@@ -825,11 +829,11 @@ export const InspectorPanel: React.FC = () => {
       );
 
       if (!updated) {
-        toast.error("Could not update recipe", "The recipe controls could not be saved for this clip.");
+        toast.error(i18nT("Could not update recipe"), i18nT("The recipe controls could not be saved for this clip."));
         return;
       }
 
-      toast.success("Recipe updated", `${template.name} was updated on this clip.`);
+      toast.success(i18nT("Recipe updated"), i18nT("{{value1}} was updated on this clip.", { value1: template.name }));
     },
     [
       getEditingTemplate,
@@ -877,9 +881,9 @@ export const InspectorPanel: React.FC = () => {
         {selectedTimelineClip && selectedClipIds.length === 1 && (
           <QuickEditBar clipId={selectedTimelineClip.id} onCleanAudio={handleEnhanceAudio} isCleaningAudio={isEnhancingAudio} />
         )}
-        <Section title="Multi-Camera Editing" sectionId="multicam">
+        <Section title={t("Multi-Camera Editing")} sectionId="multicam">
           <InspectorTabErrorBoundary>
-            <React.Suspense fallback={<p role="status">Loading camera tools…</p>}>
+            <React.Suspense fallback={<p role="status">{t("Loading camera tools…")}</p>}>
               <MultiCameraPanel key={project.id} />
             </React.Suspense>
           </InspectorTabErrorBoundary>
@@ -1033,20 +1037,19 @@ export const InspectorPanel: React.FC = () => {
               <div className="flex items-center gap-2 mb-1">
                 <Captions size={14} className="text-accent" aria-hidden />
                 <Text type="supporting" weight="bold" className="text-accent">
-                  Subtitle
-                </Text>
+                  {t("Subtitle")}</Text>
               </div>
               <Text type="supporting" display="block" className="text-[10px] text-fg-3">
-                {selectedSubtitle.startTime.toFixed(2)}s -{" "}
+                {selectedSubtitle.startTime.toFixed(2)}{t("s -")}{" "}
                 {selectedSubtitle.endTime.toFixed(2)}s
               </Text>
             </Card>
 
             {/* Subtitle Text Editor */}
-            <Section title="Text Content">
+            <Section title={t("Text Content")}>
               <div className="space-y-3">
                 <ToolcraftTextAreaControl
-                  label="Subtitle text"
+                  label={t("Subtitle text")}
                   isLabelHidden
                   value={selectedSubtitle.text}
                   onChange={(text) =>
@@ -1055,21 +1058,20 @@ export const InspectorPanel: React.FC = () => {
                     })
                   }
                   rows={4}
-                  placeholder="Enter subtitle text..."
+                  placeholder={t("Enter subtitle text...")}
                   width="100%"
                 />
               </div>
             </Section>
 
             {/* Subtitle Timing */}
-            <Section title="Timing">
+            <Section title={t("Timing")}>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <Text type="supporting" color="secondary" className="text-[10px]">
-                    Start Time
-                  </Text>
+                    {t("Start Time")}</Text>
                   <ToolcraftNumberInputControl
-                    label="Start Time"
+                    label={t("Start Time")}
                     isLabelHidden
                     step={0.1}
                     value={selectedSubtitle.startTime}
@@ -1084,10 +1086,9 @@ export const InspectorPanel: React.FC = () => {
                 </div>
                 <div className="flex items-center justify-between">
                   <Text type="supporting" color="secondary" className="text-[10px]">
-                    End Time
-                  </Text>
+                    {t("End Time")}</Text>
                   <ToolcraftNumberInputControl
-                    label="End Time"
+                    label={t("End Time")}
                     isLabelHidden
                     step={0.1}
                     value={selectedSubtitle.endTime}
@@ -1104,7 +1105,7 @@ export const InspectorPanel: React.FC = () => {
             </Section>
 
             {/* Subtitle Position */}
-            <Section title="Position">
+            <Section title={t("Position")}>
               <div className="grid grid-cols-3 gap-2">
                 {(["top", "center", "bottom"] as const).map((pos) => (
                   <SelectableCard
@@ -1130,14 +1131,13 @@ export const InspectorPanel: React.FC = () => {
             </Section>
 
             {/* Subtitle Animation Style */}
-            <Section title="Animation">
+            <Section title={t("Animation")}>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <Text type="supporting" color="secondary" className="text-[10px]">
-                    Style
-                  </Text>
+                    {t("Style")}</Text>
                   <Selector
-                    label="Animation style"
+                    label={t("Animation style")}
                     isLabelHidden
                     value={selectedSubtitle.animationStyle || "none"}
                     onChange={(v) =>
@@ -1173,9 +1173,7 @@ export const InspectorPanel: React.FC = () => {
                   !selectedSubtitle.words?.length && (
                     <Card variant="muted" padding={2} className="bg-amber-400/10">
                       <Text type="supporting" display="block" className="text-[9px] text-amber-400">
-                      No word-level timing data. Re-generate captions to
-                      enable animation.
-                      </Text>
+                      {t("No word-level timing data. Re-generate captions to enable animation.")}</Text>
                     </Card>
                   )}
                 {selectedSubtitle.animationStyle &&
@@ -1185,15 +1183,14 @@ export const InspectorPanel: React.FC = () => {
                     <div className="pt-2 border-t border-border space-y-2">
                       <div className="flex items-center justify-between">
                         <Text type="supporting" color="secondary" className="text-[10px]">
-                          Highlight Color
-                        </Text>
+                          {t("Highlight Color")}</Text>
                         <div className="flex items-center gap-2">
                           <ColorSelector
                             value={
                               selectedSubtitle.style?.highlightColor ||
                               "#ffff00"
                             }
-                            label="Select highlight color"
+                            label={t("Select highlight color")}
                             onChange={(highlightColor) =>
                               updateSubtitle(selectedSubtitle.id, {
                                 style: {
@@ -1243,14 +1240,13 @@ export const InspectorPanel: React.FC = () => {
             </Section>
 
             {/* Subtitle Font Settings */}
-            <Section title="Font">
+            <Section title={t("Font")}>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <Text type="supporting" color="secondary" className="text-[10px]">
-                    Font Family
-                  </Text>
+                    {t("Font Family")}</Text>
                   <Selector
-                    label="Font family"
+                    label={t("Font family")}
                     isLabelHidden
                     value={selectedSubtitle.style?.fontFamily || "Inter"}
                     onChange={(v) =>
@@ -1278,7 +1274,7 @@ export const InspectorPanel: React.FC = () => {
                   />
                 </div>
                 <FileInput
-                  label="Upload Custom Font"
+                  label={t("Upload Custom Font")}
                   isLabelHidden
                   value={null}
                   onChange={(picked) => {
@@ -1288,15 +1284,14 @@ export const InspectorPanel: React.FC = () => {
                   }}
                   accept={FONT_FILE_ACCEPT}
                   mode="input"
-                  placeholder="Upload Custom Font"
+                  placeholder={t("Upload Custom Font")}
                   width="100%"
                 />
                 <div className="flex items-center justify-between">
                   <Text type="supporting" color="secondary" className="text-[10px]">
-                    Font Size
-                  </Text>
+                    {t("Font Size")}</Text>
                   <ToolcraftNumberInputControl
-                    label="Font Size"
+                    label={t("Font Size")}
                     isLabelHidden
                     min={12}
                     max={72}
@@ -1317,16 +1312,15 @@ export const InspectorPanel: React.FC = () => {
             </Section>
 
             {/* Subtitle Colors */}
-            <Section title="Colors">
+            <Section title={t("Colors")}>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <Text type="supporting" color="secondary" className="text-[10px]">
-                    Text Color
-                  </Text>
+                    {t("Text Color")}</Text>
                   <div className="flex items-center gap-2">
                     <ColorSelector
                       value={selectedSubtitle.style?.color || "#ffffff"}
-                      label="Select subtitle text color"
+                      label={t("Select subtitle text color")}
                       onChange={(color) =>
                         updateSubtitle(selectedSubtitle.id, {
                           style: {
@@ -1340,15 +1334,14 @@ export const InspectorPanel: React.FC = () => {
                 </div>
                 <div className="flex items-center justify-between">
                   <Text type="supporting" color="secondary" className="text-[10px]">
-                    Background
-                  </Text>
+                    {t("Background")}</Text>
                   <div className="flex items-center gap-2">
                     <ColorSelector
                       value={cssColorToHex(
                         selectedSubtitle.style?.backgroundColor,
                         "#000000",
                       )}
-                      label="Select subtitle background color"
+                      label={t("Select subtitle background color")}
                       onChange={(hex) => {
                         updateSubtitle(selectedSubtitle.id, {
                           style: {
@@ -1364,7 +1357,7 @@ export const InspectorPanel: React.FC = () => {
                       }}
                     />
                     <Selector
-                      label="Background opacity"
+                      label={t("Background opacity")}
                       isLabelHidden
                       value={
                         cssColorAlpha(selectedSubtitle.style?.backgroundColor)
@@ -1386,7 +1379,7 @@ export const InspectorPanel: React.FC = () => {
                         });
                       }}
                       options={[
-                        { value: "0", label: "None" },
+                        { value: "0", label: t("None") },
                         { value: "0.5", label: "50%" },
                         { value: "0.7", label: "70%" },
                         { value: "1", label: "100%" },
@@ -1402,7 +1395,7 @@ export const InspectorPanel: React.FC = () => {
             {/* Delete Subtitle */}
             <div className="pt-4 border-t border-border">
               <Button
-                label="Delete Subtitle"
+                label={t("Delete Subtitle")}
                 onClick={() => {
                   const { removeSubtitle } = useProjectStore.getState();
                   removeSubtitle(selectedSubtitle.id);

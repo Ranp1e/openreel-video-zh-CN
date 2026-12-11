@@ -1,145 +1,137 @@
 <div align="center">
 
-# OpenReel Video
+# OpenReel Video 简体中文汉化版
 
-### Your footage. Your timeline. Your final cut.
+### 你的素材 · 你的时间轴 · 你的成片
 
-An open source video editor for the browser and desktop.<br>
-Cut clips, add captions, mix audio, and finish your video without a watermark.
+基于开源视频编辑器 [Augani/openreel-video](https://github.com/Augani/openreel-video) 构建的全项目简体中文汉化与 Windows 桌面增强版。<br>
+支持本地剪辑、字幕、调色、音频混音、关键帧动画与无水印导出。
 
-**[Open the editor](https://openreel.video)** &nbsp;·&nbsp; **[Download desktop](https://github.com/Augani/openreel-video/releases/latest)** &nbsp;·&nbsp; **[Get help](https://github.com/Augani/openreel-video/issues)**
+**简体中文** &nbsp;·&nbsp; [English (原版说明)](README.en.md)
+
+**[下载桌面版 (Releases)](https://github.com/Ranp1e/openreel-video-zh-CN/releases/latest)** &nbsp;·&nbsp; **[问题反馈](https://github.com/Ranp1e/openreel-video-zh-CN/issues)** &nbsp;·&nbsp; **[原版上游仓库](https://github.com/Augani/openreel-video)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366F1?style=flat-square)](LICENSE)
-[![Desktop releases](https://img.shields.io/github/v/release/Augani/openreel-video?include_prereleases&label=Desktop&style=flat-square&color=6366F1)](https://github.com/Augani/openreel-video/releases/latest)
-
-<a href="https://github.com/sponsors/Augani">
-  <img src="https://img.shields.io/badge/Sponsor_me-EA4AAA?style=for-the-badge&amp;logo=githubsponsors&amp;logoColor=white" alt="Sponsor me on GitHub" height="40">
-</a>
+[![Releases](https://img.shields.io/github/v/release/Ranp1e/openreel-video-zh-CN?include_prereleases&label=Release&style=flat-square&color=10B981)](https://github.com/Ranp1e/openreel-video-zh-CN/releases/latest)
 
 </div>
 
 ---
 
-## Make something worth watching
+## 汉化版核心增强
 
-From a quick social clip to a longer edit, OpenReel gives you a timeline, a live preview, and control over the details.
+在完整保留原版 OpenReel Video 视频编辑引擎、项目格式与离线隐私特性的基础上，本分支重点完成以下本地化与桌面端优化：
 
-| What you want to do | What you can use |
-| :--- | :--- |
-| **Get to the good part** | Trim, split, crop, ripple delete, rearrange clips, and change playback speed. |
-| **Build your story** | Stack video, audio, text, and graphics on multiple tracks. Add transitions and animate with keyframes. |
-| **Make every word readable** | Create and style captions, import SRT subtitles, and add animated titles. |
-| **Make it sound right** | Mix music and dialogue with waveforms, volume controls, fades, EQ, compression, and audio ducking. |
-| **Find your look** | Adjust color with wheels, curves, HSL controls, and LUTs. Add effects, masks, and chroma key. |
-| **Fit the platform** | Work in landscape, portrait, or square, then choose export resolution, frame rate, and bitrate. |
-
-## Start editing in minutes
-
-1. **[Open OpenReel](https://openreel.video)** and create a project.
-2. **Import your media** and drag clips onto the timeline.
-3. **Shape your edit** with cuts, captions, music, color, and transitions.
-4. **Export your video** using a preset or your own settings.
-
-The browser editor needs no installation. For a native app, download a **macOS, Windows, or Linux** build from [Releases](https://github.com/Augani/openreel-video/releases/latest). Desktop builds are currently in **alpha**.
-
-## Keep control of your footage
-
-**Core editing and rendering happen on your device.** You can import, cut, preview, and export local media without uploading it to a server.
-
-- **No export watermark.** Your finished video stays yours.
-- **Open source, MIT licensed.** Use it for personal or commercial work, inspect the code, or host your own copy.
-- **Save as you work.** Local autosave and undo/redo help you recover edits. Export project files for backups and moving between sessions.
-- **Choose when to connect.** Optional AI and connected services use network requests; their data handling depends on the provider and feature you choose.
-
-Browser storage can be cleared by your browser. Keep backups of your project files and original media for work you want to keep.
-
-## Export for the next step
-
-| Destination | Export options |
-| :--- | :--- |
-| **Social posts, tutorials, and everyday sharing** | MP4 with H.264; landscape, portrait, and square presets. |
-| **Web playback** | WebM, with codec availability determined by your browser and device. |
-| **High-resolution delivery** | Resolution presets up to 4K, plus custom frame rate and bitrate controls. |
-| **Further editing and compositing** | Use desktop for ProRes and exports that need transparency. |
-
-Browser codec support, available memory, and hardware affect which settings you can use and how fast exports finish. OpenReel adjusts unsupported browser settings where needed; use desktop when you need native export capabilities.
-
-## A little help from AI, if you want it
-
-Describe an edit in the **AI Editor** panel: trim a clip, add a title, adjust a transform, or build a sequence through chat. Connect your own OpenAI, Anthropic, or compatible endpoint.
-
-AI is optional and provider usage may cost money. See the [AI Editor setup guide](docs/AGENT-GUIDE.md#bring-your-own-key-web--desktop-chat) for configuration, data handling, and approval controls. Desktop also supports [MCP clients](docs/AGENT-GUIDE.md), so external assistants can work with your project.
-
-## Choose your setup
-
-| | Browser | Desktop |
-| :--- | :--- | :--- |
-| **Get started** | [Open the web editor](https://openreel.video) | [Download a release](https://github.com/Augani/openreel-video/releases/latest) |
-| **Install** | No installation | macOS, Windows, or Linux |
-| **Editing** | Timeline, captions, audio, color, effects, and keyframes | The editor with native desktop integrations |
-| **Export** | Browser-supported codecs and settings | Native FFmpeg export, including ProRes/alpha workflows |
-| **AI connection** | Bring your own provider or compatible endpoint | Provider connections plus external MCP clients |
-
-Use an up-to-date browser. Chrome or Edge is a good starting point; codec and GPU support vary across browsers and operating systems. Larger projects and 4K footage benefit from more memory and a capable GPU.
+- **全项目简体中文汉化**：通过统一的 `@openreel/i18n` 架构覆盖 Web 视频编辑器（`apps/web`）、Electron 桌面端原生菜单与弹窗（`apps/desktop`）、图形编辑器（`apps/image`）、创作工作室（`apps/studio`）及共享组件库（`packages/ui`），内置 5,000+ 条统一术语词条。
+- **首次启动自动识别语言**：无历史缓存时按系统/浏览器语言自动切换（中文环境默认简体中文，非中文环境默认英文）；可在设置中随时切换中/英并持久化，缺失词条自动回退英文。
+- **桌面端深色主题与 UI 修复**：将桌面深色主题作用域提升至根节点，解决设置、导出、模板及下拉/右键菜单等弹窗在桌面端发白的问题；修复项目模板卡片溢出重叠、按钮文案截断及画布比例预设粘连排版。
+- **轻量化去社媒模板**：移除内置的 YouTube / TikTok / Instagram 社媒默认模板、社媒分类与社媒描述文案，保留通用基础模板与自定义模板能力。
+- **中文 Windows 安装器与 5 项自定义路径**：
+  - 提供全简体中文 NSIS 安装向导，支持自定义 **安装目录**、**工程目录（含本地自动保存数据目录可控）**、**导出目录**、**MCP 保存目录（主进程与 `mcp-shim` 同步读写）**、**临时/代理缓存目录（替代系统 `%TEMP%`）**。
+  - 安装后可在桌面端 **「设置 → 路径与存储」** 中随时查看、修改、一键打开或重置默认路径。
+  - 卸载程序默认保留用户工程与导出文件，防止误删素材与成片。
 
 ---
 
-## Run it locally
+## 核心功能一览
 
-Install [Node.js](https://nodejs.org/) and the pnpm version declared in [`package.json`](package.json), then:
+| 场景 | 支持能力 |
+| :--- | :--- |
+| **基础剪辑** | 裁切、分割、波纹删除、多轨道编排、变速与速度曲线、倒放与画面裁剪。 |
+| **多轨合成** | 视频、音频、文本、图形与调节图层多轨叠加，支持转场、蒙版、绿幕抠像与关键帧动画。 |
+| **文字与字幕** | 样式化标题、字幕编辑、SRT 导入与时间轴对齐。 |
+| **音频处理** | 波形显示、音量控制、淡入淡出、均衡器（EQ）、压缩器、降噪与闪避（Ducking）。 |
+| **专业调色** | 色轮、曲线、HSL、LUT 调色与滤镜特效。 |
+| **本地导出** | 无水印导出；桌面版支持原生 FFmpeg 导出（MP4 / WebM / ProRes 及透明通道工作流）。 |
+| **可选 AI 与 MCP** | 支持自带 OpenAI / Anthropic / 兼容接口密钥，桌面端支持本地 MCP 服务供外部 AI 客户端协同编辑。 |
+
+---
+
+## 下载与安装（Windows）
+
+前往本仓库的 [Releases 页面](https://github.com/Ranp1e/openreel-video-zh-CN/releases/latest) 获取最新构建：
+
+1. **安装版（推荐）**：下载 `OpenReel-*-x64.exe` 安装程序，按中文向导依次选择安装目录及工程/导出/MCP/缓存目录即可完成安装。
+2. **绿色便携版**：如发布包提供压缩绿色版，解压后直接运行 `OpenReel.exe` 即可免安装使用。
+
+> **隐私与安全提示**
+> - 核心剪辑、预览与导出均在本地设备完成，不会上传你的本地视频素材。
+> - 个人编译的 Windows 安装包未附带商业代码签名，首次运行若触发 Windows SmartScreen 提示，核对发布页校验信息后点击「更多信息 → 仍要运行」即可。
+> - 如需切换语言：Web/桌面端进入 **设置 → 通用 → 语言** 切换 `简体中文 / English`。
+
+---
+
+## 本地开发、汉化维护与打包
+
+需要安装 [Node.js](https://nodejs.org/)（>= 18，推荐 22/24）与 [`package.json`](package.json) 声明的 `pnpm` 版本。
+
+### 1. 安装依赖与本地运行
 
 ```bash
-git clone https://github.com/Augani/openreel-video.git
-cd openreel-video
+git clone https://github.com/Ranp1e/openreel-video-zh-CN.git
+cd openreel-video-zh-CN
 pnpm install
+
+# 启动 Web 视频编辑器
 pnpm dev
+
+# 或启动其他子应用
+pnpm --filter @openreel/image dev
+pnpm --filter @openreel/studio dev
 ```
 
-Open the local URL printed by Vite, usually `http://localhost:5173`.
+### 2. 翻译校验与自动化测试
+
+新增或修改翻译词条请编辑 [`packages/i18n/src/locales/zh-CN.json`](packages/i18n/src/locales/zh-CN.json)，然后运行完整检查：
 
 ```bash
-# Build and preview the browser app
-pnpm build
-pnpm preview
+# 严格翻译覆盖、重复键、占位符与术语一致性检查
+node scripts/check-i18n-coverage.mjs --strict
 
-# Check your changes
+# 类型检查、代码规范与单元测试
 pnpm typecheck
-pnpm test
 pnpm lint
+pnpm test
 ```
 
-<details>
-<summary><strong>Inside the project</strong></summary>
+### 3. 构建 Windows 桌面端与中文 NSIS 安装器
 
-<br>
+在 Windows PowerShell 中执行：
 
-| Path | Purpose |
-| :--- | :--- |
-| [`apps/web`](apps/web) | Browser editor and shared desktop interface |
-| [`apps/desktop`](apps/desktop) | Desktop app, native integrations, and packaging |
-| [`packages/core`](packages/core) | Timeline, media, audio, rendering, and export engines |
-| [`packages/ui`](packages/ui) | Shared interface components |
-| [`packages/agent`](packages/agent) | AI editing tools and routing |
+```powershell
+# 1. 下载并校验 GPL 静态版 Windows FFmpeg（仅首次需要）
+pnpm --filter @openreel/desktop run fetch:ffmpeg
 
-Built with React, TypeScript, Zustand, MediaBunny, WebCodecs, WebGPU, Web Audio, and Three.js.
+# 2. 构建桌面端渲染层与主进程
+$env:OPENREEL_DESKTOP = "1"
+pnpm --filter @openreel/web build
+pnpm --filter @openreel/desktop build:main
 
-For desktop packaging, see the [distribution guide](apps/desktop/DISTRIBUTION.md).
+# 3. 打包中文 NSIS 安装器（.exe）与绿色免安装目录（win-unpacked）
+pnpm --filter @openreel/desktop exec electron-builder --win nsis --publish never
+```
 
-</details>
-
-## Help shape OpenReel
-
-**Found a bug?** [Open an issue](https://github.com/Augani/openreel-video/issues/new) with what you tried, what happened, your browser or desktop version, and steps to reproduce it.
-
-**Want to contribute?** Start with the [contributing guide](CONTRIBUTING.md). Fixes, documentation, accessibility improvements, and reproducible test cases all help.
-
-**Want to support development?** [Sponsor Augustus on GitHub](https://github.com/sponsors/Augani) to support continued work on OpenReel.
+> 若从本仓库根目录打包到上级 `release/` 目录并校验内置 FFmpeg SHA256，可运行：`pnpm --filter @openreel/desktop run stage:release`。
 
 ---
 
-<div align="center">
+## 项目结构
 
-Made by [Augustus Otu](https://github.com/Augani) and [contributors](https://github.com/Augani/openreel-video/graphs/contributors).<br>
-[MIT License](LICENSE) &nbsp;·&nbsp; [Updates on X](https://x.com/python_xi) &nbsp;·&nbsp; [Sponsor](https://github.com/sponsors/Augani)
+| 路径 | 说明 |
+| :--- | :--- |
+| [`apps/web`](apps/web) | 浏览器视频编辑器与桌面端渲染界面 |
+| [`apps/desktop`](apps/desktop) | Electron 桌面壳、原生菜单、自定义路径落盘、MCP 与 NSIS 打包 |
+| [`apps/image`](apps/image) | 图形设计编辑器 |
+| [`apps/studio`](apps/studio) | 特效、滤镜与模板创作工作室 |
+| [`packages/i18n`](packages/i18n) | 共享国际化核心、语言自动识别与 `zh-CN.json` 词典 |
+| [`packages/core`](packages/core) | 时间轴、媒体、音频、渲染、模板与导出核心引擎 |
+| [`packages/ui`](packages/ui) | 共享基础 UI 组件库 |
+| [`packages/agent`](packages/agent) | AI 编辑工具与路由 |
 
-</div>
+---
+
+## 开源协议与致谢
+
+- 本项目基于 [MIT License](LICENSE) 开源，完整保留原作者 [Augustus Otu](https://github.com/Augani) 及 [OpenReel Video 贡献者](https://github.com/Augani/openreel-video/graphs/contributors) 的版权与致谢。
+- 桌面端内置的静态 FFmpeg 二进制以独立进程方式调用，遵循 GPL 协议（详见 [`apps/desktop/LICENSES/FFMPEG.md`](apps/desktop/LICENSES/FFMPEG.md)）。
+- 原版英文文档请参阅 [README.en.md](README.en.md)。

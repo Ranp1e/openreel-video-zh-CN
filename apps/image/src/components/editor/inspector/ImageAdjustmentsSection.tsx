@@ -1,6 +1,7 @@
 import { useProjectStore } from '../../../stores/project-store';
 import type { ImageLayer, Filter, BlurType } from '../../../types/project';
 import { Sun, Contrast, Palette, Thermometer, Focus, Sparkles, CircleDot, Scan, Film, Minus, Move, Target, SunMedium, Vibrate, Sunrise, SunDim, Aperture } from 'lucide-react';
+import { useTranslation } from "react-i18next";
 
 interface Props {
   layer: ImageLayer;
@@ -18,6 +19,7 @@ interface AdjustmentSliderProps {
 }
 
 function AdjustmentSlider({ icon, label, value, min, max, defaultValue, onChange, unit = '' }: AdjustmentSliderProps) {
+  const { t } = useTranslation();
   const isModified = value !== defaultValue;
   const percentage = ((value - min) / (max - min)) * 100;
 
@@ -37,8 +39,7 @@ function AdjustmentSlider({ icon, label, value, min, max, defaultValue, onChange
               onClick={() => onChange(defaultValue)}
               className="text-[9px] text-muted-foreground hover:text-foreground px-1 py-0.5 rounded hover:bg-secondary transition-colors"
             >
-              Reset
-            </button>
+              {t("Reset")}</button>
           )}
         </div>
       </div>
@@ -69,6 +70,7 @@ function AdjustmentSlider({ icon, label, value, min, max, defaultValue, onChange
 }
 
 export function ImageAdjustmentsSection({ layer }: Props) {
+  const { t } = useTranslation();
   const { updateLayer } = useProjectStore();
 
   const handleFilterChange = (key: keyof Filter, value: number | BlurType) => {
@@ -128,22 +130,20 @@ export function ImageAdjustmentsSection({ layer }: Props) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Adjustments
-        </h4>
+          {t("Adjustments")}</h4>
         {hasModifications && (
           <button
             onClick={resetAllFilters}
             className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
           >
-            Reset All
-          </button>
+            {t("Reset All")}</button>
         )}
       </div>
 
       <div className="space-y-4 p-3 bg-secondary/30 rounded-lg border border-border/50">
         <AdjustmentSlider
           icon={<Sun size={12} />}
-          label="Brightness"
+          label={t("Brightness")}
           value={layer.filters.brightness}
           min={0}
           max={200}
@@ -154,7 +154,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Contrast size={12} />}
-          label="Contrast"
+          label={t("Contrast")}
           value={layer.filters.contrast}
           min={0}
           max={200}
@@ -165,7 +165,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Palette size={12} />}
-          label="Saturation"
+          label={t("Saturation")}
           value={layer.filters.saturation}
           min={0}
           max={200}
@@ -176,7 +176,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Thermometer size={12} />}
-          label="Temperature"
+          label={t("Temperature")}
           value={layer.filters.hue}
           min={-180}
           max={180}
@@ -187,7 +187,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<SunMedium size={12} />}
-          label="Exposure"
+          label={t("Exposure")}
           value={layer.filters.exposure}
           min={-100}
           max={100}
@@ -197,7 +197,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Vibrate size={12} />}
-          label="Vibrance"
+          label={t("Vibrance")}
           value={layer.filters.vibrance}
           min={-100}
           max={100}
@@ -207,7 +207,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Sunrise size={12} />}
-          label="Highlights"
+          label={t("Highlights")}
           value={layer.filters.highlights}
           min={-100}
           max={100}
@@ -217,7 +217,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<SunDim size={12} />}
-          label="Shadows"
+          label={t("Shadows")}
           value={layer.filters.shadows}
           min={-100}
           max={100}
@@ -227,7 +227,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Aperture size={12} />}
-          label="Clarity"
+          label={t("Clarity")}
           value={layer.filters.clarity}
           min={-100}
           max={100}
@@ -237,7 +237,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Focus size={12} />}
-          label="Blur"
+          label={t("Blur")}
           value={layer.filters.blur}
           min={0}
           max={50}
@@ -249,12 +249,12 @@ export function ImageAdjustmentsSection({ layer }: Props) {
         {layer.filters.blur > 0 && (
           <div className="space-y-2 pl-5 border-l-2 border-primary/30">
             <div className="space-y-1.5">
-              <label className="text-[11px] text-foreground font-medium">Blur Type</label>
+              <label className="text-[11px] text-foreground font-medium">{t("Blur Type")}</label>
               <div className="flex gap-1">
                 {([
-                  { type: 'gaussian' as BlurType, icon: <Focus size={12} />, label: 'Gaussian' },
-                  { type: 'motion' as BlurType, icon: <Move size={12} />, label: 'Motion' },
-                  { type: 'radial' as BlurType, icon: <Target size={12} />, label: 'Radial' },
+                  { type: 'gaussian' as BlurType, icon: <Focus size={12} />, label: t("Gaussian") },
+                  { type: 'motion' as BlurType, icon: <Move size={12} />, label: t("Motion") },
+                  { type: 'radial' as BlurType, icon: <Target size={12} />, label: t("Radial") },
                 ]).map(({ type, icon, label }) => (
                   <button
                     key={type}
@@ -275,7 +275,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
             {layer.filters.blurType === 'motion' && (
               <AdjustmentSlider
                 icon={<Move size={12} />}
-                label="Angle"
+                label={t("Angle")}
                 value={layer.filters.blurAngle}
                 min={0}
                 max={360}
@@ -289,7 +289,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Sparkles size={12} />}
-          label="Sharpen"
+          label={t("Sharpen")}
           value={layer.filters.sharpen}
           min={0}
           max={100}
@@ -300,7 +300,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<CircleDot size={12} />}
-          label="Vignette"
+          label={t("Vignette")}
           value={layer.filters.vignette}
           min={0}
           max={100}
@@ -311,7 +311,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Scan size={12} />}
-          label="Grain"
+          label={t("Grain")}
           value={layer.filters.grain}
           min={0}
           max={100}
@@ -322,7 +322,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Film size={12} />}
-          label="Sepia"
+          label={t("Sepia")}
           value={layer.filters.sepia}
           min={0}
           max={100}
@@ -333,7 +333,7 @@ export function ImageAdjustmentsSection({ layer }: Props) {
 
         <AdjustmentSlider
           icon={<Minus size={12} />}
-          label="Invert"
+          label={t("Invert")}
           value={layer.filters.invert}
           min={0}
           max={100}

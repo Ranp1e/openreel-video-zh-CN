@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Icon } from "../icons";
 import { validatePublishable } from "./validate";
 import { publish, type SubmitInput } from "./submit";
+import { useTranslation } from "react-i18next";
 
 export function PublishDialog({
   input,
@@ -10,6 +11,7 @@ export function PublishDialog({
   input: Omit<SubmitInput, "description" | "tags" | "license" | "visibility">;
   onClose: (submittedId?: string) => void;
 }) {
+  const { t: tr } = useTranslation();
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
   const [license, setLicense] = useState("MIT");
@@ -17,11 +19,27 @@ export function PublishDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  function formatValidationError(err: string): string {
+    let m = err.match(/^Unknown behavior in (.+)\.$/);
+    if (m) return tr("Unknown behavior in {{name}}.", { name: tr(m[1]) });
+    m = err.match(/^Behavior (.+) has invalid params\.$/);
+    if (m) return tr("Behavior {{name}} has invalid params.", { name: tr(m[1]) });
+    m = err.match(/^Behavior (.+) cannot be applied to (.+)\.$/);
+    if (m) return tr("Behavior {{name}} cannot be applied to {{kind}}.", { name: tr(m[1]), kind: tr(m[2]) });
+    m = err.match(/^Unknown adjustment: (.+)\.$/);
+    if (m) return tr("Unknown adjustment: {{name}}.", { name: tr(m[1]) });
+    m = err.match(/^Adjustment (.+) is not valid in a Filter \(no full_frame support\)\.$/);
+    if (m) return tr("Adjustment {{name}} is not valid in a Filter (no full_frame support).", { name: tr(m[1]) });
+    m = err.match(/^Adjustment (.+) has invalid params\.$/);
+    if (m) return tr("Adjustment {{name}} has invalid params.", { name: tr(m[1]) });
+    return tr(err);
+  }
+
   async function handlePublish() {
     setError(null);
     const v = validatePublishable(input);
     if (!v.ok) {
-      setError(v.errors.join("\n"));
+      setError(v.errors.map(formatValidationError).join("\n"));
       return;
     }
     setBusy(true);
@@ -44,31 +62,31 @@ export function PublishDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70" onClick={() => onClose()}>
       <div onClick={(e) => e.stopPropagation()} className="w-[440px] rounded-lg border border-zinc-800 bg-zinc-950 p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-sm font-medium text-white">Publish "{input.name}"</h3>
-          <button type="button" onClick={() => onClose()} aria-label="Close" className="text-zinc-500 hover:text-zinc-300">
+          <h3 className="text-sm font-medium text-white">{tr("Publish \"{{name}}\"", { name: tr(input.name) })}</h3>
+          <button type="button" onClick={() => onClose()} aria-label={tr("Close")} className="text-zinc-500 hover:text-zinc-300">
             <Icon name="x" size={14} />
           </button>
         </div>
 
         <div className="flex flex-col gap-3 text-xs text-zinc-300">
-          <Field label="Kind"><span className="capitalize">{input.kind}</span></Field>
-          <Field label="Visibility">
+          <Field label={tr("Kind")}><span className="capitalize">{tr(input.kind)}</span></Field>
+          <Field label={tr("Visibility")}>
             <select value={visibility} onChange={(e) => setVisibility(e.target.value as "public" | "unlisted")} className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1">
-              <option value="public">Public</option>
-              <option value="unlisted">Unlisted</option>
+              <option value="public">{tr("Public")}</option>
+              <option value="unlisted">{tr("Unlisted")}</option>
             </select>
           </Field>
-          <Field label="Description">
+          <Field label={tr("Description")}>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className="w-full resize-none rounded border border-zinc-800 bg-zinc-900 px-2 py-1" />
           </Field>
-          <Field label="Tags (comma-separated)">
+          <Field label={tr("Tags (comma-separated)")}>
             <input value={tags} onChange={(e) => setTags(e.target.value)} className="w-full rounded border border-zinc-800 bg-zinc-900 px-2 py-1" />
           </Field>
-          <Field label="License">
+          <Field label={tr("License")}>
             <select value={license} onChange={(e) => setLicense(e.target.value)} className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1">
-              <option>MIT</option>
-              <option>CC-BY-4.0</option>
-              <option>All Rights Reserved</option>
+              <option>{tr("MIT")}</option>
+              <option>{tr("CC-BY-4.0")}</option>
+              <option>{tr("All Rights Reserved")}</option>
             </select>
           </Field>
           {error && (
@@ -77,9 +95,9 @@ export function PublishDialog({
         </div>
 
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={() => onClose()} className="rounded border border-zinc-800 px-3 py-1 text-xs text-zinc-300 hover:border-zinc-700">Cancel</button>
+          <button type="button" onClick={() => onClose()} className="rounded border border-zinc-800 px-3 py-1 text-xs text-zinc-300 hover:border-zinc-700">{tr("Cancel")}</button>
           <button type="button" disabled={busy} onClick={handlePublish} className="rounded bg-blue-600 px-3 py-1 text-xs text-white hover:bg-blue-500 disabled:opacity-50">
-            {busy ? "Publishing…" : "Publish"}
+            {busy ? tr("Publishing…") : tr("Publish")}
           </button>
         </div>
       </div>
